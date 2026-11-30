@@ -8,7 +8,7 @@ author: Uncoil Team
 draft: false
 categories: [performance]
 tags: [LLM latency, AI performance, tracing]
-relatedPosts: [llm-observability-metrics-that-matter, llm-tracing-explained]
+relatedPosts: [ai-agent-monitoring, llm-tracing-explained]
 heroImage:
   src: /media/ai-agent-operations-hero.png
   alt: Operations illustration showing latency waveform, cost ledger, and bounded retry loop
@@ -55,7 +55,7 @@ Latency is a service promise, not just an infrastructure number. An interactive 
 | Time to first safe action | An agent’s progress is visible through an approved tool action | Must include authorization and policy checks |
 | Time to completed task | The result is not trustworthy until all required work finishes | Can hide useful intermediate progress in interactive flows |
 
-An answer can stream quickly and then wait forty seconds for a tool. A batch task can take longer than an interactive request and still meet its promise. Record the selected milestone as an event on the parent trace, then connect it to model, retrieval, queue, and tool spans. [LLM observability metrics](/blog/llm-observability-metrics-that-matter) explains why this outcome definition should sit above raw token and request counts.
+An answer can stream quickly and then wait forty seconds for a tool. A batch task can take longer than an interactive request and still meet its promise. Record the selected milestone as an event on the parent trace, then connect it to model, retrieval, queue, and tool spans. [AI agent monitoring](/blog/ai-agent-monitoring) explains why this outcome definition should sit above raw token and request counts.
 
 ## Build a latency waterfall
 
