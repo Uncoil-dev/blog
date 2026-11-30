@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [operations]
 tags: [AI agent monitoring, observability, incident response]
-relatedPosts: [llm-observability-metrics-that-matter, debug-ai-agents-in-production, ai-agent-reliability-failures-retries-guardrails]
+relatedPosts: [debug-ai-agents-in-production, ai-agent-reliability-failures-retries-guardrails]
 heroImage:
   src: /media/ai-agent-operations-hero.png
   alt: AI agent monitoring illustration with alert signals converging on an operational decision
@@ -45,7 +45,7 @@ The framework is deliberately narrower than the entire subject. It gives the rea
 
 ### Alert on the task
 
-Start with a parent run and group signals by workflow, release, environment, and input class. Useful signals include completion rate, terminal failure class, evaluator outcomes, p95 latency, cost per successful task, retry rate, and approval backlog. [LLM observability metrics](/blog/llm-observability-metrics-that-matter) explains the measurement choices; [production debugging](/blog/debug-ai-agents-in-production) shows how an alert becomes an investigation.
+Start with a parent run and group signals by workflow, release, environment, and input class. Useful signals include completion rate, terminal failure class, evaluator outcomes, p95 latency, cost per successful task, retry rate, and approval backlog. [Production debugging](/blog/debug-ai-agents-in-production) shows how an alert becomes an investigation.
 
 > **Paging rule:** Page only when the changed outcome is material, the evidence is credible, and the owner has a safe first action. Route uncertain drift to review instead of interrupting someone with a metric they cannot use.
 
@@ -75,7 +75,7 @@ A strong AI agent monitoring practice begins with a failure that matters to a us
 
 ### Name the boundary
 
-Most production incidents happen at a boundary: model to application, application to tool, retrieved data to instruction, browser action to page state, or metric to operational decision. Draw that boundary in plain language before choosing an implementation. The [AI agent architecture guide](/blog/ai-agent-architecture) provides a useful map of model, orchestration, memory, and tool boundaries. Identify what is trusted, what is untrusted, what must be validated, and what evidence crosses the boundary. A boundary that cannot be named cannot be monitored consistently.
+Most production incidents happen at a boundary: model to application, application to tool, retrieved data to instruction, browser action to page state, or metric to operational decision. Draw that boundary in plain language before choosing an implementation. The [AI agent production checklist](/blog/ai-agent-production-checklist) walks through model, orchestration, memory, and tool boundaries. Identify what is trusted, what is untrusted, what must be validated, and what evidence crosses the boundary. A boundary that cannot be named cannot be monitored consistently.
 
 ### Preserve the decision context
 

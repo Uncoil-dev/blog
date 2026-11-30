@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [engineering]
 tags: [AI agent memory, context management, AI agents]
-relatedPosts: [ai-agent-architecture, prompt-versioning-and-prompt-management]
+relatedPosts: [ai-agent-production-checklist, prompt-versioning-and-prompt-management]
 heroImage:
   src: /media/ai-agent-observability-hero.png
   alt: Layered AI agent context represented as connected memory and execution nodes
@@ -60,7 +60,7 @@ type Memory = {
 };
 ```
 
-Log which memories were retrieved and which affected a decision. This makes [AI agent architecture](/blog/ai-agent-architecture) inspectable and complements [prompt versioning](/blog/prompt-versioning-and-prompt-management) when context changes behavior.
+Log which memories were retrieved and which affected a decision. This makes [an agent's production setup](/blog/ai-agent-production-checklist) inspectable and complements [prompt versioning](/blog/prompt-versioning-and-prompt-management) when context changes behavior.
 
 ## Design for correction
 
@@ -116,7 +116,7 @@ Design deletion as a workflow. Remove primary records, derived embeddings, summa
 
 Memory should provide context, never unreviewed permission. A remembered statement that a user once approved an export should not approve a new export. A retrieved preference should not override current policy. Keep authorization evidence in a trusted system and require it at action time.
 
-This principle connects memory to [prompt injection defense](/blog/prompt-injection-defense) and [AI agent architecture](/blog/ai-agent-architecture). Memory is another input channel. If it can silently change the tool boundary, it needs the same trust classification, validation, and trace evidence as a retrieved webpage.
+This principle connects memory to [prompt injection defense](/blog/prompt-injection-defense) and [the AI agent production checklist](/blog/ai-agent-production-checklist). Memory is another input channel. If it can silently change the tool boundary, it needs the same trust classification, validation, and trace evidence as a retrieved webpage.
 
 ## Evaluate memory as a change
 
@@ -280,7 +280,7 @@ The most revealing cases are often at the edges of the distribution: the longest
 
 ## Recommended next reads
 
-Continue with [ai agent architecture](/blog/ai-agent-architecture), [prompt versioning and prompt management](/blog/prompt-versioning-and-prompt-management), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
+Continue with [the AI agent production checklist](/blog/ai-agent-production-checklist), [prompt versioning and prompt management](/blog/prompt-versioning-and-prompt-management), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
 
 ## The ai agent memory design operating model
 

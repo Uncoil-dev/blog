@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [security]
 tags: [prompt injection, AI security, tool calling]
-relatedPosts: [building-production-ready-ai-agents, ai-agent-reliability-failures-retries-guardrails]
+relatedPosts: [ai-agent-production-checklist, ai-agent-reliability-failures-retries-guardrails]
 heroImage:
   src: /media/ai-agent-security-hero.png
   alt: Guarded gateway separating untrusted content from approved AI agent actions
@@ -64,7 +64,7 @@ if (!policy.allows(action, { trust: "untrusted" })) {
 
 Give each tool the smallest argument and permission surface it needs. Read-only search and irreversible mutation should not share a role. Require an approval or a second validation step before sending messages, changing records, or spending money. A refusal is a valid terminal state, not an exception to hide.
 
-The reliability practices in [failures, retries, and guardrails](/blog/ai-agent-reliability-failures-retries-guardrails) help bound behavior, while [production-ready agent design](/blog/building-production-ready-ai-agents) gives the surrounding architecture a place for those decisions.
+The reliability practices in [failures, retries, and guardrails](/blog/ai-agent-reliability-failures-retries-guardrails) help bound behavior, while [the AI agent production checklist](/blog/ai-agent-production-checklist) gives the surrounding architecture a place for those decisions.
 
 ## Make security reviewable
 
@@ -279,7 +279,7 @@ Completion means more than a passing happy-path test. A reader should understand
 
 ## Recommended next reads
 
-Continue with [building production ready ai agents](/blog/building-production-ready-ai-agents), [ai agent reliability failures retries guardrails](/blog/ai-agent-reliability-failures-retries-guardrails), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
+Continue with [the AI agent production checklist](/blog/ai-agent-production-checklist), [ai agent reliability failures retries guardrails](/blog/ai-agent-reliability-failures-retries-guardrails), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
 
 ## The prompt injection defense operating model
 

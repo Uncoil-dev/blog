@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [operations]
 tags: [AI agent checklist, production readiness, AI operations]
-relatedPosts: [building-production-ready-ai-agents, debug-ai-agents-in-production]
+relatedPosts: [debug-ai-agents-in-production]
 heroImage:
   src: /media/ai-agent-operations-hero.png
   alt: Production readiness illustration with bounded controls and a release signal
@@ -55,7 +55,7 @@ The framework is deliberately narrower than the entire subject. It gives the rea
 
 ## Evidence checklist
 
-Capture a connected run with model, retrieval, tool, retry, approval, release, latency, token, cost, and final-status context. Redact sensitive values before export. The [production-ready agent guide](/blog/building-production-ready-ai-agents) frames the system design, while [debugging in production](/blog/debug-ai-agents-in-production) gives the incident path.
+Capture a connected run with model, retrieval, tool, retry, approval, release, latency, token, cost, and final-status context. Redact sensitive values before export. [Debugging in production](/blog/debug-ai-agents-in-production) gives the incident path.
 
 ## Verification checklist
 
@@ -89,7 +89,7 @@ Every arrow should have a failure behavior. A validation failure should not beco
 
 Run provider timeout, rate limit, malformed output, empty retrieval, stale memory, tool partial success, duplicate delivery, and human-review timeout cases. Confirm that retries are bounded and meaningful. Confirm that the parent run ends with a status that reflects the user task. Confirm that the user receives a useful next step rather than a generic error.
 
-The [production-ready AI agent guide](/blog/building-production-ready-ai-agents) gives the architecture view, while [debugging AI agents in production](/blog/debug-ai-agents-in-production) gives the incident view. Use both during the checklist review: one asks whether the system is designed with boundaries, the other asks whether a new operator can use the evidence.
+[Debugging AI agents in production](/blog/debug-ai-agents-in-production) gives the incident view. Use it during the checklist review to ask whether a new operator can use the evidence.
 
 ## Inspect observability before launch
 
@@ -270,7 +270,7 @@ The most revealing cases are often at the edges of the distribution: the longest
 
 ## Recommended next reads
 
-Continue with [building production ready ai agents](/blog/building-production-ready-ai-agents), [debugging AI agents in production](/blog/debug-ai-agents-in-production), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
+Continue with [AI agent security](/blog/ai-agent-security), [debugging AI agents in production](/blog/debug-ai-agents-in-production), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
 
 ## The ai agent production checklist operating model
 

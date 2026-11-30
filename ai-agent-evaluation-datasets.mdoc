@@ -13,7 +13,6 @@ tags:
   - AI agents
   - production data
 relatedPosts:
-  - ai-evaluation-metrics
   - ai-agent-evaluation-practical-guide
   - rag-evaluation-guide
   - ai-agent-regression-testing
@@ -31,7 +30,7 @@ seo:
 
 This guide is for **engineers and applied-AI practitioners who already have an evaluation framework** — metrics, scoring, a judge or human review process — but an evaluation dataset that is thin, stale, or invented. It answers one question directly: {% highlight %}build an AI agent evaluation dataset by sourcing cases from five production signal types — user-reported failures, low human-review scores, expensive or retried runs, tool-call errors, and random sampling{% /highlight %} — then sanitize sensitive fields, tag each case by failure category, and version the dataset so results stay comparable release over release. The rest of this article works through that process end to end: where to pull cases from, how to structure them, how to sanitize them responsibly, and how to keep the set representative as the agent changes.
 
-This is a construction guide, not a scoring guide. If you need help choosing metrics or a judge model, see [AI evaluation metrics](/blog/ai-evaluation-metrics) and [the broader evaluation practice](/blog/ai-agent-evaluation-practical-guide) — this piece assumes you already have somewhere to run cases and focuses only on where the cases themselves should come from.
+This is a construction guide, not a scoring guide. If you need help choosing metrics or a judge model, see [the broader evaluation practice](/blog/ai-agent-evaluation-practical-guide) — this piece assumes you already have somewhere to run cases and focuses only on where the cases themselves should come from.
 
 ### The Five-Signal Sourcing Model
 

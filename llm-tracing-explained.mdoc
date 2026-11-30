@@ -61,7 +61,7 @@ The root of an LLM trace should usually be the task a user or calling system exp
 
 Write the expected outcome before choosing attributes. “The model returns 200” is an execution result, not a task outcome. A useful outcome might be “the answer cites the supplied policy,” “the record is updated only after approval,” or “the workflow gives a safe fallback when retrieval is empty.” Also name what the trace does not decide. A trace can show that evidence was retrieved; it cannot prove that the evidence was correct without a separate evaluation or review.
 
-This outcome-first approach connects naturally to [LLM observability metrics that matter](/blog/llm-observability-metrics-that-matter), where quality, latency, and cost are treated as related signals rather than interchangeable scores.
+This outcome-first approach connects naturally to [AI agent monitoring](/blog/ai-agent-monitoring), where quality, latency, and cost are treated as related signals rather than interchangeable scores.
 
 ## Propagate context across every handoff
 
