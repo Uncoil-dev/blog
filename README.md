@@ -15,9 +15,9 @@ Required frontmatter fields are `title`, `slug`, `excerpt`, `publishedAt`, and `
 
 Markdoc supports CommonMark plus Markdoc tags and annotations. The application validates every file before rendering, so malformed frontmatter or Markdoc fails the build instead of publishing a broken article.
 
-### Non-negotiable length requirement
+### Length
 
-Every new or materially rewritten published post must be **3,000–10,000 body words**, excluding frontmatter. This is a hard content-contract gate. Posts around 300 or 1,000 words are incomplete and must not be published. Reach the minimum with original, topic-specific teaching: a clear operating model, evidence, worked examples, failure modes, trade-offs, security boundaries, rollout guidance, FAQs, and a practical next action. Never reach the count through repeated paragraphs, keyword stuffing, or generic filler. Run `npm run validate:blog -- <slug>` and confirm the exact count before opening a PR.
+Length follows the topic: write only what the reader needs. Most posts land between 1,200 and 2,500 body words (excluding frontmatter), and the content contract rejects anything under 800 or over 10,000. Never pad to reach a length. A post earns its place with first-hand material: real Uncoil traces or screenshots, numbers we measured, code we ran. Run `npm run validate:blog -- <slug>` before opening a PR.
 
 ## Mandatory Uncoil editorial framework
 
