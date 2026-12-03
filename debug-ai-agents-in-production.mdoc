@@ -65,7 +65,7 @@ Choose the smallest reversible action that limits harm. Pause a high-consequence
 | Dependency outage | Use bounded fallback or degraded state | Infinite retries that multiply load |
 | Unclear impact | Sample and classify representative runs | Treating one vivid transcript as the distribution |
 
-The [AI agent reliability guide](/blog/ai-agent-reliability-failures-retries-guardrails) covers bounded retries and terminal states. Containment is part of debugging because an uncontained investigation changes the evidence while the incident is still active.
+The AI agent reliability guide covers bounded retries and terminal states. Containment is part of debugging because an uncontained investigation changes the evidence while the incident is still active.
 
 ## 2. Reconstruct the execution timeline
 
@@ -96,7 +96,7 @@ Find a known-good case from the same workflow, task class, and release whenever 
 | Same path, slower result | Retry, provider, queue, or critical-path latency | Inspect child-span timing and deadlines |
 | Action changed external state | Missing authority or idempotency boundary | Review precondition, approval, and postcondition |
 
-Avoid the attractive explanation that is easiest to edit. The [RAG evaluation guide](/blog/rag-evaluation-guide) shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
+Avoid the attractive explanation that is easiest to edit. The RAG evaluation guide shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
 
 ## 4. Classify the mechanism and choose the correction
 

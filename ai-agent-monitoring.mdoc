@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [operations]
 tags: [AI agent monitoring, observability, incident response]
-relatedPosts: [debug-ai-agents-in-production, ai-agent-reliability-failures-retries-guardrails]
+relatedPosts: [debug-ai-agents-in-production, tool-calling-reliability]
 heroImage:
   src: /media/ai-agent-operations-hero.png
   alt: AI agent monitoring illustration with alert signals converging on an operational decision
@@ -51,7 +51,7 @@ Start with a parent run and group signals by workflow, release, environment, and
 
 ### Make alerts actionable
 
-Every alert needs a threshold, owner, evidence link, and bounded response. Route a provider outage differently from a prompt regression. A cost spike may require sampling expensive traces; a safety violation may require immediate pause. The response patterns in [AI agent reliability](/blog/ai-agent-reliability-failures-retries-guardrails) help separate retryable faults from failures that need containment. Do not use one severity for every deviation.
+Every alert needs a threshold, owner, evidence link, and bounded response. Route a provider outage differently from a prompt regression. A cost spike may require sampling expensive traces; a safety violation may require immediate pause. The response patterns in AI agent reliability help separate retryable faults from failures that need containment. Do not use one severity for every deviation.
 
 ### Avoid alert blindness
 
@@ -75,7 +75,7 @@ A strong AI agent monitoring practice begins with a failure that matters to a us
 
 ### Name the boundary
 
-Most production incidents happen at a boundary: model to application, application to tool, retrieved data to instruction, browser action to page state, or metric to operational decision. Draw that boundary in plain language before choosing an implementation. The [AI agent production checklist](/blog/ai-agent-production-checklist) walks through model, orchestration, memory, and tool boundaries. Identify what is trusted, what is untrusted, what must be validated, and what evidence crosses the boundary. A boundary that cannot be named cannot be monitored consistently.
+Most production incidents happen at a boundary: model to application, application to tool, retrieved data to instruction, browser action to page state, or metric to operational decision. Draw that boundary in plain language before choosing an implementation. The AI agent production checklist walks through model, orchestration, memory, and tool boundaries. Identify what is trusted, what is untrusted, what must be validated, and what evidence crosses the boundary. A boundary that cannot be named cannot be monitored consistently.
 
 ### Preserve the decision context
 
@@ -98,7 +98,7 @@ Choose a primary outcome for AI agent monitoring and define it before choosing a
 
 ### Make the unhappy path explicit
 
-A mature AI agent monitoring workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states, not merely exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. For consequential actions, use the escalation boundaries in [human-in-the-loop AI agents](/blog/human-in-the-loop-ai-agents) instead of treating human review as an afterthought.
+A mature AI agent monitoring workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states, not merely exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. For consequential actions, use the escalation boundaries in human-in-the-loop AI agents instead of treating human review as an afterthought.
 
 ### Use small, reviewable examples
 
@@ -121,7 +121,7 @@ The happy path is only one member of the monitoring distribution. Add cases for 
 
 ### Roll out in stages
 
-Use shadow mode, a narrow cohort, explicit comparison, and a rollback condition when changing monitoring or agent behavior. Shadow mode reveals what the system would have done without changing user behavior. A cohort exposes regressions hidden by averages. A rollback condition turns caution into an operational decision. Keep the release, prompt, model, data, and configuration identifiers together; the [prompt versioning workflow](/blog/prompt-versioning-and-prompt-management) shows why prompt identity belongs beside code and model identity.
+Use shadow mode, a narrow cohort, explicit comparison, and a rollback condition when changing monitoring or agent behavior. Shadow mode reveals what the system would have done without changing user behavior. A cohort exposes regressions hidden by averages. A rollback condition turns caution into an operational decision. Keep the release, prompt, model, data, and configuration identifiers together; the prompt versioning workflow shows why prompt identity belongs beside code and model identity.
 
 The following is an **illustrative rollout policy**, not vendor-specific executable configuration. Copy its fields into the release system your team actually operates.
 
@@ -142,7 +142,7 @@ Production feedback should become a queue of explainable cases, not a pile of sc
 
 ### Review the economics and ownership
 
-Every monitoring decision has an operating cost. Include reviewer time, evaluator calls, storage, retries, provider spend, and the cost of a wrong action when they matter. Use [LLM cost optimization](/blog/reduce-llm-costs-without-hurting-quality) to reduce spend without hiding quality regressions, and [LLM latency optimization](/blog/llm-latency-optimization) when the critical path—not the average—is the problem. Assign an owner for quality, reliability, security, and budget signals.
+Every monitoring decision has an operating cost. Include reviewer time, evaluator calls, storage, retries, provider spend, and the cost of a wrong action when they matter. Use LLM cost optimization to reduce spend without hiding quality regressions, and LLM latency optimization when the critical path—not the average—is the problem. Assign an owner for quality, reliability, security, and budget signals.
 
 ## 5. Review the monitoring system as a product
 
@@ -158,11 +158,11 @@ The runbook for AI agent monitoring should begin with the trace or artifact an o
 
 ### Know when not to automate
 
-Automation is not always the correct endpoint. If the consequence is irreversible, the evidence is incomplete, or the policy cannot be expressed safely, stop and route to a person or a trusted system. A bounded refusal is often a better product result than a confident action. For untrusted instructions and tool inputs, the controls in [prompt injection defense](/blog/prompt-injection-defense) help make that boundary explicit.
+Automation is not always the correct endpoint. If the consequence is irreversible, the evidence is incomplete, or the policy cannot be expressed safely, stop and route to a person or a trusted system. A bounded refusal is often a better product result than a confident action. For untrusted instructions and tool inputs, the controls in prompt injection defense help make that boundary explicit.
 
 ### A practical review sequence
 
-Review monitoring in this order: define the task, identify boundaries, preserve evidence, measure the outcome, exercise failures, test variation, stage the rollout, and assign ownership. The [AI agent production checklist](/blog/ai-agent-production-checklist) expands that sequence into a release review. The order matters because a polished implementation with no observable outcome is difficult to validate, while a clear contract makes later instrumentation and testing much cheaper.
+Review monitoring in this order: define the task, identify boundaries, preserve evidence, measure the outcome, exercise failures, test variation, stage the rollout, and assign ownership. The AI agent production checklist expands that sequence into a release review. The order matters because a polished implementation with no observable outcome is difficult to validate, while a clear contract makes later instrumentation and testing much cheaper.
 
 ## 6. Establish an operating rhythm
 

@@ -15,8 +15,8 @@ tags:
 relatedPosts:
   - llm-tracing-explained
   - opentelemetry-llm-tracing
-  - mcp-observability-guide
   - debug-ai-agents-in-production
+  - ai-agent-observability-complete-guide
 heroImage:
   src: /media/ai-agent-trace-schema-hero.svg
   alt: "A black canvas exploded-view diagram of four nested boxes labeled RUN, TRACE, SPAN, and EVENT, each progressively smaller and labeled with example fields, illustrating an agent trace's data model"
@@ -96,7 +96,7 @@ A model-call span is usually the most information-dense span in a trace, and it'
 | `finish_reason` | | Yes | Distinguishes a natural stop from a length cutoff or a content filter, which changes the diagnosis |
 | `system_prompt_ref` | | Yes | A pointer to a versioned prompt rather than inlining the full system prompt on every span |
 
-`finish_reason` is worth calling out specifically: a response that was truncated by a token limit and a response that stopped naturally can look identical in a plain transcript, but they point to completely different fixes — one is a context-budget problem, the other might be a genuine model error. [Context window management](/blog/context-window-management) goes deeper on the budget side of that specific failure if it turns out to be the cause.
+`finish_reason` is worth calling out specifically: a response that was truncated by a token limit and a response that stopped naturally can look identical in a plain transcript, but they point to completely different fixes — one is a context-budget problem, the other might be a genuine model error. Context window management goes deeper on the budget side of that specific failure if it turns out to be the cause.
 
 ## Tool-call-specific fields
 
@@ -145,7 +145,7 @@ The fields above make a single span legible on its own. This section covers the 
 | `release_id` | Trace | Which deployed release/config generated this trace, so a regression can be isolated to a specific rollout |
 | `dataset_version` | Trace (eval context only) | Which evaluation dataset version, if any, this trace was scored against |
 
-{% highlight %}A `correlation_id` earns its own field distinct from `trace_id`{% /highlight %} because the two answer different questions. `trace_id` says "these spans are part of the same execution." `correlation_id` says "these separate executions are part of the same logical request" — which matters when a user retries manually, when a system automatically re-runs a failed job as a new trace, or when a multi-step workflow spans more than one trace by design. Without it, three attempts at the same underlying task look like three unrelated runs in any aggregate report, which quietly inflates run counts and hides the real retry rate that [AI agent cost per task](/blog/reduce-llm-costs-without-hurting-quality) analysis depends on getting right.
+{% highlight %}A `correlation_id` earns its own field distinct from `trace_id`{% /highlight %} because the two answer different questions. `trace_id` says "these spans are part of the same execution." `correlation_id` says "these separate executions are part of the same logical request" — which matters when a user retries manually, when a system automatically re-runs a failed job as a new trace, or when a multi-step workflow spans more than one trace by design. Without it, three attempts at the same underlying task look like three unrelated runs in any aggregate report, which quietly inflates run counts and hides the real retry rate that AI agent cost per task analysis depends on getting right.
 
 `prompt_version`, `model_version`, and `release_id` together are what make a release decision possible from trace evidence alone. Without them, "did the new prompt regress quality" is a question you can only answer by trusting a deploy timestamp to line up with a change in behavior — which breaks the moment two changes ship close together.
 
@@ -229,7 +229,7 @@ Walk the same document through three different jobs to see how the same fields g
 
 **Evaluation** cares less about the internal call path and more about `eval_score`, `eval_dataset_version`, and `prompt_version` together: this run scored 0.94 against dataset version 14 under prompt version `billing-agent@2026-08-30`. A comparison against the same dataset version under a prior prompt version is a valid regression check; a comparison against a different dataset version is not, which is exactly why `eval_dataset_version` is a required field for any run that participates in evaluation rather than an optional afterthought.
 
-**Cost** analysis sums `cost_usd` and `api_cost_usd` into `total_cost_usd`, and — more importantly for the kind of investigation that opened this article — checks `retry_of` across every span in the run. Zero retries here means this run's full cost is attributable to a single successful attempt. {% highlight %}A run with two retried model-call spans before the successful one would show a `total_cost_usd` roughly three times higher for the same successful outcome{% /highlight %}, which is invisible from `cost_usd` alone on the final successful span and only becomes visible once retried spans are counted, not discarded. That's the same distinction [AI agent cost per task](/blog/reduce-llm-costs-without-hurting-quality) treats as the core reason cost-per-run and cost-per-successful-task diverge.
+**Cost** analysis sums `cost_usd` and `api_cost_usd` into `total_cost_usd`, and — more importantly for the kind of investigation that opened this article — checks `retry_of` across every span in the run. Zero retries here means this run's full cost is attributable to a single successful attempt. {% highlight %}A run with two retried model-call spans before the successful one would show a `total_cost_usd` roughly three times higher for the same successful outcome{% /highlight %}, which is invisible from `cost_usd` alone on the final successful span and only becomes visible once retried spans are counted, not discarded. That's the same distinction AI agent cost per task treats as the core reason cost-per-run and cost-per-successful-task diverge.
 
 {% trace-field-explorer title="Trace-Field Explorer" intro="Toggle between the three jobs below. The same illustrative trace document stays fixed — only which fields are highlighted changes, showing which subset of the schema each job actually reads." /%}
 
@@ -237,7 +237,7 @@ If the interaction above doesn't render in your context, the same idea works as 
 
 ## What this schema deliberately leaves out
 
-A practical minimum is not a complete schema, and naming what's out of scope matters as much as what's in. This model does not define a scoring methodology for `eval_score` — that's a separate decision covered by evaluation-metric design, not a tracing concern. It does not define how spans get exported to a specific backend or how context propagates across process boundaries — that's the transport layer, and [OpenTelemetry for LLM tracing](/blog/opentelemetry-llm-tracing) is the more useful reference if you're building on OTel conventions specifically. It does not define MCP-specific span shapes for tool servers that speak the Model Context Protocol — [the MCP observability guide](/blog/mcp-observability-guide) covers what changes when tool calls cross an MCP boundary. And it does not resolve every field you'll eventually need: a multi-agent workflow, a human-approval step, or a streaming response each tend to need one or two additional fields once you hit them in practice, which is exactly why this is framed as a minimum to extend, not a ceiling to enforce.
+A practical minimum is not a complete schema, and naming what's out of scope matters as much as what's in. This model does not define a scoring methodology for `eval_score` — that's a separate decision covered by evaluation-metric design, not a tracing concern. It does not define how spans get exported to a specific backend or how context propagates across process boundaries — that's the transport layer, and [OpenTelemetry for LLM tracing](/blog/opentelemetry-llm-tracing) is the more useful reference if you're building on OTel conventions specifically. It does not define MCP-specific span shapes for tool servers that speak the Model Context Protocol — the MCP observability guide covers what changes when tool calls cross an MCP boundary. And it does not resolve every field you'll eventually need: a multi-agent workflow, a human-approval step, or a streaming response each tend to need one or two additional fields once you hit them in practice, which is exactly why this is framed as a minimum to extend, not a ceiling to enforce.
 
 The test for whether a new field belongs in your schema should stay the same one this article has used throughout: does it help someone debug a real failure, compare a real release, or attribute a real cost? If the answer is no for all three, it's speculative instrumentation, and it's usually cheaper to add it later — once a real question demands it — than to carry it unused from day one.
 

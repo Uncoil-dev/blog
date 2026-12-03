@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [engineering]
 tags: [structured outputs, tool calling, AI agents]
-relatedPosts: [ai-agent-production-checklist, debug-ai-agents-in-production]
+relatedPosts: [tool-calling-reliability, debug-ai-agents-in-production]
 heroImage:
   src: /media/ai-agent-observability-hero.png
   alt: Structured AI agent decisions moving through a connected execution trace
@@ -65,7 +65,7 @@ Keep the schema close to the policy. Validate strings, ranges, IDs, and cross-fi
 
 When validation fails, record the schema error and model/version identifiers, then choose a bounded recovery: ask for clarification, retry with a changed context, or stop. Do not replace the invalid output with a guessed action. The rejected decision is often the most useful part of the trace when debugging.
 
-This connects directly to [debugging AI agents in production](/blog/debug-ai-agents-in-production) and the [AI agent production checklist](/blog/ai-agent-production-checklist). Both depend on separating intent, execution, and evidence.
+This connects directly to [debugging AI agents in production](/blog/debug-ai-agents-in-production) and the AI agent production checklist. Both depend on separating intent, execution, and evidence.
 
 ## Test the boundary
 
@@ -115,7 +115,7 @@ For high-impact tools, do not repair by guessing missing fields. Ask the user or
 
 The schema is only one part of the model interface. Version the system instruction, tool descriptions, output schema, model settings, and policy together or record each revision separately. A prompt that changes the meaning of `finish.status` is a breaking API change even if the JSON shape is identical.
 
-Carry the revision into traces and evaluations. Compare a candidate against the prior contract on the same examples, then inspect changed tool sequences and terminal statuses. [Prompt versioning in production](/blog/prompt-versioning-and-prompt-management) describes the release practice; [AI agent regression testing](/blog/ai-agent-regression-testing) shows how rejected decisions become test cases.
+Carry the revision into traces and evaluations. Compare a candidate against the prior contract on the same examples, then inspect changed tool sequences and terminal statuses. Prompt versioning in production describes the release practice; [AI agent regression testing](/blog/ai-agent-regression-testing) shows how rejected decisions become test cases.
 
 ## Test invalid but plausible outputs
 
@@ -269,7 +269,7 @@ Completion means more than a passing happy-path test. A reader should understand
 
 ## Recommended next reads
 
-Continue with [the AI agent production checklist](/blog/ai-agent-production-checklist), [debugging AI agents in production](/blog/debug-ai-agents-in-production), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
+Continue with the AI agent production checklist, [debugging AI agents in production](/blog/debug-ai-agents-in-production), [AI agent observability](/blog/ai-agent-observability-complete-guide). Choose the one that matches the next decision in your workflow rather than opening every guide at once.
 
 ## The structured outputs ai agents operating model
 
