@@ -14,8 +14,8 @@ tags:
   - production data
 relatedPosts:
   - ai-agent-evaluation-practical-guide
-  - rag-evaluation-guide
   - ai-agent-regression-testing
+  - ai-agent-observability-complete-guide
 heroImage:
   src: /media/ai-agent-evaluation-datasets-hero.svg
   alt: "A black canvas diagram of five labeled input streams — user-reported failures, low review scores, expensive runs, tool-call errors, random sampling — converging through a funnel into a box labeled versioned dataset"
@@ -256,7 +256,7 @@ Sourcing from production solves the "authored from imagination" problem, but it 
 
 **It's only as good as what gets instrumented.** A signal you don't query for is a signal you'll never source from, no matter how often it happens in production. If your trace store doesn't record retry counts, the "expensive or retried runs" signal is invisible to you regardless of how real the underlying problem is — sourcing quality is downstream of tracing quality, not independent of it.
 
-**It needs a workflow-specific lens for retrieval-heavy agents.** The five signals apply the same way to a retrieval-augmented agent, but the categories they produce often need [RAG-specific evaluation](/blog/rag-evaluation-guide) to interpret correctly — a low-scoring review on a retrieval-heavy run may point to a retrieval problem rather than a generation problem, and the case's `category` should reflect that distinction rather than lumping every groundedness failure together.
+**It needs a workflow-specific lens for retrieval-heavy agents.** The five signals apply the same way to a retrieval-augmented agent, but the categories they produce often need RAG-specific evaluation to interpret correctly — a low-scoring review on a retrieval-heavy run may point to a retrieval problem rather than a generation problem, and the case's `category` should reflect that distinction rather than lumping every groundedness failure together.
 
 **It can't fully replace domain expertise.** A domain expert reviewing failure categories will sometimes recognize a failure shape the five signals haven't surfaced yet — a regulatory nuance, a competitor's behavior users expect to be matched, an edge case specific to one customer segment. Sourcing from traces is the foundation, not a reason to stop asking people who understand the domain what's missing.
 

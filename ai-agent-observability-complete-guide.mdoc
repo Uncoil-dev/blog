@@ -219,7 +219,7 @@ The top rung is where observability starts to act. Once you can see a run, you c
 
 - **Alerts** route a threshold breach to a person who can act. {% highlight %}An alert with no owner is noise with a timestamp.{% /highlight %} The detail is in the [agent monitoring guide](/blog/ai-agent-monitoring).
 - **Budgets and loop limits** stop a runaway run before it becomes an invoice. Set a maximum number of steps and a maximum spend per run.
-- **Human approval** gates irreversible actions such as sending money or messages. The [human-in-the-loop guide](/blog/human-in-the-loop-ai-agents) explains where to draw that line.
+- **Human approval** gates irreversible actions such as sending money or messages. The human-in-the-loop guide explains where to draw that line.
 - **Release gates** block a deployment when evals regress.
 
 > **Security note:** Treat traces as sensitive data. They contain prompts, retrieved documents and tool arguments. Remove secrets before sending, limit who can read raw inputs, and choose a data region that fits your obligations. Uncoil's SDK removes obvious secrets such as bearer tokens, API keys and password-style values and caps long values, but this is a safety net, not a guarantee. See [data regions](/docs/data-regions) and the [security page](/security) for what is stored where.
@@ -235,8 +235,8 @@ Some agents need extra care. Each has its own article, so here is only the point
 | Agent type | One idea to take away | Deep dive |
 | --- | --- | --- |
 | Multi-agent systems | Trace the handoff, not only each agent | Use one parent span per agent and link them at the handoff |
-| Tool servers over MCP | Record the tool contract and the result | [MCP observability guide](/blog/mcp-observability-guide) |
-| Browser agents | Keep the screenshot or action beside the span | [Browser agent observability](/blog/browser-agent-observability) |
+| Tool servers over MCP | Record the tool contract and the result | Log the tool name, arguments, result and error on one span per call |
+| Browser agents | Keep the screenshot or action beside the span | Attach the page URL and a screenshot reference to each action span |
 
 ## Agent observability, APM and monitoring: what each one covers
 

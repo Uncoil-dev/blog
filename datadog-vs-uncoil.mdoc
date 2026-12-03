@@ -17,7 +17,7 @@ relatedPosts:
   - ai-agent-observability-complete-guide
   - ai-agent-evaluation-practical-guide
   - llm-tracing-explained
-  - reduce-llm-costs-without-hurting-quality
+  - debug-ai-agents-in-production
 heroImage:
   src: /media/datadog-vs-uncoil-cost-at-scale.svg
   alt: "Bar chart comparing monthly observability cost for Datadog and Uncoil at 100K and 1M monthly agent interactions, showing Datadog rising from roughly $1,500-2,000 to $8,000-15,000 while Uncoil rises from $300-500 to $2,000-4,000"
@@ -374,7 +374,7 @@ The choice between Datadog and Uncoil is primarily about **workload shape and co
 
 **5. What is the real cost of running two platforms, if you split by workload?** Factor in the on-call and dashboard-maintenance overhead of a second system, not just its subscription price, before deciding a split deployment is worth it.
 
-For teams shipping agent-only products, the cost difference alone -- often $5,000-15,000/month at meaningful scale -- frequently funds the engineering effort to integrate a second platform outright. For enterprises with existing Datadog infrastructure, the decision instead hinges on whether agent-specific features justify managing that second platform for the agent slice of traffic. Either way, tie the decision to production velocity: how quickly do you need evaluation results, cost insights, and failure analysis to ship the next iteration? Datadog typically requires weeks of custom dashboard and metric work to get there; Uncoil has these built in from the first trace. If cost efficiency across your stack is the underlying goal rather than observability alone, [reducing LLM costs without hurting quality](/blog/reduce-llm-costs-without-hurting-quality) covers the model- and prompt-level levers that compound with whichever observability platform you choose.
+For teams shipping agent-only products, the cost difference alone -- often $5,000-15,000/month at meaningful scale -- frequently funds the engineering effort to integrate a second platform outright. For enterprises with existing Datadog infrastructure, the decision instead hinges on whether agent-specific features justify managing that second platform for the agent slice of traffic. Either way, tie the decision to production velocity: how quickly do you need evaluation results, cost insights, and failure analysis to ship the next iteration? Datadog typically requires weeks of custom dashboard and metric work to get there; Uncoil has these built in from the first trace. If cost efficiency across your stack is the underlying goal rather than observability alone, reducing LLM costs without hurting quality covers the model- and prompt-level levers that compound with whichever observability platform you choose.
 
 > **Decision rule:** Compare the cost of the agent slice at its projected volume, then add the engineering cost of building evaluation and cost attribution before choosing on subscription price alone.
 

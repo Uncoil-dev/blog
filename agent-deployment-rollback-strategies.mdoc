@@ -13,10 +13,10 @@ tags:
   - rollback
   - observability
 relatedPosts:
-  - ai-agent-production-checklist
-  - ai-agent-incident-response
   - ai-agent-evaluation-practical-guide
   - ai-agent-regression-testing
+  - ai-agent-observability-complete-guide
+  - debug-ai-agents-in-production
 heroImage:
   src: /media/agent-deployment-rollback-strategies-hero.png
   alt: One release point branching into three rollout lanes labeled shadow, canary, and blue-green, each trading blast radius for speed of learning
@@ -42,7 +42,7 @@ This guide is for **the engineer who owns a production agent and is about to shi
 | --- | --- | --- |
 | A pending agent change: prompt, model, tools, or orchestration | Traffic volume, blast-radius tolerance, and eval maturity | A rollout strategy chosen from evidence, not habit |
 
-The boundary is worth stating up front. This is not a guide to writing evaluations from scratch, designing a retry policy, or running an incident once things have already gone wrong — [the evaluation guide](/blog/ai-agent-evaluation-practical-guide) and [the incident response guide](/blog/ai-agent-incident-response) cover those. This article assumes you have a working agent, a proposed change, and a decision to make about how that change reaches users.
+The boundary is worth stating up front. This is not a guide to writing evaluations from scratch, designing a retry policy, or running an incident once things have already gone wrong — [the evaluation guide](/blog/ai-agent-evaluation-practical-guide) and the incident response guide cover those. This article assumes you have a working agent, a proposed change, and a decision to make about how that change reaches users.
 
 ### The operating model
 
@@ -239,7 +239,7 @@ A canary release is only as trustworthy as the signal that gates it. At minimum,
 
 **Error and exception rate.** Provider errors, tool failures, timeouts, and malformed outputs — segmented by version so a canary's error rate is directly comparable to the baseline's.
 
-**Cost per successful task**, not raw spend. A version that is 20% more expensive per request but resolves tasks in fewer turns can be a net win; raw spend alone will flag it as a regression it is not. The same distinction matters when [reducing LLM costs without hurting quality](/blog/reduce-llm-costs-without-hurting-quality) — cost and value have to be read together.
+**Cost per successful task**, not raw spend. A version that is 20% more expensive per request but resolves tasks in fewer turns can be a net win; raw spend alone will flag it as a regression it is not. The same distinction matters when reducing LLM costs without hurting quality — cost and value have to be read together.
 
 **A rolling baseline**, not a fixed historical number. Normal shifts with model updates, seasonal traffic, and prompt tuning elsewhere in the system; compare the canary against the last several days of the *current* version, not against a number from a quarter ago.
 
@@ -300,7 +300,7 @@ Automatic rollback triggers handle the cases you anticipated. They do not handle
 
 Write the owner down before the rollout starts, not after something goes wrong. The owner needs three things to act quickly: visibility into the canary's live metrics without needing to build a dashboard from scratch, the actual permission to pause or disable the canary without a second approval, and a standing understanding of what "pause" costs — whether it drops users back to a known-good path cleanly or leaves in-flight multi-step tasks in an ambiguous state. An owner who has to ask someone else for the ability to stop a rollout is not really the owner; they are a reporter.
 
-The owner's authority should be narrower than it sounds. They can pause or roll back the canary they are watching. They should not be expected to make a judgment call about whether an *irreversible* action the canary already took needs remediation — that decision belongs with the same incident-response process used for any other production harm, following the containment-before-diagnosis discipline in [incident response for AI agents](/blog/ai-agent-incident-response). Keep the rollout owner's job scoped to "stop this from getting worse" and let the incident process handle "here is what we do about what already happened."
+The owner's authority should be narrower than it sounds. They can pause or roll back the canary they are watching. They should not be expected to make a judgment call about whether an *irreversible* action the canary already took needs remediation — that decision belongs with the same incident-response process used for any other production harm, following the containment-before-diagnosis discipline in incident response for AI agents. Keep the rollout owner's job scoped to "stop this from getting worse" and let the incident process handle "here is what we do about what already happened."
 
 > **Decision rule:** A canary needs exactly one person who can say "pause it" without asking permission, for the duration of the rollout. If two people could plausibly make that call and neither is designated as primary, the actual response time during a real regression will be however long it takes them to notice they are both waiting on each other.
 

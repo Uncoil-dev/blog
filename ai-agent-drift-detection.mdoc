@@ -13,9 +13,9 @@ tags:
   - LLM monitoring
   - production
 relatedPosts:
-  - prompt-versioning-and-prompt-management
   - llm-tracing-explained
   - ai-agent-monitoring
+  - ai-agent-observability-complete-guide
 heroImage:
   src: /media/ai-agent-drift-detection-hero.svg
   alt: "A black canvas showing two nearly identical trace waterfalls side by side, labeled last week and this week, with one retrieval span's source label subtly different and highlighted in acid yellow"
@@ -42,7 +42,7 @@ Use **Model → Prompt → Retrieval → Tool/API → Population** as the diagno
 
 > **Decision rule:** If an aggregate metric is flat but a support channel, an eval score for one cohort, or a spot-check sample looks off, do not close the investigation. Run a segment-level comparison before concluding nothing changed.
 
-This article covers *detecting* behavioral drift through observability signals — baselines, comparison windows, and segment-level checks. It is not about classical ML training-data drift monitoring, and it does not duplicate [prompt versioning and management](/blog/prompt-versioning-and-prompt-management), which covers how to manage and roll back prompt versions rather than how to notice that a prompt-driven behavior change happened at all.
+This article covers *detecting* behavioral drift through observability signals — baselines, comparison windows, and segment-level checks. It is not about classical ML training-data drift monitoring, and it does not duplicate prompt versioning and management, which covers how to manage and roll back prompt versions rather than how to notice that a prompt-driven behavior change happened at all.
 
 ## What counts as drift (and what's just normal variance)
 
@@ -74,7 +74,7 @@ Model drift happens when the model itself changes underneath a stable prompt and
 
 ### Prompt drift
 
-Prompt drift is any change to the instructions, few-shot examples, or injected context template that reaches the model. It is often intentional but under-tracked: a shared prompt fragment gets edited for one agent and silently affects three others, or a context-window trimming change reorders what the model sees first. The detection signal is that the shift correlates cleanly with an entry in your own prompt-version history — which is exactly why disciplined prompt versioning (see [prompt versioning and management](/blog/prompt-versioning-and-prompt-management)) turns prompt drift from a mystery into a fast diagnosis.
+Prompt drift is any change to the instructions, few-shot examples, or injected context template that reaches the model. It is often intentional but under-tracked: a shared prompt fragment gets edited for one agent and silently affects three others, or a context-window trimming change reorders what the model sees first. The detection signal is that the shift correlates cleanly with an entry in your own prompt-version history — which is exactly why disciplined prompt versioning (see prompt versioning and management) turns prompt drift from a mystery into a fast diagnosis.
 
 ### Retrieval-data drift
 
