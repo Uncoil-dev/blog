@@ -75,7 +75,7 @@ Before evaluating platforms, you need a grip on what actually drives trace volum
 
 Example: 100 requests/hour × 24 × 30 × 8 traces/request = 576,000 traces/month for a modest single-agent deployment. Multiply agents, and this number stops being modest fast — a team running 10 agents at similar request volume is already past 5M/month before anyone budgeted for it.
 
-If you're already on LangSmith, check Settings → Usage for actual historical volume rather than estimating. That number, not a back-of-envelope guess, is the input that matters. If you want a more general walkthrough of attributing spend to specific workflows and calls rather than just totals, see Uncoil's guide to attributing agent spend — the same instrumentation discipline that helps you cut token spend also gives you an accurate trace-volume baseline for this comparison.
+If you're already on LangSmith, check Settings → Usage for actual historical volume rather than estimating. That number, not a back-of-envelope guess, is the input that matters. If you want a more general walkthrough of attributing spend to specific workflows and calls rather than just totals, see [how to track LLM token usage per request and per run](/blog/how-to-track-llm-token-usage) — the same instrumentation discipline that helps you cut token spend also gives you an accurate trace-volume baseline for this comparison.
 
 **Spans per request by agent shape:**
 
@@ -228,7 +228,7 @@ When trace volume exceeds quota, the instinctive response is to sample — captu
 - **Incident response.** When production breaks, the traces you need to diagnose it are, by definition, the tail — and the tail is what sampling cuts first.
 - **Model drift on specific input shapes.** If a provider's model update degrades quality only for long-context requests, that degradation is invisible in a sample that doesn't preferentially capture long-context traces.
 
-Sophisticated teams build smarter sampling — always capture errors, always capture high-cost requests, sample only the boring middle. That's a legitimate engineering response, but it's also weeks of engineering time spent solving a pricing problem instead of a product problem. For a deeper look at the broader discipline of separating genuine cost control from accidental quality loss, see Uncoil's guide to reducing LLM costs without hurting quality — the same principle that applies to token spend applies to trace sampling: cuts that are invisible until they cost you an incident are not free.
+Sophisticated teams build smarter sampling — always capture errors, always capture high-cost requests, sample only the boring middle. That's a legitimate engineering response, but it's also weeks of engineering time spent solving a pricing problem instead of a product problem. For a deeper look at the broader discipline of separating genuine cost control from accidental quality loss, see [AI agent regression testing](/blog/ai-agent-regression-testing), which shows how to prove a cut did not lower quality — the same principle that applies to token spend applies to trace sampling: cuts that are invisible until they cost you an incident are not free.
 
 ### Cost predictability and the viral-traffic problem
 
