@@ -80,7 +80,7 @@ It does not tell you which step is the expensive one or why the run took 12 step
 
 A monthly invoice tells you the total. A per-step record tells you what to change. The minimum you need on every model call is the model identifier, input tokens, output tokens, and a link to the run and step that made the call. With those four fields you can reproduce the table above from your own data.
 
-With the Uncoil SDK you record this on a span. The pattern below follows the documented `step.set` call for TypeScript; the `priceFor` function is yours, built from your own current provider rates, because Uncoil does not guess a price. If you do not pass a cost it stays zero.
+With the Uncoil SDK you record this on a span. The pattern below follows the documented `step.set` call for TypeScript; the `priceFor` function is yours, built from your own current provider rates. If you do not pass a cost, Uncoil uses public list prices for well-known models, which miss negotiated, batch and cached-token rates.
 
 ```ts
 await span(

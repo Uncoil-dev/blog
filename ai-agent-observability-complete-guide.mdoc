@@ -207,7 +207,7 @@ Without the trace, the likely response is a longer prompt that says "follow the 
 
 For agents, cost and latency belong beside correctness, not in a separate finance report. Both are properties of the path the agent took, so they are best read from the same trace.
 
-Record the model, input tokens and output tokens on every model span. Cost follows from those, and the SDK also accepts a cost value when you have it from your own pricing. Uncoil does not guess prices for you. The [cost tracking docs](/docs/costs) explain how cost is calculated and shown.
+Record the model, input tokens and output tokens on every model span. Cost follows from those: Uncoil prices well-known models from public list prices when the span arrives, and the SDK also accepts a cost value when you have it from your own pricing. Models that are not on the list stay at zero rather than getting a guessed price. The [cost tracking docs](/docs/costs) explain how cost is calculated and shown.
 
 Then watch {% highlight %}cost per successful task{% /highlight %}, not cost per call. A cheap model that fails and retries three times can cost more than a larger model that gets it right once. A rising cost per task with flat traffic usually means more loop iterations or longer prompts.
 
