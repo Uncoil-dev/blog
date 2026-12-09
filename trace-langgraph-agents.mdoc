@@ -171,7 +171,7 @@ Tracing tells you a loop happened. You still need limits to stop it from happeni
 
 ## Record tokens and cost
 
-The handler records token usage on model spans when the framework reports it, from the model output's usage fields. It does not guess a price. To see cost, record it with your own rates, either on the spans you create or through a wrapped provider client with a cost function. The [token tracking guide](/blog/how-to-track-llm-token-usage) explains how to attribute and roll up usage, and the [cost estimator](/tools/ai-cost-estimator) helps you plan what a graph will cost before it is in production.
+The handler records token usage on model spans when the framework reports it, from the model output's usage fields. Uncoil prices well-known models from public list prices when the spans arrive. For your exact rates, record cost yourself, either on the spans you create or through a wrapped provider client with a cost function. The [token tracking guide](/blog/how-to-track-llm-token-usage) explains how to attribute and roll up usage, and the [cost estimator](/tools/ai-cost-estimator) helps you plan what a graph will cost before it is in production.
 
 If a graph streams model output, the handler notes the first token, so time to first token appears on streaming model spans. That number matters for chat-style interfaces, where perceived speed depends on the first word, not on the last.
 
