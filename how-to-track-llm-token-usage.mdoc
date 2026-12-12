@@ -1,19 +1,19 @@
 ---
-title: "How to Track LLM Token Usage Per Request, Run and Release"
+title: "How to Track AI Agent Costs and LLM Token Usage"
 slug: how-to-track-llm-token-usage
-excerpt: Record input and output tokens on every model call, roll them up to runs and releases, and find the prompts and loops that quietly use most of your budget.
+excerpt: Record tokens and cost on every model call, roll them up to runs, tickets and customers, count the retries, and find the prompts and loops that quietly use most of your budget.
 publishedAt: 2026-10-16T18:30:00.000Z
 author: Uncoil Team
 draft: false
 categories: [operations]
-tags: [token usage, LLM observability, AI cost, tracing]
+tags: [token usage, AI agent cost, LLM cost tracking, tracing]
 relatedPosts: [ai-agent-monitoring, ai-agent-trace-schema, debug-ai-agents-in-production]
 heroImage:
   src: /media/how-to-track-llm-token-usage-hero.svg
   alt: A receipt-style token ledger listing three model calls and one tool call with a yellow run total
 seo:
-  metaTitle: How to Track LLM Token Usage Per Request and Per Run
-  metaDescription: Learn where token counts come from, how to record them on every model call, roll them up to runs and releases, and spot the prompts that use most of your budget.
+  metaTitle: "How to Track AI Agent Costs: Per Run, Ticket and Customer"
+  metaDescription: Track AI agent costs and token usage per run, per support ticket and per customer, with retries counted. Where the numbers come from and how to record them.
 ---
 
 {% trace-scenario title="The mystery spike" prompt="Token use doubles on Tuesday, but request volume is flat and no prompt changed. Where do you look first?" outcome="Look at tokens per call by run position. Flat volume with doubled tokens usually means history, retrieval or tool results grew inside long runs, or a loop is taking more turns. Compare the longest runs from Monday and Tuesday before touching the prompt." /%}
@@ -24,7 +24,7 @@ seo:
 
 *One call's input is built from six sources. Only some of them grow while a run is in progress, and those are the ones to watch.*
 
-This guide is for **engineers who run LLM applications or agents and need to know where their tokens go**. By the end you will know where token counts come from, how to record them on every call, how to roll them up to the level you make decisions at, and how to turn a pile of numbers into a short list of things to fix.
+This guide is for **engineers who run LLM applications or agents and need to know where their tokens and dollars go**. By the end you will know where token counts come from, how to record them on every call, how to roll them up to the level you make decisions at, and how to turn a pile of numbers into a short list of things to fix.
 
 A token count is not interesting by itself. It becomes useful when you can ask three questions about it: which request used it, which part of the request used it, and what changed since last week. Those questions decide how the data should be recorded, so the article is organized around them.
 
@@ -208,6 +208,37 @@ const openai = wrapOpenAI(new OpenAI(), {
 
 If you do not provide a calculation, Uncoil prices well-known models from public list prices when the span arrives and marks that cost as a list price. A model that is not on the list stays at zero instead of getting a guessed price, and a cost you send is never changed. For cached tokens, use the usage object the provider returned, because cached input is priced differently from fresh input. If you want to plan before you have traces, the [free cost estimator](/tools/ai-cost-estimator) turns token assumptions into a monthly range, and the cost per task guide shows how to include retries and failures.
 
+## Cost per run, per ticket and per customer
+
+Finance does not ask what a token cost. It asks what one support ticket costs, which customers cost the most, and whether the agent is cheaper than the person it helps. Those are roll-ups of the same span data, as long as every run carries two labels: {% highlight %}what the work was and who it was for{% /highlight %}.
+
+Set them where the run starts. In the Python SDK, the run decorator takes both:
+
+```python
+from uncoil import trace_agent
+
+def answer_ticket(ticket):
+    @trace_agent(name="support-agent", session_id=ticket.id, end_user_id=ticket.customer_id)
+    def run():
+        ...  # model and tool calls in here join this run
+    return run()
+```
+
+The session id groups every run for one ticket, including follow-ups, so the Sessions page shows the ticket's total. The end-user id does the same for a customer on the Users page. In TypeScript, pass `sessionId` and `endUserId` to the client. Agents built on a framework such as AutoGen, CrewAI or LangGraph set the same fields where the framework run begins; the [AutoGen setup](/integrations/autogen) shows where.
+
+### Count the tries, not just the answer
+
+The cost of a ticket is every call the agent made for it, including the ones that failed. In a test we ran in December 2026, a support-style agent hit an error on its first model call and retried. The failed try cost $0.02 and the retry $0.03, so the ticket cost $0.05, two and a half times what the successful call alone suggests. Both tries sat in the same run under the same parent step, so the run total was right without any extra work.
+
+| Question | Group by | Where to read it |
+| --- | --- | --- |
+| What does one ticket cost? | Session id | Sessions page, cost per session |
+| Which customers cost the most? | End-user id | Users page, runs and cost per user |
+| Which feature or queue is most expensive? | A metadata key such as `queue` | Costs page, spend by metadata |
+| How much do retries add? | Retry and fallback spans | Costs page, retries kept apart |
+
+> **Decision rule:** Report cost per ticket as a median and a 90th percentile, the same as tokens. One looping ticket can cost more than a hundred normal ones, and an average hides it.
+
 ## Protect privacy while you measure
 
 Token tracking does not require storing prompts. If your inputs or outputs contain personal or confidential data, you can capture usage without capturing content. The provider wrappers accept options to turn off input and output capture, so you keep the token counts, latency and errors without storing text.
@@ -269,7 +300,7 @@ Tokens are cheap to record and expensive to ignore. Start with the smallest vers
 ## Frequently asked questions
 
 {% faq-item question="Where do LLM token counts come from?" answer="From the provider's response. Each API reply includes a usage object with input and output token counts. Record those numbers as returned. A local tokenizer is useful for estimating before a call, but it can differ from what the provider counts and billing follows the provider's number." /%}
-{% faq-item question="How do I track token usage per request or per user?" answer="Record usage on each model call, link calls to a run, and add identifiers such as a session or end-user id to the span. Then sum tokens by run, session or user. Treat per-user data as personal data and aggregate where you can." /%}
+{% faq-item question="How do I track AI agent cost per ticket or per customer?" answer="Label every run with the ticket as its session id and the customer as its end-user id when the run starts. Each model call inside the run carries its tokens and cost, retries included, so the ticket total is the sum of its runs and the customer total is the sum of their tickets. Treat per-customer data as personal data and aggregate where you can." /%}
 {% faq-item question="Why do my token counts differ from my provider's usage page?" answer="Common causes are calls that are not traced, calls recorded twice by overlapping instrumentation, streams that ended before usage arrived, and different handling of cached or reasoning tokens. Check coverage, duplicates and the share of spans with unknown usage first." /%}
 {% faq-item question="Should I track input and output tokens separately?" answer="Yes. They are priced differently and behave differently. Input tends to grow with history, retrieval and tool results; output follows how verbose the model is. A combined total hides which one changed." /%}
 {% faq-item question="Can I track tokens without storing prompts?" answer="Yes. Capture usage, model, latency and errors while turning off input and output capture. The Uncoil provider wrappers support options to disable input and output capture, so you keep the numbers without storing text." /%}
