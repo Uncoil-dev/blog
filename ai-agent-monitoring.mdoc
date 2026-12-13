@@ -39,7 +39,6 @@ Use **Outcome → Signal → Owner → Response** as the decision path:
 
 > **Decision rule:** Start with user outcomes, choose signals that explain movement, assign an owner, and define the bounded response.
 
-The framework is deliberately narrower than the entire subject. It gives the reader a repeatable route through this article; it does not claim that one metric, model, or control solves every production case.
 
 ## 1. Define the outcome before the alert
 
@@ -47,7 +46,7 @@ The framework is deliberately narrower than the entire subject. It gives the rea
 
 Start with a parent run and group signals by workflow, release, environment, and input class. Useful signals include completion rate, terminal failure class, evaluator outcomes, p95 latency, cost per successful task, retry rate, and approval backlog. [Production debugging](/blog/debug-ai-agents-in-production) shows how an alert becomes an investigation.
 
-> **Paging rule:** Page only when the changed outcome is material, the evidence is credible, and the owner has a safe first action. Route uncertain drift to review instead of interrupting someone with a metric they cannot use.
+> **Operating note:** Page only when the changed outcome is material, the evidence is credible, and the owner has a safe first action. Route uncertain drift to review instead of interrupting someone with a metric they cannot use.
 
 ### Make alerts actionable
 
@@ -61,29 +60,14 @@ Good monitoring closes the loop: the alert opens a trace, the trace produces a c
 
 ## 2. Design signals that explain movement
 
-### Monitoring review: a field guide
+### Monitoring signals on one screen
 
 ![Monitoring signals converging into one operational decision](/media/organic-series/llm-observability-metrics-that-matter.jpg)
 
 *A useful monitoring view connects outcome, failure class, latency, cost, and ownership instead of presenting isolated metrics.*
 
-This extended guide applies the same production discipline to monitoring: task outcomes, drift, alert ownership, latency, cost, and incident response.
 
-### Start with the failure you need to prevent
-
-A strong AI agent monitoring practice begins with a failure that matters to a user. {% highlight %}Write the failure in observable terms{% /highlight %}: the task stopped, the wrong action happened, the answer lacked evidence, the reviewer could not decide, or the system consumed more resources than the outcome justified. This wording gives the team a testable target. The scoring methods in the [practical AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide) show how to turn that target into a repeatable outcome check.
-
-### Name the boundary
-
-Most production incidents happen at a boundary: model to application, application to tool, retrieved data to instruction, browser action to page state, or metric to operational decision. Draw that boundary in plain language before choosing an implementation. The AI agent production checklist walks through model, orchestration, memory, and tool boundaries. Identify what is trusted, what is untrusted, what must be validated, and what evidence crosses the boundary. A boundary that cannot be named cannot be monitored consistently.
-
-### Preserve the decision context
-
-A final answer or status flag rarely explains a failure by itself. Preserve the inputs, versions, policies, selected evidence, attempted actions, retries, and resulting state that shaped the decision. The trace model in [LLM tracing explained](/blog/llm-tracing-explained) shows how parent runs and child spans preserve that path; [OpenTelemetry for LLM tracing](/blog/opentelemetry-llm-tracing) covers the propagation details. Use stable identifiers and redaction so an investigator can reconstruct the path without copying secrets into every log line.
-
-### Measure the user-visible outcome
-
-Choose a primary outcome for AI agent monitoring and define it before choosing a dashboard. Completion, correctness, groundedness, safe refusal, review quality, time to useful result, and cost per successful task answer different questions. Pair the outcome with failure dimensions such as model version, prompt version, cohort, provider, tool, language, and task type. An aggregate score is useful only when a person can move from the score to representative traces.
+### Split by the outcome that moved
 
 | Outcome moved | First dimension to split by | Evidence to open |
 | --- | --- | --- |
@@ -96,17 +80,7 @@ Choose a primary outcome for AI agent monitoring and define it before choosing a
 
 ## 3. Route every alert to a decision
 
-### Make the unhappy path explicit
-
-A mature AI agent monitoring workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states as well as exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. For consequential actions, use the escalation boundaries in human-in-the-loop AI agents instead of treating human review as an afterthought.
-
-### Use small, reviewable examples
-
-Examples teach the boundary faster than abstract claims. Keep a representative monitoring example small enough to inspect, but include the field that changes the decision. Show the expected result and one plausible failure. The fixture patterns in [AI agent testing](/blog/ai-agent-evaluation-practical-guide) are a good starting point for examples that can become executable checks. Explain which part is illustrative and which part should be adapted to the repository.
-
-### Test variation deliberately
-
-The happy path is only one member of the monitoring distribution. Add cases for empty input, ambiguous intent, stale state, partial failure, duplicate work, adversarial content, long context, and a dependency that returns a valid-looking but wrong result. Test cohorts and release versions separately. A compact [AI agent regression suite](/blog/ai-agent-regression-testing) makes those cases durable. When behavior is probabilistic, record the evidence and evaluator version so a changed score can be distinguished from a changed system.
+### Choose the alert route
 
 | Alert route | Use when | First bounded action |
 | --- | --- | --- |
@@ -121,8 +95,6 @@ The happy path is only one member of the monitoring distribution. Add cases for 
 
 ### Roll out in stages
 
-Use shadow mode, a narrow cohort, explicit comparison, and a rollback condition when changing monitoring or agent behavior. Shadow mode reveals what the system would have done without changing user behavior. A cohort exposes regressions hidden by averages. A rollback condition turns caution into an operational decision. Keep the release, prompt, model, data, and configuration identifiers together; the prompt versioning workflow shows why prompt identity belongs beside code and model identity.
-
 The following is an **illustrative rollout policy**, not vendor-specific executable configuration. Copy its fields into the release system your team actually operates.
 
 ```yaml
@@ -136,14 +108,6 @@ owner: support-agent-oncall
 
 > **Rollout rule:** Record the baseline, cohort, promotion condition, rollback condition, and owner before meaningful traffic reaches the candidate. A rollback invented after an alert is already an incident response.
 
-### Create a learning loop
-
-Production feedback should become a queue of explainable cases, not a pile of screenshots or vague tickets. Attach the user report, trace, expected behavior, actual behavior, and disposition. Classify the mechanism, add a compact regression case when appropriate, and record whether the fix changed code, data, prompt, policy, or operations. The workflow in [debugging AI agents in production](/blog/debug-ai-agents-in-production) turns that evidence into a reproducible hypothesis.
-
-### Review the economics and ownership
-
-Every monitoring decision has an operating cost. Include reviewer time, evaluator calls, storage, retries, provider spend, and the cost of a wrong action when they matter. Use LLM cost optimization to reduce spend without hiding quality regressions, and LLM latency optimization when the critical path, not the average, is the problem. Assign an owner for quality, reliability, security, and budget signals.
-
 ## 5. Review the monitoring system as a product
 
 ### Build the runbook around evidence
@@ -152,70 +116,14 @@ Every monitoring decision has an operating cost. Include reviewer time, evaluato
 
 *The review packet should shorten the path from an alert to an owned decision.*
 
-The runbook for AI agent monitoring should begin with the trace or artifact an operator opens, then provide a short decision tree. If the parent task is missing, investigate ingestion. If the task exists but the child span is missing, inspect propagation. If evidence is present but the outcome is wrong, compare versions and evaluator results. Keep the first response steps concrete and link to the source of truth rather than asking an operator to search the whole repository.
-
 > **Runbook rule:** The first screen should show the affected task, representative traces, relevant versions, likely failure class, and safest first action. If responders must reconstruct those fields manually, the alert is incomplete.
 
-### Know when not to automate
-
-Automation is not always the correct endpoint. If the consequence is irreversible, the evidence is incomplete, or the policy cannot be expressed safely, stop and route to a person or a trusted system. A bounded refusal is often a better product result than a confident action. For untrusted instructions and tool inputs, the controls in prompt injection defense help make that boundary explicit.
-
-### A practical review sequence
-
-Review monitoring in this order: define the task, identify boundaries, preserve evidence, measure the outcome, exercise failures, test variation, stage the rollout, and assign ownership. The AI agent production checklist expands that sequence into a release review. The order matters because a polished implementation with no observable outcome is difficult to validate, while a clear contract makes later instrumentation and testing much cheaper.
-
 ## 6. Establish an operating rhythm
-
-### Final field checklist
-
-Before shipping AI agent monitoring, confirm that the happy path and degraded paths are documented, the rendered page or workflow is accessible, examples are safe to copy, identifiers are stable, sensitive values are redacted, links point to canonical content, and a real person can investigate one representative failure. Then run the repository checks and review the exact diff. Quality is the combination of useful behavior, explainable evidence, and a release process that can recover.
 
 ### Establish the monitoring contract
 
 The contract should make the task, source of truth, decision boundary, evidence, and owner explicit. Review it through the questions below before expanding the telemetry surface.
 
-#### Questions to ask in review
-
-Ask whether the current AI agent monitoring design makes the next failure easier or harder to explain. Where is the source of truth? Which value is user-controlled? Which decision is irreversible? What happens when a dependency returns a partial result? Which version can be rolled back? These questions expose missing contracts faster than adding another dashboard or another prompt instruction.
-
-#### The smallest useful implementation
-
-Start with the smallest implementation that creates evidence for AI agent monitoring. One parent run, a few stable fields, one representative fixture, and one clear outcome are often enough to reveal the largest gap. Expand only when a real investigation needs another dimension. This keeps instrumentation affordable and prevents the team from confusing volume of telemetry with quality of understanding.
-
-#### Keep the page and system honest
-
-Documentation about AI agent monitoring should describe the behavior a reader can actually reproduce. Mark illustrative examples clearly, keep names consistent, and avoid claims that depend on an unmentioned environment. On the rendered page, make the important artifact easy to inspect: use a labelled code block, a readable trace scenario, or a compact decision table. The presentation is part of the teaching contract.
-
-#### Accessibility is a reliability feature
-
-An AI agent monitoring workflow should remain understandable when an operator cannot hover, drag, or rely on color alone. Provide a static explanation, meaningful labels, visible focus, keyboard access, and mobile-safe overflow. A trace should expose text and structured fields rather than requiring a person to infer meaning from animation or position.
-
-#### Signals that justify a change
-
-Change AI agent monitoring when evidence shows a repeated failure mechanism, a measurable user benefit, or an unacceptable operational cost. Record the baseline, candidate, cohort, and decision owner. If the change improves one dimension while harming another, state the trade-off instead of hiding it in an average. This creates a durable record future agents can use when the same decision returns.
-
-#### Closing principle
-
-The best AI agent monitoring practice makes good behavior easier to produce and bad behavior easier to see. It gives the user a useful outcome, gives the operator an explainable trace, and gives the team a safe way to improve the system. That is the standard to apply when reviewing both the implementation and this article.
-#### Turn principles into an operating artifact
-
-A principle becomes useful when someone can apply it during a real change. For this topic, create a compact artifact: a trace field list, a test fixture, a rollout table, a budget rule, a review form, or a runbook. Keep the artifact close to the decision it supports. If it lives in a separate document with no owner, it will become stale while the system continues to change.
-
-#### Compare like with like
-
-When evaluating a change, compare the same task distribution, evidence policy, model or release metadata, and outcome definition. A baseline gathered from easy cases cannot prove an improvement on difficult cases. Preserve the sampling rule and the exclusions. When the data is sparse, say so; a small honest sample is more useful than a precise-looking number that hides its uncertainty.
-
-#### Make failure visible to the right person
-
-Visibility is not the same as exposure. A user needs a clear explanation and safe next step. An operator needs a trace, timing, versions, and likely cause. An engineer needs a reproducible fixture. A security owner needs the trust boundary and containment event. Design the evidence for the person who must act, and avoid copying sensitive content into places where no action is possible.
-
-#### Review changes as a system
-
-A prompt, model, schema, retrieval index, browser selector, evaluator, and dashboard threshold can each change behavior. Review the connected system rather than approving one file in isolation. Record what changed, which outcomes could move, which tests cover the risk, and how to revert. This practice keeps small changes from becoming untraceable production behavior.
-
-#### The standard for completion
-
-Completion means more than a passing happy-path test. A reader should understand the contract, an operator should be able to investigate a failure, and the team should have a bounded path to improve or roll back the behavior. Apply that standard to the article too: the examples should render clearly, the interaction should teach something, the image should have a job, and the validation command should pass.
 ### A monitoring operating rhythm
 
 Daily review should focus on new severe failures and unresolved owner queues. Weekly review should compare task outcomes by workflow, release, cohort, provider, and model. Monthly review should revisit thresholds, sampling, retention, and whether the monitored signals still correspond to customer value. Keep the rhythm lightweight enough to happen consistently. A dashboard that no one reviews is not an operating practice.
@@ -300,13 +208,3 @@ Then ask a second person to follow the artifact without verbal context. If they 
 The best AI agent monitoring makes good behavior easier to sustain and bad behavior easier to see. It gives the user a useful outcome, the operator an explainable trace, and the team a safe way to improve or roll back the system. That standard is stricter than “we collect logs,” but it is also far more practical: each signal has a reason to exist, each alert has an owner, and each incident improves the next response.
 
 Start with one consequential workflow. Define its outcome, connect it to representative traces, route one alert to a bounded action, and review what happened after the action. Expand only when a real investigation needs another dimension. Monitoring becomes trustworthy through repeated decisions, not through the number of charts on the page.
-
-## Put this guidanceAlerts That Lead to a Decision into practice
-
-### A small release checklist
-
-- Define the user-visible outcome and the boundary this article does not cover.
-- Capture the evidence needed to explain movement, including the relevant version, cohort, and failure class.
-- Assign one owner for the next bounded action and write the stop condition before changing production behavior.
-
-> **Decision rule:** Prefer the smallest change that produces inspectable evidence. If the example cannot be tested, label it illustrative and verify the surrounding assumptions before adapting it.
