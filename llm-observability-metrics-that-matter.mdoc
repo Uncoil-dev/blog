@@ -50,10 +50,10 @@ LLM observability metrics are useful when they help someone decide whether to co
 
 Use **Outcome → Dimension → Threshold → Action** as the decision path:
 
-1. **Outcome:** define what the user or calling system needed.
-2. **Dimension:** split the outcome by the variables that explain movement.
-3. **Threshold:** set a boundary against a baseline or service promise.
-4. **Action:** assign an owner and a bounded response.
+1. Outcome: define what the user or calling system needed.
+2. Dimension: split the outcome by the variables that explain movement.
+3. Threshold: set a boundary against a baseline or service promise.
+4. Action: assign an owner and a bounded response.
 
 > **Decision rule:** Start with one user-visible outcome. Add a metric only when it explains movement, changes a decision, or protects a boundary.
 
@@ -250,7 +250,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Look beyond averages at severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -262,7 +262,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, not in more persuasive output wording.
 
 ### Closing practice
 

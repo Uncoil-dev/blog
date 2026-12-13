@@ -30,10 +30,10 @@ LangGraph lets you describe an agent as nodes and edges, with state passed along
 
 ### The operating model: Wrap, Run, Read, Bound
 
-1. **Wrap** the run so every callback lands in one trace.
-2. **Run** the graph with an Uncoil handler in its configuration.
-3. **Read** the tree of graph, node, tool and model spans.
-4. **Bound** the loops and the cost with limits you can see in the data.
+1. Wrap the run so every callback lands in one trace.
+2. Run the graph with an Uncoil handler in its configuration.
+3. Read the tree of graph, node, tool and model spans.
+4. Bound the loops and the cost with limits you can see in the data.
 
 | Step | What you do | What you get |
 | --- | --- | --- |
@@ -162,10 +162,10 @@ A cyclic graph can run for a long time before any single span looks wrong. Every
 
 Tracing tells you a loop happened. You still need limits to stop it from happening unobserved.
 
-1. **Set a recursion or step limit** in the graph configuration, so a runaway loop ends with a clear error instead of a large bill. LangGraph has a recursion limit setting for this purpose; check its current documentation for the exact option name in your version.
-2. **Cap tool retries** inside the tool itself, and return a clear failure message the model can act on, not a stack trace.
-3. **Watch turns per run** as a metric. The median shows normal behavior. The 90th percentile shows the tail you will pay for.
-4. **Alert on cost per run** or on daily spend, so a spike reaches a person within hours.
+1. Set a recursion or step limit in the graph configuration, so a runaway loop ends with a clear error instead of a large bill. LangGraph has a recursion limit setting for this purpose; check its current documentation for the exact option name in your version.
+2. Cap tool retries inside the tool itself, and return a clear failure message the model can act on, not a stack trace.
+3. Watch turns per run as a metric. The median shows normal behavior. The 90th percentile shows the tail you will pay for.
+4. Alert on cost per run or on daily spend, so a spike reaches a person within hours.
 
 {% editorial-panel eyebrow="Loop rule" title="A limit stops the damage. A trace explains the cause." body="Set a hard cap on turns, then use the trace to find why runs approach it. If you only have the cap, you will see failures without learning what to fix." tone="yellow" /%}
 
@@ -205,10 +205,10 @@ If you record the release on each run, you can compare two releases directly: tu
 
 Callback tracing is a good default for LangGraph, but it has limits.
 
-- **It sees only what the framework reports.** Work outside callbacks needs explicit spans.
-- **It records what happened, not whether it was good.** A clean trace of a wrong answer is still a wrong answer. Pair tracing with evaluation, such as human review or automated scoring on sampled runs.
-- **It does not replace limits.** Tracing a runaway loop does not stop it.
-- **It depends on library versions.** Callback payloads can change between releases, so test after upgrades.
+- It sees only what the framework reports. Work outside callbacks needs explicit spans.
+- It records what happened, not whether it was good. A clean trace of a wrong answer is still a wrong answer. Pair tracing with evaluation, such as human review or automated scoring on sampled runs.
+- It does not replace limits. Tracing a runaway loop does not stop it.
+- It depends on library versions. Callback payloads can change between releases, so test after upgrades.
 
 None of these is a reason to skip tracing. They are reasons to treat the trace as one instrument among several.
 

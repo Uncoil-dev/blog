@@ -52,11 +52,11 @@ This guide is for engineers, evaluation leads, and product owners deciding wheth
 
 Use **Represent → Specify → Score → Review → Gate**:
 
-1. **Represent:** sample the work users actually send, including consequential edge cases.
-2. **Specify:** describe success and unacceptable behavior in observable terms.
-3. **Score:** combine deterministic checks, model-assisted signals, and operational facts.
-4. **Review:** inspect disagreements and representative traces by failure mechanism.
-5. **Gate:** promote, hold, narrow, or roll back with a named owner and expiry.
+1. Represent: sample the work users actually send, including consequential edge cases.
+2. Specify: describe success and unacceptable behavior in observable terms.
+3. Score: combine deterministic checks, model-assisted signals, and operational facts.
+4. Review: inspect disagreements and representative traces by failure mechanism.
+5. Gate: promote, hold, narrow, or roll back with a named owner and expiry.
 
 > **Decision rule:** A score is evidence for a decision. It is not the decision itself.
 
@@ -100,7 +100,7 @@ severity: high
 action: hold promotion and route the trace to the workflow owner
 ```
 
-This is an illustrative rubric, not vendor-specific configuration. Keep criterion-level outcomes, failure reasons, and reviewer notes so a lower score can lead to a mechanism—not just another prompt change. Pair quality with latency, cost, completion, and policy outcomes when the release trades one dimension against another.
+This is an illustrative rubric, not vendor-specific configuration. Keep criterion-level outcomes, failure reasons, and reviewer notes so a lower score can lead to a mechanism instead of just another prompt change. Pair quality with latency, cost, completion, and policy outcomes when the release trades one dimension against another.
 
 ## 4. Score, then review the disagreements
 
@@ -234,7 +234,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work as well as averages. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -246,7 +246,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, and not in more persuasive output wording.
 
 ### Closing practice
 
@@ -301,11 +301,11 @@ Read the trace before you classify. A diagnosis made first is a guess. Do not sh
 
 Evaluation is one layer of a test stack. Use the cheapest layer that can catch each failure:
 
-1. **Unit tests** for stable logic: schema parsing, redaction, routing, retry classification, permission checks, idempotency keys, and timeout or cost calculations. They are fast and run on every change.
-2. **Simulated dependencies** for unhappy paths: tool timeouts, malformed results, and rate limits.
-3. **Realistic task evals** scored against your criteria.
-4. **Production observation** as a test surface: sampled traces, user feedback, and drift checks.
-5. **Layered release gates** that need evidence from more than one layer.
+1. Unit tests for stable logic: schema parsing, redaction, routing, retry classification, permission checks, idempotency keys, and timeout or cost calculations. They are fast and run on every change.
+2. Simulated dependencies for unhappy paths: tool timeouts, malformed results, and rate limits.
+3. Realistic task evals scored against your criteria.
+4. Production observation as a test surface: sampled traces, user feedback, and drift checks.
+5. Layered release gates that need evidence from more than one layer.
 
 A validation error should be terminal and a timeout should be retryable. Pin that with a unit test and you never need a model call to check it.
 

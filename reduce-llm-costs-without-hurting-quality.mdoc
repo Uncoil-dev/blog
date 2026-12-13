@@ -46,10 +46,10 @@ This guide is for **engineering leaders managing model spend**. It helps you **l
 
 Use **Map → Route → Budget → Protect** as the decision path:
 
-1. **Map:** establish the task, context, or boundary before changing behavior.
-2. **Route:** make the relevant evidence or control explicit.
-3. **Budget:** compare the decision with a concrete example, trace, or test.
-4. **Protect:** finish with an owner, rollback, escalation, or next action.
+1. Map: establish the task, context, or boundary before changing behavior.
+2. Route: make the relevant evidence or control explicit.
+3. Budget: compare the decision with a concrete example, trace, or test.
+4. Protect: finish with an owner, rollback, escalation, or next action.
 
 > **Decision rule:** Map the expensive path, route work intentionally, budget the control loop, and protect quality with evaluation.
 
@@ -87,7 +87,7 @@ This definition makes room for different roles. An engineer needs causally usefu
 
 Before choosing fields or tools, write the outcome the workflow is supposed to produce and the harm it must avoid. lower cost per successful task without a hidden quality or reliability regression is a better anchor than a generic request to improve accuracy. It gives teams a way to distinguish a healthy unusual case from a concerning ordinary case. It also exposes where a human decision is required. A measurement program cannot remove that judgment, but it can make the judgment repeatable, reviewable, and easier to improve.
 
-## The Attribute, Prioritize, Experiment, Safeguard, Standardize framework
+## The attribute, prioritize, experiment, safeguard, standardize framework
 
 Use Attribute, Prioritize, Experiment, Safeguard, Standardize as a compact way to organize the work. First, define the task boundary and success condition. Second, preserve the execution path as connected evidence. Third, classify the result using a mix of automated checks and sampled human review. Fourth, choose a response that is proportionate to impact: continue, retry within a bound, ask for approval, repair, or stop. Finally, feed the confirmed result into a change decision. The framework is deliberately cyclical. Production behavior should improve the next test set, runbook, prompt review, and release gate.
 
@@ -197,7 +197,7 @@ Define what happens after that decision as well. If the reviewer approves, can t
 
 The right conclusion from a review is often modest. A team may know that a change improved one task class under observed conditions without knowing that it generalizes to every future input. Say what the evidence supports, what it does not support, and what will be watched next. This protects users and makes collaboration easier. Engineering leaders can make a staged investment decision; operators can add an explicit watchpoint; product partners can choose whether the remaining uncertainty is acceptable for the intended audience.
 
-Over time, the records, traces, examples, and review decisions become a practical memory for the service. They show not just what broke but how the organization recognized the issue, who acted, and what evidence justified the fix. That memory is one of the most valuable outputs of reduce LLM costs. It allows a team to improve deliberately even as models, prompts, tools, and user expectations change, while keeping claims proportional to the evidence actually collected.
+Over time, the records, traces, examples, and review decisions become a practical memory for the service. They show what broke and also how the organization recognized the issue, who acted, and what evidence justified the fix. That memory is one of the most valuable outputs of reduce LLM costs. It allows a team to improve deliberately even as models, prompts, tools, and user expectations change, while keeping claims proportional to the evidence actually collected.
 
 ## A grounded production example
 
@@ -244,9 +244,9 @@ monthly spend = runs x model calls per run x average tokens x price per token
 
 This formula is for planning, not accounting. Real systems mix models, use cached tokens, and have contract prices, so split the estimate into cohorts and check it against trace-linked spend in the first week. Three multipliers move the number most:
 
-- **Retries.** A run that retries pays twice. A 5% retry rate adds 5% to the bill; a 30% rate adds nearly a third.
-- **Failed runs.** A failed run spends tokens and delivers nothing. If 92% of runs finish, the cost of a finished task is total spend divided by 0.92, about 8.5% above the cost of a run. At 70% the gap is over 40%.
-- **Growth.** A feature that works gets used more. Plan a high case.
+- Retries: a run that retries pays twice. A 5% retry rate adds 5% to the bill; a 30% rate adds nearly a third.
+- Failed runs: a failed run spends tokens and delivers nothing. If 92% of runs finish, the cost of a finished task is total spend divided by 0.92, about 8.5% above the cost of a run. At 70% the gap is over 40%.
+- Growth: a feature that works gets used more. Plan a high case.
 
 Build a low, expected, and high case, then see which lever saves the most. To run the numbers, use the [AI cost estimator](/tools/ai-cost-estimator). It stays free and live.
 

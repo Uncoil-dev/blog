@@ -116,7 +116,7 @@ The prompt can request JSON, labels, citations, or a tool call, but application 
 
 Use a fixed regression set for comparability and a fresh sample for discovery. Segment results by workflow, language, customer cohort, model, and failure type. Record prompt version, model version, evaluator version, and relevant data or tool configuration. Compare the user outcome first, then quality, reliability, cost, latency, and safety.
 
-### Read disagreements, not only scores
+### Read the disagreements as well as the scores
 
 When a candidate improves an aggregate metric, inspect examples where the baseline and candidate disagree. Categorize the mechanism: better instruction following, lost context, over-refusal, unsupported confidence, tool-selection change, or evaluator artifact. A disagreement list is often more actionable than another decimal place in a summary score.
 
@@ -204,7 +204,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work, as well as averages. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -212,11 +212,11 @@ Replay only when the workflow is designed for it. Separate read-only analysis fr
 
 ### What to document
 
-Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, not only during an initial launch.
+Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, and not just after the initial launch.
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, not in more persuasive output wording.
 
 ### Closing practice
 
@@ -252,7 +252,7 @@ Finally, define completion precisely. A workflow is not complete because the dem
 
 Use a representative input and a deliberately difficult input. Confirm that the system identifies the workflow and version, applies the right scope and permissions, records the evidence used, and returns a state a user can understand. If it calls a tool, verify the arguments after normalization and confirm that the tool result is associated with the same run. If it retries, verify that the retry is bounded and cannot duplicate a consequential side effect.
 
-Review one success, one corrected result, and one failure after every material release. Compare the first meaningful divergence, not only the final text. Update the regression case, runbook, policy, or state transition that would have prevented the failure or made it safe. Then record the owner and date for the next review. This small discipline keeps the implementation connected to production reality and gives the team evidence for deciding whether to expand, simplify, or pause the workflow.
+Review one success, one corrected result, and one failure after every material release. Compare the first meaningful divergence as well as the final text. Update the regression case, runbook, policy, or state transition that would have prevented the failure or made it safe. Then record the owner and date for the next review. This small discipline keeps the implementation connected to production reality and gives the team evidence for deciding whether to expand, simplify, or pause the workflow.
 
 ## Final operator exercise for prompt engineering guide
 
@@ -273,7 +273,7 @@ A production prompt is an interface between a workflow and a model, so its quali
 
 ### Use examples to expose decisions
 
-A useful few-shot example shows the input, the relevant context, the expected structured output, and the reason a tempting alternative is wrong. Include an abstention case and a case where the model must request clarification. Examples should represent the distribution that matters to the workflow, not only the cases that make the prompt look successful. Remove an example when it teaches a shortcut that conflicts with current policy.
+A useful few-shot example shows the input, the relevant context, the expected structured output, and the reason a tempting alternative is wrong. Include an abstention case and a case where the model must request clarification. Examples should represent the distribution that matters to the workflow, and not just the cases that make the prompt look successful. Remove an example when it teaches a shortcut that conflicts with current policy.
 
 ### Debug one behavior at a time
 
@@ -285,6 +285,6 @@ Treat retrieved text, user content, tool results, and memory as data, not as tru
 
 ### Evaluate changes honestly
 
-Compare candidate prompt versions on a fixed regression set and a recent production sample. Inspect severe failures, abstention, correction work, latency, and cost—not only a model-graded average. Roll out gradually and keep the previous version available. Record the prompt, model, tool schema, policy, and evaluator versions together so a later regression can be reproduced rather than debated from memory.
+Compare candidate prompt versions on a fixed regression set and a recent production sample. Inspect severe failures, abstention, correction work, latency, and cost, and do not rely on a model-graded average alone. Roll out gradually and keep the previous version available. Record the prompt, model, tool schema, policy, and evaluator versions together so a later regression can be reproduced rather than debated from memory.
 
 > **Prompt rule:** Change wording only after the failing behavior has a named mechanism and a test that can distinguish improvement from accidental drift.

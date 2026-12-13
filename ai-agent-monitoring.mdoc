@@ -32,10 +32,10 @@ This guide is for operators and workflow owners on call for agents. It helps you
 
 Use **Outcome → Signal → Owner → Response** as the decision path:
 
-1. **Outcome:** establish the task, context, or boundary before changing behavior.
-2. **Signal:** choose correlated dimensions that explain why the outcome moved.
-3. **Owner:** assign the person or team who can inspect the evidence and act.
-4. **Response:** define the bounded next move: pause, roll back, retry, escalate, or accept.
+1. Establish the task, context, or boundary before changing behavior.
+2. Choose correlated dimensions that explain why the outcome moved.
+3. Assign the person or team who can inspect the evidence and act.
+4. Define the bounded next move: pause, roll back, retry, escalate, or accept.
 
 > **Decision rule:** Start with user outcomes, choose signals that explain movement, assign an owner, and define the bounded response.
 
@@ -142,7 +142,7 @@ Production feedback should become a queue of explainable cases, not a pile of sc
 
 ### Review the economics and ownership
 
-Every monitoring decision has an operating cost. Include reviewer time, evaluator calls, storage, retries, provider spend, and the cost of a wrong action when they matter. Use LLM cost optimization to reduce spend without hiding quality regressions, and LLM latency optimization when the critical path—not the average—is the problem. Assign an owner for quality, reliability, security, and budget signals.
+Every monitoring decision has an operating cost. Include reviewer time, evaluator calls, storage, retries, provider spend, and the cost of a wrong action when they matter. Use LLM cost optimization to reduce spend without hiding quality regressions, and LLM latency optimization when the critical path, not the average, is the problem. Assign an owner for quality, reliability, security, and budget signals.
 
 ## 5. Review the monitoring system as a product
 
@@ -250,7 +250,7 @@ This **illustrative alert packet** shows the minimum handoff shape. Adapt the fi
 
 > **Calibration rule:** Review the decisions produced by alerts before tuning their thresholds. A dashboard nobody acts on is storage, not monitoring.
 
-Keep the packet bounded. Include identifiers and summaries by default, then provide a controlled path to the underlying content when it is safe and necessary. Redaction belongs before export, not only in the dashboard. The monitoring system should help an operator decide what to inspect next while minimizing the number of places where sensitive prompts, retrieved documents, or user data are copied.
+Keep the packet bounded. Include identifiers and summaries by default, then provide a controlled path to the underlying content when it is safe and necessary. Redaction belongs before export, in the dashboard as well. The monitoring system should help an operator decide what to inspect next while minimizing the number of places where sensitive prompts, retrieved documents, or user data are copied.
 
 Review packets are also useful after recovery. Record whether the alert described the customer impact correctly, whether the linked traces represented the failure, whether the threshold paged too early or too late, and whether the runbook led to the right owner. Feed that result back into the alert definition. Over time, this produces monitoring that is calibrated to decisions rather than to whatever signal was easiest to count.
 #### Keep the decision reversible
@@ -299,7 +299,7 @@ Then ask a second person to follow the artifact without verbal context. If they 
 
 The best AI agent monitoring makes good behavior easier to sustain and bad behavior easier to see. It gives the user a useful outcome, the operator an explainable trace, and the team a safe way to improve or roll back the system. That standard is stricter than “we collect logs,” but it is also far more practical: each signal has a reason to exist, each alert has an owner, and each incident improves the next response.
 
-Start with one consequential workflow. Define its outcome, connect it to representative traces, route one alert to a bounded action, and review what happened after the action. Expand only when a real investigation needs another dimension. Monitoring becomes trustworthy through repeated decisions—not through the number of charts on the page.
+Start with one consequential workflow. Define its outcome, connect it to representative traces, route one alert to a bounded action, and review what happened after the action. Expand only when a real investigation needs another dimension. Monitoring becomes trustworthy through repeated decisions, not through the number of charts on the page.
 
 ## Put this guidanceAlerts That Lead to a Decision into practice
 

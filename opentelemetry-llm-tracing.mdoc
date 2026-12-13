@@ -36,10 +36,10 @@ This guide is for **telemetry engineers standardizing agent spans**. It helps yo
 
 Use **Parent → Propagate → Redact → Sample** as the decision path:
 
-1. **Parent:** establish the task, context, or boundary before changing behavior.
-2. **Propagate:** make the relevant evidence or control explicit.
-3. **Redact:** compare the decision with a concrete example, trace, or test.
-4. **Sample:** finish with an owner, rollback, escalation, or next action.
+1. Parent. establish the task, context, or boundary before changing behavior.
+2. Propagate. make the relevant evidence or control explicit.
+3. Redact. compare the decision with a concrete example, trace, or test.
+4. Sample. finish with an owner, rollback, escalation, or next action.
 
 > **Decision rule:** Keep the task parent, propagate context, redact sensitive content, and sample without losing decision evidence.
 

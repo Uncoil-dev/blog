@@ -48,11 +48,11 @@ This guide is for engineers and workflow owners responsible for agents that call
 
 Use **Classify → Contain → Recover → Escalate → Learn**:
 
-1. **Classify:** distinguish transient, deterministic, policy, dependency, and unknown failures.
-2. **Contain:** stop duplicate work and protect users, state, and downstream systems.
-3. **Recover:** retry or compensate only within a defined budget and idempotency boundary.
-4. **Escalate:** provide a focused packet when the system lacks authority or confidence.
-5. **Learn:** turn confirmed mechanisms into tests, contracts, alerts, or runbook changes.
+1. Classify: distinguish transient, deterministic, policy, dependency, and unknown failures.
+2. Contain: stop duplicate work and protect users, state, and downstream systems.
+3. Recover: retry or compensate only within a defined budget and idempotency boundary.
+4. Escalate: provide a focused packet when the system lacks authority or confidence.
+5. Learn: turn confirmed mechanisms into tests, contracts, alerts, or runbook changes.
 
 > **Decision rule:** Retry uncertainty only when the operation is safe to repeat. Otherwise, stop at a visible boundary and preserve the evidence.
 
@@ -105,7 +105,7 @@ do_not_retry:
 on_exhausted: return_degraded_state_and_escalate
 ```
 
-This is an illustrative policy, not executable configuration. Copy the fields into the runtime that owns your deadlines and make the terminal behavior visible to callers. A retry budget should include time, attempts, tokens, money, and side-effect risk—not just a counter.
+This is an illustrative policy, not executable configuration. Copy the fields into the runtime that owns your deadlines and make the terminal behavior visible to callers. A retry budget should include time, attempts, tokens, money, and side-effect risk, not just a counter.
 
 > **Retry rule:** A second attempt is useful only if it changes the probability of a safe success. Repeating the same invalid request is load, not recovery.
 
@@ -115,9 +115,9 @@ Guardrails are useful when they sit at an action boundary and can produce a test
 
 Use guardrails at three points:
 
-- **Before action:** validate authority, scope, freshness, and required fields.
-- **During execution:** enforce deadlines, rate limits, tool contracts, and duplicate-work protection.
-- **After action:** verify the resulting state and record whether the intended outcome occurred.
+- Before action, validate authority, scope, freshness, and required fields.
+- During execution, enforce deadlines, rate limits, tool contracts, and duplicate-work protection.
+- After action, verify the resulting state and record whether the intended outcome occurred.
 
 The [prompt injection defense guide](/blog/prompt-injection-defense) covers untrusted instructions; the reliability boundary is what the system does when an instruction crosses that boundary. Prefer a safe refusal or review state to a confident action with incomplete authority.
 
@@ -137,7 +137,7 @@ The [human-in-the-loop AI agents guide](/blog/human-in-the-loop-ai-agents) expan
 
 ## 6. Learn from recovery paths
 
-Review not only whether the agent eventually completed, but how it recovered. A successful result after five retries may be a latency or cost incident. A graceful refusal may be correct behavior. A human approval may be evidence of a healthy boundary—or a sign that ordinary work is being routed unnecessarily.
+Review how the agent recovered, as well as whether it eventually completed. A successful result after five retries may be a latency or cost incident. A graceful refusal may be correct behavior. A human approval may be evidence of a healthy boundary or a sign that ordinary work is being routed unnecessarily.
 
 For each meaningful failure, record the mechanism, expected behavior, actual behavior, consequence, owner, and next artifact. That artifact might be a regression fixture, a stricter tool schema, a freshness check, a new alert, a narrower permission, or a runbook step. [Debugging AI agents in production](/blog/debug-ai-agents-in-production) shows how trace evidence turns a symptom into a reproducible hypothesis.
 
@@ -248,7 +248,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Look beyond averages at severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -260,7 +260,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, not in more persuasive output wording.
 
 ### Closing practice
 

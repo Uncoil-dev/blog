@@ -22,7 +22,7 @@ A team building an agent product eventually hits the same question from a differ
 
 ## At a glance
 
-This guide is for engineers and platform leads deciding how to run AI infrastructure in production — not just which model to call, but which layer of the stack should live behind someone else's API and which should live in your own cluster. It helps you **classify a workload and match it to a cloud-native tool category** so the decision is reproducible the next time a new service needs a home.
+This guide is for engineers and platform leads deciding how to run AI infrastructure in production, and which layer of the stack should live behind someone else's API and which should live in your own cluster. It helps you **classify a workload and match it to a cloud-native tool category** so the decision is reproducible the next time a new service needs a home.
 
 | Before you start | What to inspect | What good looks like |
 | --- | --- | --- |
@@ -32,14 +32,14 @@ This guide is for engineers and platform leads deciding how to run AI infrastruc
 
 Use **Shape → Sensitivity → Staffing → Spend** as the decision path for any AI infrastructure component:
 
-1. **Shape:** how does load actually arrive — steady, bursty, seasonal, or unpredictable?
-2. **Sensitivity:** what data crosses this layer, and what regulatory or contractual constraint applies to it?
-3. **Staffing:** who will operate this in an incident at 2 a.m., and do they exist today?
-4. **Spend:** at the traffic level you actually expect in twelve months, which option is cheaper — not at today's volume, and not at a hypothetical scale you have not reached?
+1. Shape: how does load actually arrive (steady, bursty, seasonal, or unpredictable)?
+2. Sensitivity: what data crosses this layer, and what regulatory or contractual constraint applies to it?
+3. Staffing: who will operate this in an incident at 2 a.m., and do they exist today?
+4. Spend: at the traffic level you actually expect in twelve months, which option is cheaper? Do not use today's volume or a hypothetical scale you have not reached.
 
 > **Decision rule:** Run Shape → Sensitivity → Staffing → Spend for each layer independently. A single "we're cloud-native" or "we self-host everything" policy is usually wrong for at least one layer of a real AI stack.
 
-The framework is deliberately narrower than the full subject of cloud architecture. It does not resolve networking topology, disaster recovery design, or contract negotiation — it gives you a repeatable way to decide who runs what, one component at a time.
+The framework is deliberately narrower than the full subject of cloud architecture. It does not resolve networking topology, disaster recovery design, or contract negotiation. It gives you a repeatable way to decide who runs what, one component at a time.
 
 ## What "cloud-native" actually means for AI infrastructure
 
@@ -47,19 +47,19 @@ The phrase gets used loosely enough that it is worth pinning down before choosin
 
 ### Containerized
 
-The inference server, the retrieval service, the agent orchestrator, and the evaluation worker each ship as a container image with a declared resource footprint. This matters more for AI workloads than typical web services because GPU and memory requirements vary wildly between a small classifier and a 70B-parameter model server — a container boundary lets the scheduler make placement decisions per component instead of per monolith.
+The inference server, the retrieval service, the agent orchestrator, and the evaluation worker each ship as a container image with a declared resource footprint. This matters more for AI workloads than typical web services because GPU and memory requirements vary wildly between a small classifier and a 70B-parameter model server, so a container boundary lets the scheduler make placement decisions per component instead of per monolith.
 
 ### Elastic
 
-Capacity expands and contracts based on measured demand, not a provisioned peak. {% highlight %}Elasticity is the property that makes spiky AI workloads affordable{% /highlight %} — a support-triage agent that runs constantly at low volume but bursts 20x during an incident should not require year-round GPU reservations sized for the burst.
+Capacity expands and contracts based on measured demand, not a provisioned peak. {% highlight %}Elasticity is the property that makes spiky AI workloads affordable{% /highlight %}. A support-triage agent that runs constantly at low volume but bursts 20x during an incident should not require year-round GPU reservations sized for the burst.
 
 ### API-driven
 
-Every layer — model access, vector search, trace ingestion, autoscaling policy — is controlled through a versioned API rather than a console click or a manually edited config file on a box. This is what makes infrastructure changes reviewable, testable, and revertible the same way application code is.
+Every layer (model access, vector search, trace ingestion, autoscaling policy) is controlled through a versioned API rather than a console click or a manually edited config file on a box. This is what makes infrastructure changes reviewable, testable, and revertible the same way application code is.
 
 ### Multi-tenant by default
 
-Managed cloud-native services are built to isolate many customers on shared infrastructure through logical boundaries — namespaces, API keys, row-level policies — rather than physical separation per customer. This is the property most responsible for cost efficiency, and also the property that deserves the most scrutiny before you route regulated data through it.
+Managed cloud-native services are built to isolate many customers on shared infrastructure through logical boundaries (namespaces, API keys, row-level policies) rather than physical separation per customer. This property is the main source of cost efficiency, and it also deserves the most scrutiny before you route regulated data through it.
 
 None of these four properties is optional if you want the label to mean something. A "cloud-native" vector database that cannot scale down or that requires SSH access to tune is really just a managed VM with a fashionable name.
 
@@ -71,7 +71,7 @@ Most production AI systems assemble from the same four categories, whether the t
 
 ### Serverless inference
 
-Serverless inference platforms accept a request, route it to a model — hosted, fine-tuned, or third-party — and bill per token or per invocation rather than per reserved instance-hour. {% highlight %}The defining trait is that idle capacity costs nothing, or close to it{% /highlight %}, because the provider is pooling load across many tenants.
+Serverless inference platforms accept a request, route it to a model (hosted, fine-tuned, or third-party), and bill per token or per invocation rather than per reserved instance-hour. {% highlight %}The defining trait is that idle capacity costs nothing, or close to it{% /highlight %}, because the provider pools load across many tenants.
 
 The trade-off is cold-start latency and, for self-fine-tuned or unusual model weights, longer warm-up windows the first time a rarely used model is invoked after scale-to-zero. Teams running latency-sensitive synchronous agent steps often keep a small warm pool for their primary model and let long-tail or batch workloads scale fully to zero.
 
@@ -79,15 +79,15 @@ The trade-off is cold-start latency and, for self-fine-tuned or unusual model we
 
 Retrieval-augmented workflows need a store that can hold embeddings, run approximate nearest-neighbor search at low latency, and update incrementally as source documents change. Managed vector databases handle index building, sharding, and replica placement as a service; the operator interacts through an API for upsert, query, and namespace management.
 
-The category also includes hybrid search services that combine vector similarity with keyword or metadata filters, which matters more in practice than raw vector search alone — most production retrieval queries need a filter (tenant ID, document type, date range) alongside the similarity score, and {% highlight %}that filter has to be enforced by the store, not bolted on in application code{% /highlight %} after the fact.
+The category also includes hybrid search services that combine vector similarity with keyword or metadata filters, which matters more in practice than raw vector search alone. Most production retrieval queries need a filter (tenant ID, document type, date range) alongside the similarity score, and {% highlight %}that filter has to be enforced by the store, not bolted on in application code{% /highlight %} after the fact.
 
 ### Cloud observability for AI workloads
 
-General-purpose APM tools were not built around the unit of work an AI system actually produces: a run composed of nested spans — a model call, a tool call, a retrieval step, a sub-agent handoff — often with retries, parallel branches, and a final evaluated outcome. Cloud-native AI observability platforms ingest that structure directly, correlate cost and latency to the same run, and let an operator open a trace instead of grepping logs across services. [AI observability platforms](/blog/ai-agent-observability-complete-guide) covers what a platform in this category needs to get right, and [cost attribution for AI agents](/blog/ai-agent-cost-attribution) covers the specific discipline of tying spend back to the run that generated it.
+General-purpose APM tools were not built around the unit of work an AI system actually produces: a run composed of nested spans (a model call, a tool call, a retrieval step, a sub-agent handoff), often with retries, parallel branches, and a final evaluated outcome. Cloud-native AI observability platforms ingest that structure directly, correlate cost and latency to the same run, and let an operator open a trace instead of grepping logs across services. [AI observability platforms](/blog/ai-agent-observability-complete-guide) covers what a platform in this category needs to get right, and [cost attribution for AI agents](/blog/ai-agent-cost-attribution) covers the specific discipline of tying spend back to the run that generated it.
 
 ### Autoscaling agent workloads
 
-Agent execution — as opposed to a single inference call — often runs longer, holds more state, and may fan out into parallel tool calls or sub-agents. Autoscaling this layer means the scheduler has to reason about in-flight work, not just request-per-second throughput: {% highlight %}a running agent task should not be killed mid-execution because the scheduler decided to scale down{% /highlight %}, and a burst of new agent runs should not queue indefinitely behind a fixed worker pool sized for yesterday's traffic.
+Agent execution, as opposed to a single inference call, often runs longer, holds more state, and may fan out into parallel tool calls or sub-agents. Autoscaling this layer means the scheduler has to reason about in-flight work, not just request-per-second throughput: {% highlight %}a running agent task should not be killed mid-execution because the scheduler decided to scale down{% /highlight %}, and a burst of new agent runs should not queue indefinitely behind a fixed worker pool sized for yesterday's traffic.
 
 | Category | What it manages | Primary signal it scales on |
 | --- | --- | --- |
@@ -102,15 +102,15 @@ Consider a customer-support agent product: it receives a ticket, retrieves relev
 
 ### The first divergence
 
-Traffic is steady during business hours and near zero overnight, except during a product outage, when ticket volume spikes 15x for two to six hours. The team has three backend engineers who also own two other services — no dedicated infrastructure headcount.
+Traffic is steady during business hours and near zero overnight, except during a product outage, when ticket volume spikes 15x for two to six hours. The team has three backend engineers who also own two other services. There is no dedicated infrastructure headcount.
 
-Applying the framework: **Shape** is spiky with an unpredictable trigger (an outage they cannot schedule around); **Sensitivity** is moderate — ticket content may include account details but not payment card data, since that is handled by a separate PCI-scoped service; **Staffing** is thin; **Spend** at current volume (roughly 40,000 runs/month) is small relative to what a dedicated GPU reservation would cost sitting mostly idle.
+Applying the framework: Shape is spiky with an unpredictable trigger (an outage they cannot schedule around); Sensitivity is moderate: ticket content may include account details but not payment card data, since that is handled by a separate PCI-scoped service; Staffing is thin; Spend at current volume (roughly 40,000 runs/month) is small relative to what a dedicated GPU reservation would cost sitting mostly idle.
 
-> **Field note:** The spike trigger being unpredictable — not merely large — is what pushes this toward managed serverless inference. A predictable daily peak can often be handled with a smaller reserved baseline plus scheduled scale-up; an outage-triggered spike cannot be scheduled at all.
+> **Field note:** The spike trigger being unpredictable, not merely large, is what pushes this toward managed serverless inference. A predictable daily peak can often be handled with a smaller reserved baseline plus scheduled scale-up; an outage-triggered spike cannot be scheduled at all.
 
 ### What the evidence supports
 
-Serverless inference and a managed vector store are strong fits here: idle-cost-near-zero handles the overnight trough, and elastic scaling handles the unscheduled spike without the team provisioning for a worst case that happens a few hours a month. Observability, similarly, benefits from a managed ingestion pipeline the small team does not have to operate — three engineers running two other services cannot also run a self-hosted tracing backend's on-call rotation.
+Serverless inference and a managed vector store are strong fits here: idle-cost-near-zero handles the overnight trough, and elastic scaling handles the unscheduled spike without the team provisioning for a worst case that happens a few hours a month. Observability, similarly, benefits from a managed ingestion pipeline the small team does not have to operate. Three engineers running two other services cannot also run a self-hosted tracing backend's on-call rotation.
 
 ## Choosing managed versus self-hosted
 
@@ -124,7 +124,7 @@ The instinct to treat this as a single binary company-wide policy is the most co
 
 ### When managed wins
 
-{% highlight %}Managed cloud-native tools win when the team is small relative to the number of services it runs{% /highlight %}, when load is spiky or hard to forecast, and when the workload does not carry a data-residency or audit requirement that the managed provider cannot satisfy. They also win during early-stage iteration, when the model, prompt, and retrieval strategy are all still changing weekly — self-hosting adds operational surface area to a system whose shape has not stabilized yet.
+{% highlight %}Managed cloud-native tools win when the team is small relative to the number of services it runs{% /highlight %}, when load is spiky or hard to forecast, and when the workload does not carry a data-residency or audit requirement that the managed provider cannot satisfy. They also win during early-stage iteration, when the model, prompt, and retrieval strategy are all still changing weekly, since self-hosting adds operational surface area to a system whose shape has not stabilized yet.
 
 ### When self-hosted wins
 
@@ -140,7 +140,7 @@ Self-hosted infrastructure wins when a regulatory boundary requires data to stay
 | 4M runs/month, steady, dedicated platform team | Per-token cost compounds significantly at this volume | Reserved capacity amortizes; team already operates infra |
 | Regulated data, strict residency clause | May not satisfy the clause depending on provider region guarantees | Required regardless of cost, if the clause is non-negotiable |
 
-{% highlight %}The crossover point between managed and reserved self-hosted inference typically depends on sustained utilization, not peak volume{% /highlight %} — a workload that is busy 4 hours a day and idle the rest rarely crosses over, no matter how large the daily total looks.
+{% highlight %}The crossover point between managed and reserved self-hosted inference typically depends on sustained utilization, not peak volume{% /highlight %}. A workload that is busy 4 hours a day and idle the rest rarely crosses over, no matter how large the daily total looks.
 
 ## Build the evidence chain: what to instrument before you decide
 
@@ -165,17 +165,17 @@ function recommendPosture(profile: WorkloadProfile): "managed" | "self-hosted" |
 }
 ```
 
-This function is deliberately simple — it exists to show the shape of the decision, not to replace it. Treat it as a starting checklist: gather the five fields honestly, and if the answer it produces feels wrong for a reason the fields don't capture, that reason belongs in the written decision record, not silently overridden.
+This function is deliberately simple. It exists to show the shape of the decision, not to replace it. Treat it as a starting checklist: gather the five fields honestly, and if the answer it produces feels wrong for a reason the fields don't capture, that reason belongs in the written decision record, not silently overridden.
 
 ## Protect the security boundary
 
 Cloud-native's multi-tenant-by-default property is efficient, but it moves the trust boundary somewhere the team has to actively verify rather than assume. Three boundaries matter most for AI infrastructure specifically.
 
-**Data in transit to inference providers.** Confirm whether prompt and completion content is retained by the provider beyond the request, whether it is used for model training by default, and whether that default can be disabled contractually — not just through a settings toggle a future engineer might miss.
+Data in transit to inference providers: confirm whether prompt and completion content is retained by the provider beyond the request, whether it is used for model training by default, and whether that default can be disabled contractually, not just through a settings toggle a future engineer might miss.
 
-**Vector store tenant isolation.** A shared vector index with a `tenant_id` metadata filter is only as safe as the guarantee that every query path enforces that filter. {% highlight %}Verify the store enforces isolation at the query layer, not only in application code{% /highlight %} — a missed filter in one internal tool is enough to leak cross-tenant retrieval results.
+Vector store tenant isolation: a shared vector index with a `tenant_id` metadata filter is only as safe as the guarantee that every query path enforces that filter. {% highlight %}Verify the store enforces isolation at the query layer, not only in application code{% /highlight %}. A missed filter in one internal tool is enough to leak cross-tenant retrieval results.
 
-**Credential scope for autoscaled agent workers.** Autoscaling means worker identity is ephemeral — a new container gets a new credential lease each time it starts. Confirm those credentials are scoped to the minimum the agent step needs and expire with the container, so a compromised worker cannot use a long-lived key after it should have been torn down.
+Credential scope for autoscaled agent workers: autoscaling means worker identity is ephemeral, so a new container gets a new credential lease each time it starts. Confirm those credentials are scoped to the minimum the agent step needs and expire with the container, so a compromised worker cannot use a long-lived key after it should have been torn down.
 
 {% editorial-panel eyebrow="Security note" title="Scope-check before you scale-check." body="A workload that autoscales cleanly but hands every worker a broad, long-lived API key has solved the wrong problem first. Verify credential scope and rotation before tuning the autoscaling policy that multiplies how many workers hold that credential." tone="paper" /%}
 
@@ -191,28 +191,28 @@ This is the detail teams miss most often when they move an agent workload onto a
 
 A few conditions should make a team revisit a managed-vs-self-hosted decision rather than treat it as permanent:
 
-- Sustained volume crosses the point where reserved capacity is materially cheaper than pay-per-use, verified with real invoices over at least a full billing cycle — not a projection.
+- Sustained volume crosses the point where reserved capacity is materially cheaper than pay-per-use, verified with real invoices over at least a full billing cycle, not a projection.
 - A new regulatory requirement adds a residency or audit constraint the current provider cannot satisfy.
 - The platform team grows enough that operating a self-hosted layer becomes a marginal addition instead of a new discipline.
-- A managed provider's pricing model changes in a way that breaks the original cost assumption — this happens more often than teams plan for, and the workload profile above should be re-run when it does.
+- A managed provider's pricing model changes in a way that breaks the original cost assumption. This happens more often than teams plan for, and the workload profile above should be re-run when it does.
 
 ## Make the operating decision
 
 {% editorial-panel eyebrow="Decision room" title="Record the decision per layer, with the trigger that reopens it." body="Write, for each of the four categories, whether it is managed or self-hosted, why, and what would change the answer. This record is what prevents the same debate from happening again in six months with different people and no memory of the last one." tone="yellow" /%}
 
-Carry the support-agent example to a close: managed serverless inference for the spiky, unscheduled load; a managed vector store for retrieval, since the ticket content does not carry the strictest residency constraint; managed cloud observability, since a three-person team cannot also operate a tracing backend; and an autoscaling agent pool with strict credential scoping and run-ID-based correlation so traces survive scale-down. If a future product line adds payment-card data to the same agent, that layer's decision — not the whole stack's — gets revisited.
+Carry the support-agent example to a close: managed serverless inference for the spiky, unscheduled load; a managed vector store for retrieval, since the ticket content does not carry the strictest residency constraint; managed cloud observability, since a three-person team cannot also operate a tracing backend; and an autoscaling agent pool with strict credential scoping and run-ID-based correlation so traces survive scale-down. If a future product line adds payment-card data to the same agent, that layer's decision, not the whole stack's, gets revisited.
 
 Teams comparing platforms in this category often also weigh vendor lock-in and switching cost; [a practical guide to AI observability tools](/blog/ai-agent-observability-complete-guide) is a useful next read for evaluating that trade-off specifically for the observability layer.
 
 ## Leave the reader with the next move
 
-- [ ] Each of the four categories — inference, vector store, observability, agent execution — has an explicit managed-or-self-hosted decision recorded, not an implicit default.
+- [ ] Each of the four categories (inference, vector store, observability, agent execution) has an explicit managed-or-self-hosted decision recorded, not an implicit default.
 - [ ] The decision cites real traffic shape and data-sensitivity evidence, not a projection or a competitor's stack.
 - [ ] Someone is named as the operator for every self-hosted layer, and that person exists today.
-- [ ] Trace correlation survives container teardown — verified by killing a worker mid-run in staging and confirming the trace is still complete.
+- [ ] Trace correlation survives container teardown, verified by killing a worker mid-run in staging and confirming the trace is still complete.
 - [ ] A review trigger is written down for each layer, so the decision gets revisited on evidence, not forgotten by default.
 
-Start with the layer under the most pressure right now — usually inference cost or observability gaps — and run the framework on it before touching the rest of the stack. Expanding a mixed managed/self-hosted architecture one deliberate layer at a time is far more reviewable than migrating everything under one company-wide mandate.
+Start with the layer under the most pressure right now (usually inference cost or observability gaps) and run the framework on it before touching the rest of the stack. Expanding a mixed managed/self-hosted architecture one deliberate layer at a time is far more reviewable than migrating everything under one company-wide mandate.
 
 ## Frequently asked questions
 
@@ -220,12 +220,12 @@ Start with the layer under the most pressure right now — usually inference cos
 
 {% faq-item question="Can a team run a fully managed stack and still call it production-grade?" answer="Yes, as long as the managed choice was made deliberately against the Shape, Sensitivity, Staffing, and Spend evidence for each layer, and the team has verified the provider's tenant isolation, retention, and credential-scoping guarantees rather than assuming them." /%}
 
-{% faq-item question="How do I estimate the managed-vs-self-hosted cost crossover without committing to either first?" answer="Instrument the actual workload — runs per month, peak-to-trough ratio, and p95 latency — for at least one full traffic cycle including any known spike events, then price both options against that real profile rather than an assumed steady-state average." /%}
+{% faq-item question="How do I estimate the managed-vs-self-hosted cost crossover without committing to either first?" answer="Instrument the actual workload (runs per month, peak-to-trough ratio, and p95 latency) for at least one full traffic cycle including any known spike events, then price both options against that real profile rather than an assumed steady-state average." /%}
 
-{% faq-item question="Does multi-tenant isolation in a managed vector store need to be re-verified over time?" answer="Yes. Re-verify after any provider architecture change, after adding a new internal tool that queries the store directly, and on a fixed cadence — treat it the same as a security control that can silently regress, not a one-time setup check." /%}
+{% faq-item question="Does multi-tenant isolation in a managed vector store need to be re-verified over time?" answer="Yes. Re-verify after any provider architecture change, after adding a new internal tool that queries the store directly, and on a fixed cadence, and treat it the same as a security control that can silently regress, not a one-time setup check." /%}
 
 {% faq-item question="What is the biggest operational mistake teams make when adopting autoscaling agent workloads?" answer="Correlating traces by hostname or process ID instead of a stable run ID. When the container scales down, that correlation key disappears with it, and the trace for a completed run becomes unreconstructable exactly when an operator needs to investigate it." /%}
 
 ## Build the record, not just the stack
 
-The tools in a cloud-native AI stack change faster than the decision framework that should govern them. {% highlight %}A team that can explain, layer by layer, why inference is managed and vector search is self-hosted{% /highlight %} — with the traffic and sensitivity evidence behind each choice — will adapt faster to a pricing change or a new compliance requirement than a team that only knows "we're on the cloud-native stack" without remembering why any single piece was chosen. Write the decision down next to the infrastructure it governs, and revisit it on evidence rather than on schedule alone.
+The tools in a cloud-native AI stack change faster than the decision framework that should govern them. {% highlight %}A team that can explain, layer by layer, why inference is managed and vector search is self-hosted{% /highlight %}, with the traffic and sensitivity evidence behind each choice, will adapt faster to a pricing change or a new compliance requirement than a team that only knows "we're on the cloud-native stack" without remembering why any single piece was chosen. Write the decision down next to the infrastructure it governs, and revisit it on evidence rather than on schedule alone.

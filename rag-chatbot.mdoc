@@ -90,7 +90,7 @@ Continue with [RAG evaluation](/blog/rag-evaluation-guide), [LLM hallucination d
 
 ## Build an ingestion contract before retrieval
 
-A chatbot can only retrieve what the ingestion pipeline made searchable. Define how a source is identified, parsed, chunked, embedded, versioned, and removed. Keep the source identifier, tenant, permissions, publication state, and update timestamp attached to every chunk. Without that contract, a retrieval miss may be caused by a parser silently dropping a section, an index serving an old version, or a filter excluding the document—and the answer layer cannot tell you which.
+A chatbot can only retrieve what the ingestion pipeline made searchable. Define how a source is identified, parsed, chunked, embedded, versioned, and removed. Keep the source identifier, tenant, permissions, publication state, and update timestamp attached to every chunk. Without that contract, a retrieval miss may be caused by a parser silently dropping a section, an index serving an old version, or a filter excluding the document. The answer layer cannot tell you which.
 
 ### Preserve document identity
 
@@ -216,7 +216,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare averages, severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -228,7 +228,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, not in more persuasive output wording.
 
 ### Closing practice
 

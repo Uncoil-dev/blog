@@ -32,10 +32,10 @@ This guide is for retrieval engineers and teams shipping grounded answers. It he
 
 Use **Retrieve → Ground → Score → Gate**:
 
-1. **Retrieve:** check whether the right evidence was found for the task.
-2. **Ground:** check whether each important claim is supported by that evidence.
-3. **Score:** judge task usefulness, policy compliance, and operational cost separately.
-4. **Gate:** promote, hold, narrow, or roll back using slices and representative traces.
+1. Retrieve: check whether the right evidence was found for the task.
+2. Ground: check whether each important claim is supported by that evidence.
+3. Score: judge task usefulness, policy compliance, and operational cost separately.
+4. Gate: promote, hold, narrow, or roll back using slices and representative traces.
 
 > **Decision rule:** Do not call an answer a generation failure until you have checked whether the required evidence was available and selected.
 
@@ -204,7 +204,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -216,7 +216,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, and not in more persuasive output wording.
 
 ### Closing practice
 

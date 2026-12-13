@@ -32,10 +32,10 @@ This guide is for quality engineers and agent developers. It helps you **turn pr
 
 Use **Capture → Replay → Compare → Gate**:
 
-1. **Capture:** preserve the task, failure mechanism, relevant evidence, and user effect.
-2. **Replay:** make the case safe, deterministic enough, and runnable against a declared version.
-3. **Compare:** inspect baseline and candidate behavior by outcome and criterion, not only one score.
-4. **Gate:** promote, hold, narrow, or roll back according to consequence and exposure.
+1. Capture: preserve the task, failure mechanism, relevant evidence, and user effect.
+2. Replay: make the case safe, deterministic enough, and runnable against a declared version.
+3. Compare: inspect baseline and candidate behavior by outcome and criterion, not only one score.
+4. Gate: promote, hold, narrow, or roll back according to consequence and exposure.
 
 > **Decision rule:** Keep a case when it exposes a failure mechanism or dangerous path, even if the final answer was accidentally acceptable.
 
@@ -95,7 +95,7 @@ Compare baseline and candidate on the expected outcome, unacceptable behavior, c
 | Candidate passes the case and invariants | Mechanism appears corrected | Keep the case and continue bounded rollout |
 | Final answer improves, forbidden action remains | User text masks an unsafe path | Hold and fix the action boundary |
 | Average score rises, high-risk slice regresses | Aggregate hides material harm | Hold, investigate, or roll back |
-| Case is nondeterministic without explanation | Harness or system variation is unclear | Stabilize the test or define an explicit band |
+| Case is nondeterministic without explanation | Test setup or system variation is unclear | Stabilize the test or define an explicit band |
 | Candidate changes a declared trade-off | Improvement has an operational cost | Record owner, threshold, and acceptance decision |
 
 The [AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide) covers representative datasets and release gates. Regression tests contribute evidence; they do not remove the need for review of distribution, uncertainty, and user impact.
@@ -210,7 +210,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -222,7 +222,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, and not in more persuasive output wording.
 
 ### Closing practice
 

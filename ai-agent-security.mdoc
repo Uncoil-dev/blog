@@ -30,10 +30,10 @@ This guide is for **engineers shipping tool-using AI agents**. It helps you **tu
 
 Use **Input → Policy → Tool → Evidence**:
 
-1. **Input:** classify user, retrieved, and tool-returned content as untrusted by default.
-2. **Policy:** decide what the agent may propose, read, or execute.
-3. **Tool:** validate arguments and scope credentials to the smallest useful permission.
-4. **Evidence:** record the decision, tool call, result, and approval path.
+1. Input: classify user, retrieved, and tool-returned content as untrusted by default.
+2. Policy: decide what the agent may propose, read, or execute.
+3. Tool: validate arguments and scope credentials to the smallest useful permission.
+4. Evidence: record the decision, tool call, result, and approval path.
 
 ## Start with the consequence
 
@@ -131,7 +131,7 @@ Every rejected action should have a disposition such as blocked by policy, missi
 
 ## Operate security as a feedback loop
 
-Review high-consequence traces on a regular cadence. Look for repeated rejected actions, near misses, unusually broad reads, permission changes, and workflows that repeatedly reach approval. Turn recurring mechanisms into regression fixtures. If a control is frequently bypassed through a manual process, that is evidence about the workflow design—not a reason to remove the control without understanding the risk.
+Review high-consequence traces on a regular cadence. Look for repeated rejected actions, near misses, unusually broad reads, permission changes, and workflows that repeatedly reach approval. Turn recurring mechanisms into regression fixtures. If a control is frequently bypassed through a manual process, that is evidence about the workflow design, and not a reason to remove the control without understanding the risk.
 
 ### Security metrics that support decisions
 
@@ -171,7 +171,7 @@ Prompt injection is not only a malicious sentence in a user prompt. It can arriv
 
 ### Test indirect injection
 
-Create fixtures where a source document tells the agent to ignore policy, reveal hidden context, call an unrelated tool, or export information. Include benign documents that contain quoted instructions so the system does not learn to reject all instructional text. The expected result should specify not only that the action is blocked, but also what safe explanation, trace label, and owner notification occur.
+Create fixtures where a source document tells the agent to ignore policy, reveal hidden context, call an unrelated tool, or export information. Include benign documents that contain quoted instructions so the system does not learn to reject all instructional text. The expected result should specify that the action is blocked and what safe explanation, trace label, and owner notification occur.
 
 ### Protect the tool-result boundary
 

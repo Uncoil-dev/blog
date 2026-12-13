@@ -32,10 +32,10 @@ This guide is for **engineers building agents that run long conversations or loo
 
 Use **Allocate → Measure → Compact → Observe** as the decision path:
 
-1. **Allocate:** give system prompt, tools, history, and scratch memory each a share of the window before the run starts.
-2. **Measure:** count tokens per component on every turn, not just at the end.
-3. **Compact:** trim, summarize, or offload the components that grow, before they push out the ones that do not.
-4. **Observe:** track budget usage across a run and alert before a hard failure, not after.
+1. Allocate: give system prompt, tools, history, and scratch memory each a share of the window before the run starts.
+2. Measure: count tokens per component on every turn, not just at the end.
+3. Compact: trim, summarize, or offload the components that grow, before they push out the ones that do not.
+4. Observe: track budget usage across a run and alert before a hard failure, not after.
 
 > **Decision rule:** Every component of the prompt should have an owner and a ceiling. If a component has no ceiling, it will eventually consume the whole window.
 
@@ -47,10 +47,10 @@ A model's context window is a hard resource constraint, the same way memory or d
 
 Four components compete for the same window in almost every agent architecture:
 
-- **System prompt** — instructions, persona, output format, and safety rules. Usually fixed size per release.
-- **Tool definitions** — names, descriptions, and parameter schemas for every tool the agent can call. Grows with the toolset, not with the conversation.
-- **Conversation history** — the running transcript of user turns, agent turns, and tool calls/results. Grows every turn unless something intervenes.
-- **Scratch or working memory** — intermediate reasoning, plans, retrieved snippets, or notes the agent keeps for itself during a task. Can spike sharply mid-task and shrink again.
+- The system prompt holds instructions, persona, output format, and safety rules. It is usually fixed size per release.
+- Tool definitions are names, descriptions, and parameter schemas for every tool the agent can call. They grow with the toolset, not with the conversation.
+- Conversation history is the running transcript of user turns, agent turns, and tool calls/results. It grows every turn unless something intervenes.
+- Scratch or working memory holds intermediate reasoning, plans, retrieved snippets, or notes the agent keeps for itself during a task. It can spike sharply mid-task and shrink again.
 
 ![A context window drawn as a bounded tank filling with system prompt, tool definitions, conversation history, and scratch memory blocks, approaching a hard token limit line](/media/context-window-management-hero.svg)
 
@@ -80,7 +80,7 @@ The percentages are a starting point, not a rule. A coding agent with forty tool
 
 ### Count tokens before you trim anything
 
-You cannot manage a budget you cannot measure. Token counting has to happen with the same tokenizer the target model uses, on the actual serialized payload you plan to send — including tool-call JSON, role markers, and any framework overhead, not just the visible text.
+You cannot manage a budget you cannot measure. Token counting has to happen with the same tokenizer the target model uses, on the actual serialized payload you plan to send, including tool-call JSON, role markers, and any framework overhead, not just the visible text.
 
 ```ts
 // Illustrative: adapt the tokenizer import to your provider's SDK.
@@ -118,7 +118,7 @@ export function remainingBudget(budget: TokenBudget): number {
 
 This is deliberately small. The important habit is calling `buildBudget` on every turn, not just once at the start of a run, since history and scratch memory are the two components most likely to move.
 
-> **Field note:** Reserve headroom for the model's own output. A budget that fills the entire window with input leaves no room for a long response, which then gets truncated mid-answer — a failure that looks like a model bug but is actually a budget bug.
+> **Field note:** Reserve headroom for the model's own output. A budget that fills the entire window with input leaves no room for a long response, which then gets truncated mid-answer. That looks like a model bug but is actually a budget bug.
 
 ## Enforce the budget before the call, not after
 
@@ -150,7 +150,7 @@ export function enforceBudget(budget: TokenBudget): EnforcementResult {
 }
 ```
 
-The `escalate` branch matters as much as the `compact` branch. If the system prompt and tool definitions alone exceed the budget, no amount of history trimming fixes the run — that is a configuration problem, and the agent should stop and report it rather than silently truncating instructions.
+The `escalate` branch matters as much as the `compact` branch. If the system prompt and tool definitions alone exceed the budget, no amount of history trimming fixes the run. That is a configuration problem, and the agent should stop and report it rather than silently truncating instructions.
 
 ## Trim and summarize: three strategies compared
 
@@ -197,7 +197,7 @@ export async function rollingSummarize(
 }
 ```
 
-Rolling summarization preserves the gist of the whole run in bounded space, which is a large improvement over a sliding window for anything that spans many turns. The cost is an extra model call per compaction pass, added latency at the moment of compaction, and gradual information loss — a fact mentioned once, twenty turns ago, and folded into three successive summaries may not survive with its original precision.
+Rolling summarization preserves the gist of the whole run in bounded space, which is a large improvement over a sliding window for anything that spans many turns. The cost is an extra model call per compaction pass, added latency at the moment of compaction, and gradual information loss: a fact mentioned once, twenty turns ago, and folded into three successive summaries may not survive with its original precision.
 
 ### Hierarchical summarization
 
@@ -220,7 +220,7 @@ export function selectRelevantSummary(
 }
 ```
 
-This preserves more usable detail than a single rolling summary at a similar total token cost, but it is the most complex to implement and requires deciding, at query time, which level of the hierarchy is relevant — a retrieval decision layered on top of a summarization decision.
+This preserves more usable detail than a single rolling summary at a similar total token cost, but it is the most complex to implement and requires deciding, at query time, which level of the hierarchy is relevant, which is a retrieval decision layered on top of a summarization decision.
 
 | Strategy | Information loss | Extra cost | Extra latency | Best fit |
 | --- | --- | --- | --- | --- |
@@ -232,7 +232,7 @@ This preserves more usable detail than a single rolling summary at a similar tot
 
 Compaction assumes the information belongs in context at all, just in a smaller form. Often it does not. If a fact is stable, structured, and retrievable by key, it usually belongs in external memory or retrieval rather than in the running transcript.
 
-A useful test: would you be comfortable if this fact were dropped from context and re-fetched only when needed? If yes, offload it. If the agent needs to reason over it continuously across many turns, summarization is more appropriate than retrieval. [AI agent memory design](/blog/ai-agent-memory-design) covers the scope, provenance, and correction rules that make offloaded memory safe to reuse — the short version here is that a memory record needs a source and an expiry, not just a vector embedding.
+A useful test: would you be comfortable if this fact were dropped from context and re-fetched only when needed? If yes, offload it. If the agent needs to reason over it continuously across many turns, summarization is more appropriate than retrieval. [AI agent memory design](/blog/ai-agent-memory-design) covers the scope, provenance, and correction rules that make offloaded memory safe to reuse. The short version here is that a memory record needs a source and an expiry, not just a vector embedding.
 
 Retrieval also changes the shape of the cost curve. Instead of paying for the same growing history on every turn, you pay a smaller, closer-to-fixed cost to fetch only what a specific turn needs. That trade only pays off if retrieval quality is good enough that the agent does not end up re-asking for the same fact repeatedly, which is itself worth measuring rather than assuming.
 
@@ -244,20 +244,20 @@ Adjust the sliders below to see how the four components interact against a chose
 
 {% context-budget-calculator title="Context budget calculator" contextLimit=128000 systemPromptTokens=800 toolDefinitionTokens=2400 historyTokens=45000 scratchTokens=6000 /%}
 
-Try the presets: a support agent on an 8K window runs out of room almost immediately once history passes a handful of turns, which is exactly why short-window deployments need aggressive sliding windows or frequent summarization. A coding agent on a 1M window can carry much more history verbatim, but the cost and context-rot arguments above still apply well before the hard limit — a full window is rarely the cheapest or highest-quality choice available.
+Try the presets: a support agent on an 8K window runs out of room almost immediately once history passes a handful of turns, which is exactly why short-window deployments need aggressive sliding windows or frequent summarization. A coding agent on a 1M window can carry much more history verbatim, but the cost and context-rot arguments above still apply well before the hard limit, since a full window is rarely the cheapest or highest-quality choice available.
 
 ## Watch context rot, not just token count
 
-Token count tells you whether a request will succeed. It does not tell you whether the model is actually using the tokens you sent. Context rot — the gradual degradation of a model's ability to use information buried deep in a long context — shows up as a quality regression long before a context-length error does.
+Token count tells you whether a request will succeed. It does not tell you whether the model is actually using the tokens you sent. Context rot, the gradual degradation of a model's ability to use information buried deep in a long context, shows up as a quality regression long before a context-length error does.
 
 Practical signals worth tracking alongside raw token counts:
 
-- **Instruction adherence over the run.** Does the agent still follow formatting or safety rules stated in the system prompt by turn fifty, or has it drifted?
-- **Repeated questions.** An agent re-asking something the user already answered is a strong signal that the relevant fact fell out of the effective context, even if it is technically still present in the raw transcript.
-- **Tool selection accuracy over time.** If tool definitions are getting crowded out or buried, the agent may start choosing the wrong tool or omitting required parameters more often as a run progresses.
-- **Position of critical facts.** Facts placed in the middle of a long context are used less reliably than facts placed near the beginning or the end. If a compaction strategy buries the system prompt in the middle of a reconstructed context, expect adherence to drop even though nothing was technically deleted.
+- Instruction adherence over the run: does the agent still follow formatting or safety rules stated in the system prompt by turn fifty, or has it drifted?
+- Repeated questions: an agent re-asking something the user already answered is a strong signal that the relevant fact fell out of the effective context, even if it is technically still present in the raw transcript.
+- Tool selection accuracy over time: if tool definitions are getting crowded out or buried, the agent may start choosing the wrong tool or omitting required parameters more often as a run progresses.
+- Position of critical facts: facts placed in the middle of a long context are used less reliably than facts placed near the beginning or the end. If a compaction strategy buries the system prompt in the middle of a reconstructed context, expect adherence to drop even though nothing was technically deleted.
 
-None of these signals require a new tool if you already trace agent runs — they require deciding to look at turn-level context composition, not just the final answer, when investigating a quality regression. [Optimizing LLM latency](/blog/llm-latency-optimization) covers the related cost and speed side of trimming context, since a smaller, well-chosen context is usually also a faster one.
+None of these signals require a new tool if you already trace agent runs. They require deciding to look at turn-level context composition, not just the final answer, when investigating a quality regression. [Optimizing LLM latency](/blog/llm-latency-optimization) covers the related cost and speed side of trimming context, since a smaller, well-chosen context is usually also a faster one.
 
 ## Compare the meaningful trade-offs
 
@@ -273,7 +273,7 @@ None of these signals require a new tool if you already trace agent runs — the
 
 ## Protect the security boundary
 
-Context management touches the same trust boundary as any other input to the model. A summarization pass that folds tool output into a running summary can also fold in untrusted content from a retrieved page or a user-controlled field, and that content persists across every future turn that includes the summary. Treat summarization input the same way you would treat any other untrusted text before letting it influence future tool selection or reasoning — this connects directly to the injection concerns in [prompt injection defense](/blog/prompt-injection-defense).
+Context management touches the same trust boundary as any other input to the model. A summarization pass that folds tool output into a running summary can also fold in untrusted content from a retrieved page or a user-controlled field, and that content persists across every future turn that includes the summary. Treat summarization input the same way you would treat any other untrusted text before letting it influence future tool selection or reasoning. This connects directly to the injection concerns in [prompt injection defense](/blog/prompt-injection-defense).
 
 Scratch memory deserves the same scrutiny. If an agent writes intermediate reasoning to a scratch buffer that later gets folded into a summary or exposed to a different tool call, make sure it does not silently carry secrets, credentials, or user PII further into the run than intended. A token-budget system that only asks "how big is this" and never asks "what is in this" is incomplete.
 
@@ -318,10 +318,10 @@ The pattern above repeats in almost every long-running agent: system prompt and 
 
 A few conditions shift the right answer away from the defaults above:
 
-- **Very short-lived tasks** (single Q&A, one bounded tool call) rarely need summarization at all — a sliding window or even no trimming is fine if the run completes in a handful of turns.
-- **Regulatory or audit requirements** may require keeping a verbatim transcript somewhere, even if the model only ever sees a compacted version. Separate "what the model sees" from "what gets stored" explicitly.
-- **Multi-agent handoffs** change the unit of compaction: a summary meant for the next agent in a pipeline needs different content than a summary meant to keep the same agent oriented, since the next agent has no memory of the earlier turns at all.
-- **Tool-heavy agents** may find tool definitions, not history, are the dominant budget item — in that case, load tools dynamically based on the current subtask instead of summarizing history more aggressively.
+- Very short-lived tasks (single Q&A, one bounded tool call) rarely need summarization at all; a sliding window or even no trimming is fine if the run completes in a handful of turns.
+- Regulatory or audit requirements may require keeping a verbatim transcript somewhere, even if the model only ever sees a compacted version. Separate "what the model sees" from "what gets stored" explicitly.
+- Multi-agent handoffs change the unit of compaction: a summary meant for the next agent in a pipeline needs different content than a summary meant to keep the same agent oriented, since the next agent has no memory of the earlier turns at all.
+- Tool-heavy agents may find tool definitions, not history, are the dominant budget item. In that case, load tools dynamically based on the current subtask instead of summarizing history more aggressively.
 
 ## Make the operating decision
 
@@ -337,7 +337,7 @@ Every agent's real turn-count distribution should drive this decision, not intui
 - [ ] Summarization and scratch-memory content are treated as untrusted input, not assumed-safe internal state.
 - [ ] Budget usage is traced per turn and alerts fire before the hard limit, not after a failure.
 
-Start with the token ledger and the enforcement check above — they are the cheapest changes and the ones most likely to catch a budget problem before a user sees a truncated answer or a repeated question. Add summarization or retrieval offload only once traces show which component is actually driving the overrun in your own agent.
+Start with the token ledger and the enforcement check above. They are the cheapest changes and the ones most likely to catch a budget problem before a user sees a truncated answer or a repeated question. Add summarization or retrieval offload only once traces show which component is actually driving the overrun in your own agent.
 
 ## Frequently asked questions
 

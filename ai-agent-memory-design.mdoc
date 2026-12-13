@@ -36,10 +36,10 @@ This guide is for **agent engineers designing persistent context**. It helps you
 
 Use **Scope → Provenance → Retrieve → Correct** as the decision path:
 
-1. **Scope:** establish the task, context, or boundary before changing behavior.
-2. **Provenance:** make the relevant evidence or control explicit.
-3. **Retrieve:** compare the decision with a concrete example, trace, or test.
-4. **Correct:** finish with an owner, rollback, escalation, or next action.
+1. Scope: establish the task, context, or boundary before changing behavior.
+2. Provenance: make the relevant evidence or control explicit.
+3. Retrieve: compare the decision with a concrete example, trace, or test.
+4. Correct: finish with an owner, rollback, escalation, or next action.
 
 > **Decision rule:** Bound memory by scope, preserve its source, retrieve for a reason, and make correction and expiry observable.
 
@@ -47,7 +47,7 @@ The framework is deliberately narrower than the entire subject. It gives the rea
 
 ## Separate memory types
 
-Working context belongs to one run. Session memory supports a bounded conversation. Long-term memory survives sessions and needs stronger consent, access, and deletion rules. Operational state—such as an approval or workflow status—should live in a typed system of record, not only in retrieved text.
+Working context belongs to one run. Session memory supports a bounded conversation. Long-term memory survives sessions and needs stronger consent, access, and deletion rules. Operational state, such as an approval or workflow status, should live in a typed system of record, not only in retrieved text.
 
 ```ts
 type Memory = {

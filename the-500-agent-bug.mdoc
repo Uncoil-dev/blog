@@ -46,10 +46,10 @@ What is not invented is the routine. The steps we take in the trace are the step
 
 We organize the investigation into four moves and use them as chapter headings.
 
-1. **Sort** the runs by cost and look at the tail, not the average.
-2. **Open** the most expensive run and read it from the top.
-3. **Name** the first divergence, the earliest step where the run stopped looking like a normal one.
-4. **Cap** the damage: fix the cause, then add a ceiling so this class of bug cannot cost $500 again.
+1. Sort the runs by cost and look at the tail, not the average.
+2. Open the most expensive run and read it from the top.
+3. Name the first divergence, the earliest step where the run stopped looking like a normal one.
+4. Cap the damage: fix the cause, then add a ceiling so this class of bug cannot cost $500 again.
 
 | Move | Question it answers | Evidence you use | What you decide |
 | --- | --- | --- | --- |
@@ -197,7 +197,7 @@ Add those 25 calls together and you get 1.85 million input tokens, about $5.55 a
 Here is the whole model as a script. It is plain JavaScript with no dependencies, and the output matches every number in this article. If you disagree with our assumptions, change the constants at the top and run it again.
 
 ```js
-// loop-cost.mjs — run with: node loop-cost.mjs
+// loop-cost.mjs: run with: node loop-cost.mjs
 // Illustrative prices, not any provider's rate card.
 const PRICE_IN = 3 / 1_000_000;
 const PRICE_OUT = 15 / 1_000_000;

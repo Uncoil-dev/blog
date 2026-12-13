@@ -46,10 +46,10 @@ LLM tracing is for the moment when a model request succeeded but the workflow st
 
 Use **Boundary → Propagate → Annotate → Inspect** as the implementation path:
 
-1. **Boundary:** establish the user-facing task and its expected outcome.
-2. **Propagate:** carry the trace context across queues, tools, and retries.
-3. **Annotate:** record the versions, decisions, and outcomes that explain behavior.
-4. **Inspect:** compare the trace with a known-good run and choose the next action.
+1. Establish the user-facing task and its expected outcome.
+2. Carry the trace context across queues, tools, and retries.
+3. Record the versions, decisions, and outcomes that explain behavior.
+4. Compare the trace with a known-good run and choose the next action.
 
 > **Decision rule:** Add a field when it helps an investigator explain a user-visible outcome, compare releases, or choose a safe response. Otherwise, leave it out until a real question requires it.
 
@@ -151,7 +151,7 @@ Choose one workflow and collect a small sample of traces before expanding covera
 
 ## Next step: trace one real workflow
 
-Pick one workflow this week and instrument the path from task start to terminal outcome. Review one successful and one failed run, identify the first meaningful divergence, and write down the owner and reversible next action. That small comparison will reveal whether the current schema supports investigation—and exactly which evidence to add next.
+Pick one workflow this week and instrument the path from task start to terminal outcome. Review one successful and one failed run, identify the first meaningful divergence, and write down the owner and reversible next action. That small comparison will reveal whether the current schema supports investigation and exactly which evidence to add next.
 
 ## The llm tracing explained operating model
 
@@ -229,7 +229,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work, as well as averages. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -237,11 +237,11 @@ Replay only when the workflow is designed for it. Separate read-only analysis fr
 
 ### What to document
 
-Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, not only during an initial launch.
+Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, and not just after the initial launch.
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, not in more persuasive output wording.
 
 ### Closing practice
 

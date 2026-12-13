@@ -38,10 +38,10 @@ This guide is for engineers who own an agent that calls tools: search, databases
 
 Every decision in this article hangs off four verbs.
 
-1. **Budget.** Give each attempt, each step, and the whole run a deadline, and make inner deadlines smaller than outer ones.
-2. **Classify.** When a call fails, decide whether the failure is transient, permanent, or ambiguous.
-3. **Repeat.** Retry only when the failure is transient, the operation is safe to repeat, and budget remains.
-4. **Record.** Emit one span per attempt with enough fields that a reader can reconstruct the decision afterward.
+1. Budget: give each attempt, each step, and the whole run a deadline, and make inner deadlines smaller than outer ones.
+2. Classify: when a call fails, decide whether the failure is transient, permanent, or ambiguous.
+3. Repeat: retry only when the failure is transient, the operation is safe to repeat, and budget remains.
+4. Record: emit one span per attempt with enough fields that a reader can reconstruct the decision afterward.
 
 | Stage | Evidence you need | Decision it drives |
 | --- | --- | --- |
@@ -82,9 +82,9 @@ A useful starting rule, which you should replace with your own measurements, is 
 
 A single number hides where time went. Distinguish at least these:
 
-- **Connect timeout.** How long to wait for a connection. Failures here are almost always safe to retry because no request was processed.
-- **First-byte timeout.** How long to wait for any response. A failure here is ambiguous: the server may or may not have acted.
-- **Total timeout.** The hard ceiling for the whole attempt, including streaming a large body.
+- The connect timeout is how long to wait for a connection. Failures here are almost always safe to retry because no request was processed.
+- The first-byte timeout is how long to wait for any response. A failure here is ambiguous: the server may or may not have acted.
+- The total timeout is the hard ceiling for the whole attempt, including streaming a large body.
 
 The ambiguity of the middle case is the heart of the problem, and the next section deals with it directly.
 
@@ -308,10 +308,10 @@ The shortcut is a single global setting such as "retry three times with a ten se
 
 Timeouts and retries trade several things against each other, and none of them is free.
 
-- **Latency versus success rate.** More attempts and longer timeouts raise the chance of eventual success and raise the worst-case wait. Pick the worst case you can defend to a user.
-- **Cost versus resilience.** Retried model-backed tools spend tokens or compute again. For paid downstream APIs, retries can add real cost, so count them.
-- **Load versus recovery.** Aggressive retries help one run and hurt a struggling dependency. Jitter and breakers shift the balance toward the system.
-- **Simplicity versus precision.** A global default is easy to explain. Per-tool policy is more accurate. A reasonable middle is a small number of named profiles, for example read, idempotent write, and sensitive write.
+- Latency versus success rate: more attempts and longer timeouts raise the chance of eventual success and raise the worst-case wait. Pick the worst case you can defend to a user.
+- Cost versus resilience: retried model-backed tools spend tokens or compute again. For paid downstream APIs, retries can add real cost, so count them.
+- Load versus recovery: aggressive retries help one run and hurt a struggling dependency. Jitter and breakers shift the balance toward the system.
+- Simplicity versus precision: a global default is easy to explain. Per-tool policy is more accurate. A reasonable middle is a small number of named profiles, for example read, idempotent write, and sensitive write.
 
 A related lever is the service level you promise. If your agent has a stated reliability or latency objective, the retry policy is part of how you spend its error budget; the discussion of [error budgets for agents](/blog/ai-agent-slos-error-budgets) is a useful companion when you decide how much retry latency is acceptable.
 
@@ -341,9 +341,9 @@ Retry logic must never be the reason a sensitive action happens. Anything involv
 
 The patterns above assume short, synchronous tool calls. Three situations change the advice.
 
-- **Long-running operations.** Report generation or batch jobs should not be held open on one connection. Start the job, receive an identifier, and poll with its own timeouts. A single long timeout is the wrong tool.
-- **Streaming results.** When a tool streams, "no response" is no longer the only failure. Add an idle timeout between chunks so a stalled stream is noticed without cutting a healthy one.
-- **Human-facing latency budgets that are very tight.** If the user will wait only a couple of seconds, there may be no room for a retry at all. In that case, favor a fast fallback or a cached answer over a second attempt.
+- Long-running operations, such as report generation or batch jobs, should not be held open on one connection. Start the job, receive an identifier, and poll with its own timeouts. A single long timeout is the wrong tool.
+- When a tool streams, "no response" is no longer the only failure. Add an idle timeout between chunks so a stalled stream is noticed without cutting a healthy one.
+- Very tight human-facing latency budgets leave little room. If the user will wait only a couple of seconds, there may be no room for a retry at all. In that case, favor a fast fallback or a cached answer over a second attempt.
 
 Recognize these by their traces: very wide latency distributions, attempt spans that end for lack of idle activity, or deadlines exhausted before the second attempt starts.
 
