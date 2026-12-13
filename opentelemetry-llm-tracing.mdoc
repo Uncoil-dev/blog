@@ -65,13 +65,13 @@ Useful fields let you compare a failed run with a healthy one: retry count, tool
 
 ## Check propagation
 
-Test that context survives async boundaries, queues, tool clients, and retries. A trace that stops at the API edge is not a trace of the agent. Verify parent-child relationships with a small fixture and inspect the rendered result, not only exporter logs.
+Test that context survives async boundaries, queues, tool clients, and retries. A trace that stops at the API edge is not a trace of the agent. Verify parent-child relationships with a small fixture and inspect the rendered result as well as exporter logs.
 
 ## Choose the parent span carefully
 
 The parent span should represent the work a person or upstream system cares about: a support answer, research task, browser journey, or evaluation case. Do not make the model call the parent if tools and retrieval are part of the task. Do not make the HTTP request the parent if the task continues through a queue. Use a stable run identifier and propagate it across the boundaries that make up the work.
 
-The parent needs a terminal status that reflects the task, not only the last child. A successful model call inside a failed workflow should remain a successful child span while the parent ends as failed or incomplete. This distinction prevents dashboards from reporting a healthy system because a provider returned 200.
+The parent needs a terminal status that reflects the task as well as the last child. A successful model call inside a failed workflow should remain a successful child span while the parent ends as failed or incomplete. This distinction prevents dashboards from reporting a healthy system because a provider returned 200.
 
 ## Build a semantic span vocabulary
 
@@ -154,7 +154,7 @@ Choose a primary outcome for OpenTelemetry LLM tracing and define it before choo
 
 ## Make the unhappy path explicit
 
-A mature OpenTelemetry LLM tracing workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states, not merely exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. This is how a graceful degradation policy becomes something an operator can verify.
+A mature OpenTelemetry LLM tracing workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states as well as exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. This is how a graceful degradation policy becomes something an operator can verify.
 
 ## Use small, reviewable examples
 

@@ -173,7 +173,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Monthly cost at 200K interactions: approximately $550-800, interpolating from the same anchor points.
 - At 1M interactions: $2,000-4,000.
 - Evaluation: native test cases, automated regression detection against production traffic, and cost-optimization dashboards included in the same subscription.
-- Result: cost-efficient observability with evaluation features that directly support product iteration, not just monitoring.
+- Result: cost-efficient observability with evaluation features that directly support product iteration beyond monitoring.
 
 **Winner:** Uncoil. The cost savings compound as the product grows, and the built-in evaluation tooling removes a separate line item the startup would otherwise have to build or buy.
 
@@ -182,7 +182,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 **Setup:** A large SaaS platform running 50 traditional microservices plus a newly launched multi-agent feature, with an existing Datadog contract (roughly $50K/year for infrastructure monitoring) already in place. The agent feature is at 500K monthly interactions and growing.
 
 **With Datadog:**
-- Leverage the existing infrastructure investment and integrations; no new vendor relationship required.
+- Use the existing infrastructure investment and integrations; no new vendor relationship required.
 - Add agent instrumentation to the existing Datadog account and dashboards.
 - One console for everything: services, databases, and agents, with correlated traces across all three.
 - Cost for the agent component alone, interpolating between the 100K and 1M anchor points at 500K interactions: approximately $5,500-7,500/month.
@@ -372,7 +372,7 @@ The choice between Datadog and Uncoil is primarily about **workload shape and co
 
 **4. Does your compliance posture allow SaaS-only deployment?** If on-prem or dedicated hosting is a hard requirement from your compliance or security team, this decision is largely made for you. Verify it before doing any further cost comparison.
 
-**5. What is the real cost of running two platforms, if you split by workload?** Factor in the on-call and dashboard-maintenance overhead of a second system, not just its subscription price, before deciding a split deployment is worth it.
+**5. What is the real cost of running two platforms, if you split by workload?** Factor in the on-call and dashboard-maintenance overhead of a second system as well as its subscription price, before deciding a split deployment is worth it.
 
 For teams shipping agent-only products, the cost difference alone (often $5,000-15,000/month at meaningful scale) frequently funds the engineering effort to integrate a second platform outright. For enterprises with existing Datadog infrastructure, the decision instead hinges on whether agent-specific features justify managing that second platform for the agent slice of traffic. Either way, tie the decision to production velocity: how quickly do you need evaluation results, cost insights, and failure analysis to ship the next iteration? Datadog typically requires weeks of custom dashboard and metric work to get there; Uncoil has these built in from the first trace. If cost efficiency across your stack is the underlying goal rather than observability alone, reducing LLM costs without hurting quality covers the model- and prompt-level levers that compound with whichever observability platform you choose.
 
@@ -382,7 +382,7 @@ For teams shipping agent-only products, the cost difference alone (often $5,000-
 
 - [ ] You've measured (not guessed) your current agent-workload share of total observability volume.
 - [ ] You've projected that share and your absolute trace volume 12 months out.
-- [ ] You've run the cost math for your own volume using the anchor points in this article, not just the headline ratios.
+- [ ] You've run the cost math for your own volume using the anchor points in this article as well as the headline ratios.
 - [ ] You understand why APM platforms charge differently than agent-native platforms, and can explain it to whoever owns the budget.
 - [ ] You've identified whether built-in evaluation and cost tracking would materially accelerate your iteration speed.
 - [ ] You've confirmed whether existing Datadog infrastructure makes it the practical choice despite a higher agent-specific bill.

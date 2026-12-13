@@ -18,7 +18,7 @@ seo:
 
 AI agent monitoring should answer “what changed, who is affected, and what do we do next?” A dashboard full of token counts and model logs can be technically rich while leaving an operator unable to decide whether to roll back, pause, retry, or accept the behavior.
 
-{% trace-scenario title="What should this alert open?" prompt="An agent's success rate falls two points. Which additional signal tells you whether to page the owner?" outcome="Correlate outcome quality with error class, latency, cost, and affected workflow. A useful alert points to an action, not just a percentage." /%}
+{% trace-scenario title="What should this alert open?" prompt="An agent's success rate falls two points. Which additional signal tells you whether to page the owner?" outcome="Correlate outcome quality with error class, latency, cost, and affected workflow. A useful alert points to an action and carries more than a percentage." /%}
 
 ## At a glance
 
@@ -98,7 +98,7 @@ Choose a primary outcome for AI agent monitoring and define it before choosing a
 
 ### Make the unhappy path explicit
 
-A mature AI agent monitoring workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states, not merely exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. For consequential actions, use the escalation boundaries in human-in-the-loop AI agents instead of treating human review as an afterthought.
+A mature AI agent monitoring workflow names what happens when evidence is missing, a dependency is slow, a schema changes, a permission is denied, a reviewer does not respond, or the system cannot establish confidence. These are product states as well as exceptions. Give each state an owner, a user-facing explanation, a safe fallback, and a trace event. For consequential actions, use the escalation boundaries in human-in-the-loop AI agents instead of treating human review as an afterthought.
 
 ### Use small, reviewable examples
 

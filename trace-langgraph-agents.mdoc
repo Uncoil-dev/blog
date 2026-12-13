@@ -26,7 +26,7 @@ seo:
 
 This guide is for **developers building agents with LangGraph who need to see what the graph actually did**. By the end you will have tracing running on a graph with a single handler, know how to read the spans it creates, and know how to avoid the three mistakes that make LangGraph traces misleading: double counting, missing context and invisible loops.
 
-LangGraph lets you describe an agent as nodes and edges, with state passed along. That structure is {% highlight %}a gift for debugging{% /highlight %}, because the shape of the graph is the shape of the trace. It is also a trap: the graph is a program that decides its own path at run time, so two runs of the same graph can look nothing alike. You need {% highlight %}records of the path taken{% /highlight %}, not just the graph you wrote.
+LangGraph lets you describe an agent as nodes and edges, with state passed along. That structure is {% highlight %}a gift for debugging{% /highlight %}, because the shape of the graph is the shape of the trace. It is also a trap: the graph is a program that decides its own path at run time, so two runs of the same graph can look nothing alike. You need {% highlight %}records of the path taken{% /highlight %}, beyond the graph you wrote.
 
 ### The operating model: Wrap, Run, Read, Bound
 

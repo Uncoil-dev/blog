@@ -73,7 +73,7 @@ Do not overwrite a failed model attempt with the successful retry. Record each a
 
 ### Keep tool work inside the narrative
 
-A tool span should identify the operation, not merely the SDK method. Capture the tool name, validation result, duration, and a redacted outcome summary. If a tool response influenced a later model call, that relationship should be visible in the parent trace. Do not copy secrets or unrestricted payloads into telemetry just because they are available.
+A tool span should identify the operation as well as the SDK method. Capture the tool name, validation result, duration, and a redacted outcome summary. If a tool response influenced a later model call, that relationship should be visible in the parent trace. Do not copy secrets or unrestricted payloads into telemetry just because they are available.
 
 > **Boundary note:** Propagation connects evidence; it does not grant authorization. Validate permissions at the action boundary and redact values before they enter storage or a dashboard.
 
@@ -225,7 +225,7 @@ Review every input source for freshness, scope, and authorization. A technically
 
 ### Cost and capacity
 
-Measure cost per successful outcome, not merely cost per model call. A cheap answer that triggers retries, review, or correction can be more expensive than a larger reliable call. Set token, time, concurrency, and provider budgets. Define what degrades first when capacity is constrained, and ensure that load shedding does not bypass authorization or create untracked work.
+Measure cost per successful outcome as well as cost per model call. A cheap answer that triggers retries, review, or correction can be more expensive than a larger reliable call. Set token, time, concurrency, and provider budgets. Define what degrades first when capacity is constrained, and ensure that load shedding does not bypass authorization or create untracked work.
 
 ### Quality drift
 
@@ -237,7 +237,7 @@ Replay only when the workflow is designed for it. Separate read-only analysis fr
 
 ### What to document
 
-Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, and not just after the initial launch.
+Keep the contract, state machine, dependency versions, permissions, test cases, dashboards, alerts, rollback procedure, and escalation contacts near the workflow. Documentation should answer what the system does, what it cannot do, what evidence it records, and how to stop it safely. Update it after incidents and material changes, and after the initial launch too.
 
 ### A review question
 
@@ -255,7 +255,7 @@ A useful review compares three runs: one that succeeded cleanly, one that succee
 
 Treat the result as a living contract. When a model, prompt, tool, policy, provider, data source, or workflow state changes, update the representative cases and rerun the relevant checks. Keep the old behavior available during staged rollout when the side effects matter. Retire a control only when its replacement covers the same failure and the evidence shows that the new boundary is understood.
 
-The best implementation is usually the smallest one that makes the decision explicit. Prefer a narrow workflow with clear permissions, predictable recovery, and honest uncertainty over a broad agent that can do more but cannot explain what it did. Measure the correction work created for people, not just the work removed from the queue. If the new path saves time while increasing hidden review or incident cost, it has not improved the user outcome.
+The best implementation is usually the smallest one that makes the decision explicit. Prefer a narrow workflow with clear permissions, predictable recovery, and honest uncertainty over a broad agent that can do more but cannot explain what it did. Measure the correction work created for people as well as the work removed from the queue. If the new path saves time while increasing hidden review or incident cost, it has not improved the user outcome.
 
 Use this guide to produce a concrete next action. Pick one workflow, name its owner, write the contract, collect representative traces, choose one quality and one safety signal, and set a rollback condition. Review the result with engineering, security, and the people who handle exceptions. Their questions are part of the system design. A dependable production workflow is not defined by a long prompt or a high demo score; it is defined by a user-visible outcome that remains explainable, bounded, and recoverable as conditions change.
 

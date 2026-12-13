@@ -63,7 +63,7 @@ Before evaluating platforms, you need a grip on what actually drives trace volum
 **Trace volume drivers:**
 - Request count: every customer request or API call that touches an LLM or agent produces at least one trace.
 - Instrumentation depth: each LLM call, tool call, memory read, and error handler produces its own span. A single customer request routed through a 3-step agent with two tool calls and a retry can easily produce 8-12 spans.
-- Multi-turn interactions: chat and session-based agents multiply trace count by conversation length, not just by session count.
+- Multi-turn interactions: chat and session-based agents multiply trace count by conversation length as well as by session count.
 - Debugging and staging traffic: pre-production environments often log more verbosely than production, and that volume counts against quota too if it shares a project.
 - Retries and fallbacks: error paths generate additional spans even when the final response succeeds, which means your unhappy-path volume can rival your happy-path volume during a bad deploy.
 
@@ -75,7 +75,7 @@ Before evaluating platforms, you need a grip on what actually drives trace volum
 
 Example: 100 requests/hour × 24 × 30 × 8 traces/request = 576,000 traces/month for a modest single-agent deployment. Multiply agents, and this number stops being modest fast. A team running 10 agents at similar request volume is already past 5M/month before anyone budgeted for it.
 
-If you're already on LangSmith, check Settings → Usage for actual historical volume rather than estimating. That number, not a back-of-envelope guess, is the input that matters. If you want a more general walkthrough of attributing spend to specific workflows and calls rather than just totals, see [how to track LLM token usage per request and per run](/blog/how-to-track-llm-token-usage): the same instrumentation discipline that helps you cut token spend also gives you an accurate trace-volume baseline for this comparison.
+If you're already on LangSmith, check Settings → Usage for actual historical volume rather than estimating. That number, not a back-of-envelope guess, is the input that matters. If you want a more general walkthrough of attributing spend to specific workflows and calls rather than only totals, see [how to track LLM token usage per request and per run](/blog/how-to-track-llm-token-usage): the same instrumentation discipline that helps you cut token spend also gives you an accurate trace-volume baseline for this comparison.
 
 **Spans per request by agent shape:**
 
@@ -206,17 +206,17 @@ None of the math above is an argument that Uncoil wins on every dimension. It wi
 
 **On-premises and data residency options.** LangSmith Cloud is the default, but Enterprise customers can negotiate self-hosted or VPC deployments. For teams with strict data residency requirements, air-gapped environments, or regulatory constraints that rule out third-party SaaS for raw trace data, this option matters more than any cost delta. Uncoil is SaaS-only today.
 
-**SDK-level sampling control.** LangSmith lets you decide, in code, exactly which traces to send and at what fidelity. For teams that have already built a deliberate, well-tested sampling strategy, not a cost-driven afterthought, but an intentional architecture. That flexibility is a real capability, not just a cost-avoidance workaround.
+**SDK-level sampling control.** LangSmith lets you decide, in code, exactly which traces to send and at what fidelity. For teams that have already built a deliberate, well-tested sampling strategy that was designed on purpose rather than as a cost-driven afterthought, that flexibility is a real capability and more than a cost-avoidance workaround.
 
 **Maturity and community.** LangSmith has been in production longer than most competing platforms, which shows up in less obvious ways: more Stack Overflow answers, more community-contributed integration snippets, a support team that has already seen your specific edge case, and documentation that covers years of accumulated corner cases. For a team hitting an unusual integration problem at 2 AM, that maturity has real value that doesn't show up in a feature comparison table.
 
-**Evaluation-as-a-workflow, not just a feature.** LangSmith's evaluation tooling grew up alongside its trace inspector, so moving from "I see a bad trace" to "I've built a regression test from it" tends to feel like a continuous workflow rather than a context switch, particularly for teams already living inside the LangChain ecosystem.
+**Evaluation as a workflow.** LangSmith's evaluation tooling grew up alongside its trace inspector, so moving from "I see a bad trace" to "I've built a regression test from it" tends to feel like a continuous workflow rather than a context switch, particularly for teams already living inside the LangChain ecosystem.
 
 > **Decision point:** if your team is LangChain-native, iterates heavily on prompts, and stays under roughly 10-20M traces/month with no near-term growth plan past that, LangSmith's developer experience and ecosystem fit may reasonably outweigh Uncoil's cost advantage. This isn't a universal recommendation. It's a real trade-off with a real answer for some teams.
 
 ## Why the pricing structure shapes more than the invoice
 
-The choice between quota-based and flat pricing changes how your team behaves, not just what you pay. Three effects compound over time.
+The choice between quota-based and flat pricing changes how your team behaves as well as what you pay. Three effects compound over time.
 
 ### The sampling trap
 
