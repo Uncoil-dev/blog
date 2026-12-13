@@ -3,8 +3,8 @@ title: How to Debug AI Agents in Production
 slug: debug-ai-agents-in-production
 excerpt: An incident-focused workflow for reconstructing failed AI-agent runs, isolating the cause, and shipping safer fixes with the evidence to prove them.
 publishedAt: 2026-08-13T17:45:26.154Z
-updatedAt: 2026-11-12T00:00:00.000Z
-author: Uncoil Team
+updatedAt: 2026-12-13T00:00:00.000Z
+author: Kristoffer Bon
 draft: false
 categories:
   - engineering
@@ -83,6 +83,20 @@ The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) 
 ![Incident path from the user-visible failure through the run, first divergence, mechanism, and verified correction](/media/debug-ai-agents-in-production-investigation-path.svg)
 
 *The first useful debugging artifact is a timeline that connects the user effect to the transition that changed the path.*
+
+### One retry, read as a timeline
+
+Here is a small run we sent to a clean test project on December 13, 2026. One `answerQuestion` run called `gpt-4o-mini` twice in a `generate` step. The first try hit a rate limit (`RateLimitError`, HTTP 429) after 401 ms and cost $0.02. The retry worked after 601 ms and cost $0.03. The whole run took 1.11 s and $0.05.
+
+![The answerQuestion run open in Uncoil: the first generate step failed with a 429 rate limit after 401 ms for $0.02, and the second, marked as a retry, succeeded after 601 ms for $0.03](/media/debug-ai-agents-retry-run.png)
+
+*Both tries sit under one parent run, each with its own time and cost. The second is labelled as a retry of the first.*
+
+Three things in that view answer the timeline questions above. The failed try and the retry share a parent, so the retry is not counted as a second task. The cost of the failure is visible ($0.02 of $0.05, 40 percent of the run). And the run's final state comes from the retry, so the user got an answer even though one step failed.
+
+That last point is where our own first version went wrong. It marked the whole run as failed and showed a 100 percent error rate for a run the user never noticed. We changed it so a run whose retry worked is marked "recovered". If your tool counts every failed step as a failed run, your error rate will scare you about problems users never see.
+
+We come back to that label when rolling out a fix, in step 8.
 
 ## 3. Compare failing and healthy runs
 
@@ -179,6 +193,12 @@ Passing the original reproduction is necessary, but it is not enough. The change
 | Wider release | Same signals against the prior baseline | Outcomes stay within the agreed operating bounds | The original symptom returns or a new boundary is crossed |
 
 {% highlight %}Set the stop condition before rollout{% /highlight %}. “Watch it closely” is not a stop condition. Name the signal, threshold or example that triggers a pause, the person who can act, and the rollback or fallback available. If the sample is too small to support a conclusion, keep exposure limited and say that the evidence is inconclusive.
+
+For a retry fix, the trace list is the quickest check during rollout. In the same test project, the rate-limited run that retried shows as `recovered`, a run where both tries failed still shows its errors, and the healthy runs show `ok`. If a fix to backoff works, failed runs turn into recovered ones first, and recovered ones into plain successes as the rate limit stops being hit.
+
+![The Tracing list in a test project: one run marked recovered, one run with 3 errors after both tries failed, and three runs marked ok](/media/debug-ai-agents-retry-recovered.png)
+
+*A recovered run keeps its error count but is not counted as a failed run.*
 
 ### Compare like with like
 
