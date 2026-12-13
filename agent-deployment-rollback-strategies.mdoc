@@ -198,7 +198,7 @@ Do not jump from 5% to 100%. Ramp in fixed steps (5%, 25%, 50%, 100% is a reason
 
 Blue-green deployment runs the new version as a complete, independent environment (its own prompt, model pin, tool configuration, and infrastructure), verified manually or against a synthetic suite, then cut over in one step by redirecting all traffic. The previous environment stays running, untouched, as an instant rollback target.
 
-This pattern fits agents less naturally than it fits stateless web services, for one structural reason: an agent's "environment" includes conversational state, in-flight multi-step tasks, and sometimes long-running workflows. A web service can usually cut over between requests with no visible seam. An agent mid-task when you flip the switch may need to either finish on the old version or restart cleanly on the new one. Silently switching versions inside a single multi-step run produces exactly the kind of incoherent behavior a version bundle (below) is supposed to prevent.
+This pattern fits agents less naturally than it fits stateless web services, for one structural reason: an agent's "environment" includes conversational state, in-flight multi-step tasks, and sometimes long-running workflows. A web service can usually cut over between requests with no visible seam. An agent mid-task when you flip the switch may need to either finish on the old version or restart cleanly on the new one. {% highlight %}Silently switching versions inside a single multi-step run produces exactly the kind of incoherent behavior a version bundle (below) is supposed to prevent.{% /highlight %}
 
 Blue-green is the right choice when canary's core assumption (enough traffic to reach a meaningful sample quickly) does not hold, and when the workflow's blast-radius tolerance is high enough that a full cutover is acceptable if verification was thorough. An internal, low-volume, easily-monitored agent is a better blue-green candidate than a high-volume, customer-facing one.
 
@@ -292,7 +292,7 @@ tail-latency check: p95/p99 relative to this version's own baseline -> catches "
 action-rate check:  count of irreversible actions per minute, hard cap -> catches "doing more, not better"
 ```
 
-Each trigger should be independently testable against a replayed failing run, the same discipline used when [regression-testing agents](/blog/ai-agent-regression-testing); a rollback trigger that has never fired against a known-bad batch is a trigger you are trusting on faith.
+Each trigger should be independently testable against a replayed failing run, the same discipline used when [regression-testing agents](/blog/ai-agent-regression-testing); {% highlight %}a rollback trigger that has never fired against a known-bad batch is a trigger you are trusting on faith.{% /highlight %}
 
 ## Decide who owns the rollback decision
 
@@ -346,7 +346,7 @@ It also assumes irreversible actions can be identified in advance. Some agents s
 
 A rollout is a period of deliberately running two versions with different capabilities, which raises specific security considerations. The canary version should never receive broader tool permissions or higher-trust cohort routing than the baseline "just for testing". If it needs extra access to be evaluated fairly, that access should be justified independently of the rollout, not granted as a rollout convenience. Version bundles should be signed or otherwise verifiable, so a rollback restores a known-good configuration rather than whatever the registry happened to contain at revert time. And canary traffic selection should never be based on a signal a user or an upstream system can manipulate. If attackers can predict or influence which cohort routes to the canary, they can probe an unreleased version's behavior or selectively avoid detection.
 
-Do not promise a rollback speed or blast-radius bound that the current implementation cannot prove. A canary router with no tested rollback path is not a safety mechanism; it is a variable nobody has measured yet.
+{% highlight %}Do not promise a rollback speed or blast-radius bound that the current implementation cannot prove.{% /highlight %} A canary router with no tested rollback path is not a safety mechanism; it is a variable nobody has measured yet.
 
 ## Make the operating decision
 

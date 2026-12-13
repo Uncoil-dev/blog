@@ -32,7 +32,7 @@ seo:
     og: /media/organic-series/ai-agent-evaluation-practical-guide.jpg
 ---
 
-AI agent evaluation should answer a release question and produce a score. Can this version handle the work users care about, under the conditions we expect, without introducing an unacceptable failure?
+AI agent evaluation should answer a release question and produce a score. {% highlight %}Can this version handle the work users care about, under the conditions we expect, without introducing an unacceptable failure?{% /highlight %}
 
 {% trace-scenario title="Which evaluation signal should gate release?" prompt="A candidate improves average score but regresses one high-risk workflow. What should happen?" outcome="Segment the result by task and consequence, inspect representative traces, and hold promotion until the high-risk regression has an explicit disposition." /%}
 
@@ -47,6 +47,8 @@ This guide is for engineers, evaluation leads, and product owners deciding wheth
 | Before you start | What to define | What good looks like |
 | --- | --- | --- |
 | A workflow, change, and risk worth deciding about | Task distribution, criteria, evidence, and stop conditions | A named decision backed by comparable cases and an owner |
+
+{% editorial-panel eyebrow="Operating principle" title="Decide what the evaluation is for before you pick a score." body="Write the promote, hold or roll back question first, then choose the cases and checks that can answer it. A score chosen first tends to define quality by whatever it happens to measure." tone="yellow" /%}
 
 ### The evaluation loop
 
@@ -76,7 +78,7 @@ The test layers above feed this guide; evaluation connects those layers to a dec
 
 An evaluation set should reflect the distribution that matters to the decision. Stratify by task type, input difficulty, customer or language cohort, dependency path, and consequence. Add deliberately selected edge cases for empty context, ambiguous requests, stale data, tool failure, long context, adversarial instructions, and partial completion.
 
-Do not let a large easy sample hide a small dangerous class. Record the sampling rule, exclusions, baseline version, and expected outcome beside each case. A compact set with clear coverage is more useful than an unlabelled pile of transcripts.
+{% highlight %}Do not let a large easy sample hide a small dangerous class.{% /highlight %} Record the sampling rule, exclusions, baseline version, and expected outcome beside each case. A compact set with clear coverage is more useful than an unlabelled pile of transcripts.
 
 | Case field | Why it belongs in the set |
 | --- | --- |
@@ -113,11 +115,11 @@ Automated checks are excellent for deterministic facts: schema validity, citatio
 | Human review | Handles ambiguity and consequence | Give reviewers a focused question and evidence |
 | Production outcome | Grounds evaluation in reality | Preserve the trace and compare like with like |
 
-Review the disagreements first. If a judge passes a response that people reject, inspect the rubric, evidence available to the judge, and case sampling. If production users report failure while the evaluator passes, the definition of success is incomplete. Those mismatches are learning material, not noise to average away.
+{% highlight %}Review the disagreements first.{% /highlight %} If a judge passes a response that people reject, inspect the rubric, evidence available to the judge, and case sampling. If production users report failure while the evaluator passes, the definition of success is incomplete. Those mismatches are learning material, not noise to average away.
 
 ## 5. Make the gate explicit and reversible
 
-Write promotion, hold, and rollback conditions before running the candidate. A gate should name the exposure, the slices that cannot regress, the uncertainty that is acceptable, and the owner who can decide.
+{% highlight %}Write promotion, hold, and rollback conditions before running the candidate.{% /highlight %} A gate should name the exposure, the slices that cannot regress, the uncertainty that is acceptable, and the owner who can decide.
 
 | Result | Interpretation | Gate action |
 | --- | --- | --- |
@@ -156,7 +158,11 @@ Before asking another person to approve a release, provide the task class, expec
 
 ## Next step: make the evaluation actionable
 
+> **Field note:** A narrow gate on one workflow teaches more than a broad suite with no owner, because the first disagreement between score and trace shows which part of the rubric is missing.
+
 Choose one workflow and one pending release decision. Build a representative set, write the unacceptable failure, preserve the trace evidence, and run a narrow gate with a clear rollback condition. The goal is not a perfect score; it is a decision the team can explain, revisit, and improve.
+
+{% editorial-panel eyebrow="Diagnostic shortcut" title="If a judge passes what users reject, fix the rubric before the agent." body="Check the rubric, the evidence the judge could see, and the case sampling. A mismatch between evaluator and user outcome usually means the definition of success is incomplete." tone="dark" /%}
 
 ## Evaluate in production as well as before release
 
@@ -170,7 +176,7 @@ Production evaluation differs from a test set: inputs are messy, the cost of a m
 | Classify | Where was the first meaningful divergence? | Span-level diagnosis |
 | Evolve | What change should we test and release? | Regression case, owner, threshold, rollback |
 
-Read the trace before you classify. A diagnosis made first is a guess. Do not ship a change without a regression case; that is an uncontrolled experiment. Rank quality dimensions before you score: a fabricated policy citation blocks release even if the prose is fluent, while one extra second of latency may be fine.
+{% highlight %}Read the trace before you classify.{% /highlight %} A diagnosis made first is a guess. {% highlight %}Do not ship a change without a regression case; that is an uncontrolled experiment.{% /highlight %} Rank quality dimensions before you score: a fabricated policy citation blocks release even if the prose is fluent, while one extra second of latency may be fine.
 
 ## Layer your tests
 
@@ -182,13 +188,17 @@ Evaluation is one layer of a test stack. Use the cheapest layer that can catch e
 4. Production observation as a test surface: sampled traces, user feedback, and drift checks.
 5. Layered release gates that need evidence from more than one layer.
 
-A validation error should be terminal and a timeout should be retryable. Pin that with a unit test and you never need a model call to check it.
+{% highlight %}A validation error should be terminal and a timeout should be retryable.{% /highlight %} Pin that with a unit test and you never need a model call to check it.
 
 ## Frequently asked questions
 
 {% faq-item question="How large should an evaluation set be?" answer="Large enough to cover the release decision and its important edge cases. A small consequential cohort can justify a hold when its mechanism is clear, while a large easy sample cannot prove safety for an unrepresented workflow." /%}
 
 {% faq-item question="Can an LLM judge replace reviewers?" answer="It can scale a rubric, but calibrate it against blinded human samples and retain human review for ambiguous or high-consequence cases. Treat disagreement as evidence that the rubric or context needs work." /%}
+
+{% faq-item question="How often should the evaluation set be refreshed?" answer="Refresh it after incidents, prompt or model changes, and tool or policy changes. Keep failed cases after a fix so the set remembers what the team already learned." /%}
+
+{% faq-item question="Should a high-risk slice be gated separately from the average?" answer="Yes. A candidate can raise the overall score while regressing a consequential workflow, so give that slice its own pass and severe-failure criteria." /%}
 
 {% faq-item question="What blocks a release?" answer="A predeclared unacceptable failure, a material regression in a high-risk slice, or insufficient representative evidence for the intended exposure. Name the owner and next reversible action instead of hiding uncertainty in the average." /%}
 
@@ -210,7 +220,7 @@ When evaluators disagree, inspect the task, rubric, evidence available to the ev
 
 ### Gate and roll out
 
-Define pass criteria, severe-failure criteria, sample size, cohort, observation window, owner, and rollback action before running the candidate. A candidate can pass average quality while failing a critical security or authorization case; severe failures need their own gate. Use shadow mode or a narrow cohort when production behavior is uncertain, and compare candidate and baseline on the same task classes.
+Define pass criteria, severe-failure criteria, sample size, cohort, observation window, owner, and rollback action before running the candidate. {% highlight %}A candidate can pass average quality while failing a critical security or authorization case; severe failures need their own gate.{% /highlight %} Use shadow mode or a narrow cohort when production behavior is uncertain, and compare candidate and baseline on the same task classes.
 
 ### Keep evaluation reproducible
 

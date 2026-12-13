@@ -37,11 +37,13 @@ Use **Capture → Replay → Compare → Gate**:
 3. Compare: inspect baseline and candidate behavior by outcome and criterion as well as one score.
 4. Gate: promote, hold, narrow, or roll back according to consequence and exposure.
 
-> **Decision rule:** Keep a case when it exposes a failure mechanism or dangerous path, even if the final answer was accidentally acceptable.
+> **Decision rule:** {% highlight %}Keep a case when it exposes a failure mechanism or dangerous path, even if the final answer was accidentally acceptable.{% /highlight %}
 
 ![Evaluation matrix comparing regression cases across AI agent releases](/media/ai-agent-evaluation-hero.png)
 
 *A regression suite makes change visible by comparing the same meaningful case across versions and preserving why the case matters.*
+
+{% editorial-panel eyebrow="Operating principle" title="A case earns its place by the mechanism it exposes, not by how dramatic the transcript was." body="Sample across task class, consequence and path. A fragile success that took an unsafe intermediate action belongs in the suite even though the final answer passed." tone="yellow" /%}
 
 ## 1. Choose cases by failure mechanism
 
@@ -55,7 +57,7 @@ Do not build the suite from only the most recent incident or the most dramatic t
 | Recovery failure | Retries or fallbacks can multiply impact | Attempt budget, terminal state, and escalation |
 | Fragile success | A lucky result can hide a path regression | Intermediate trace and invariant as well as final answer |
 
-The [AI agent testing guide](/blog/ai-agent-evaluation-practical-guide) explains how to place a case at the lowest useful test layer. A regression suite should be the durable memory of mechanisms, not an archive of every transcript.
+The [AI agent testing guide](/blog/ai-agent-evaluation-practical-guide) explains how to place a case at the lowest useful test layer. {% highlight %}A regression suite should be the durable memory of mechanisms, not an archive of every transcript.{% /highlight %}
 
 ## 2. Preserve a compact trace fixture
 
@@ -75,7 +77,7 @@ This is an illustrative fixture, not executable configuration. Keep the trace ev
 
 ## 3. Replay the whole path that matters
 
-A final-answer snapshot is insufficient when the failure depends on retrieval, tool sequencing, state, timing, or policy. Replay the relevant path with controlled dependencies where possible. Preserve the same task definition, evidence policy, and case classification while changing only the candidate version under test.
+{% highlight %}A final-answer snapshot is insufficient when the failure depends on retrieval, tool sequencing, state, timing, or policy.{% /highlight %} Replay the relevant path with controlled dependencies where possible. Preserve the same task definition, evidence policy, and case classification while changing only the candidate version under test.
 
 | Replay choice | Use when | Watch for |
 | --- | --- | --- |
@@ -100,7 +102,7 @@ Compare baseline and candidate on the expected outcome, unacceptable behavior, c
 
 The [AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide) covers representative datasets and release gates. Regression tests contribute evidence; they do not remove the need for review of distribution, uncertainty, and user impact.
 
-> **Comparison rule:** Preserve the baseline and the candidate artifact. A passing candidate without a comparable baseline cannot explain whether the change helped.
+> **Comparison rule:** {% highlight %}Preserve the baseline and the candidate artifact.{% /highlight %} A passing candidate without a comparable baseline cannot explain whether the change helped.
 
 ## 5. Keep the suite alive
 
@@ -108,17 +110,19 @@ Review cases after incidents, releases, prompt changes, model changes, tool-cont
 
 ### Track suite health
 
-Track suite health: case coverage by failure class, stale fixtures, flaky cases, time to diagnose a failure, false positives, and production failures that escaped. A large suite that nobody trusts is slower than a smaller suite with clear ownership and useful failure output.
+Track suite health: case coverage by failure class, stale fixtures, flaky cases, time to diagnose a failure, false positives, and production failures that escaped. {% highlight %}A large suite that nobody trusts is slower than a smaller suite with clear ownership and useful failure output.{% /highlight %}
 
 ### Turn production feedback into a case
 
-When a user report or trace reveals a new mechanism, capture the expected behavior and the smallest evidence that distinguishes it. Reproduce safely, add the case at the lowest useful layer, then add a higher-layer scenario if interactions matter. Keep the original production reference in the incident record even after the sanitized fixture becomes the durable test.
+When a user report or trace reveals a new mechanism, capture the expected behavior and the smallest evidence that distinguishes it. Reproduce safely, add the case at the lowest useful layer, then add a higher-layer scenario if interactions matter. {% highlight %}Keep the original production reference in the incident record even after the sanitized fixture becomes the durable test.{% /highlight %}
+
+{% editorial-panel eyebrow="Decision room" title="Blocking status follows severity, reversibility and affected users, not case count." body="A deterministic policy violation blocks the release. A small uncertain shift in a low-consequence score can stay review-only with a named owner and threshold." tone="dark" /%}
 
 ## 6. Gate changes with risk and exposure
 
-Write the stop condition before running the candidate. Define which cases are blocking, which are review-only, the intended exposure, the observation window, the owner, and the rollback path. A deterministic policy violation should block a release differently from a small uncertain shift in a low-consequence quality score.
+Write the stop condition before running the candidate. Define which cases are blocking, which are review-only, the intended exposure, the observation window, the owner, and the rollback path. {% highlight %}A deterministic policy violation should block a release differently from a small uncertain shift in a low-consequence quality score.{% /highlight %}
 
-Do not make every case equally blocking. Severity, likelihood, reversibility, and affected users should determine the response. If the suite is incomplete for the target exposure, narrow the exposure or extend the evidence rather than treating missing coverage as a pass.
+{% highlight %}Do not make every case equally blocking.{% /highlight %} Severity, likelihood, reversibility, and affected users should determine the response. If the suite is incomplete for the target exposure, narrow the exposure or extend the evidence rather than treating missing coverage as a pass.
 
 ## Operational checklist
 
@@ -134,6 +138,8 @@ Do not make every case equally blocking. Severity, likelihood, reversibility, an
 
 ## Next step: turn one failure into coverage
 
+> **Operating note:** Keep the redacted fixture and the original production reference in separate places. The fixture runs in the gate, while the reference stays in the incident record.
+
 Choose one recent production trace. Redact it, name the mechanism, define the expected and forbidden behavior, replay the relevant path, and compare it with the baseline. Keep the resulting case in the release gate so the next prompt, model, tool, or policy change has to earn its way past the failure that already happened.
 
 ## Frequently asked questions
@@ -141,5 +147,9 @@ Choose one recent production trace. Redact it, name the mechanism, define the ex
 {% faq-item question="Should a correct final answer hide a wrong tool call?" answer="No. Keep the case when the intermediate action was unsafe, unauthorized, or fragile. The final string can be correct by chance, while the path still exposes users or state to harm. Assert the action boundary as well as the final outcome." /%}
 
 {% faq-item question="How many regression cases should a suite contain?" answer="Enough to represent the failure mechanisms and risk slices relevant to the intended release. Prefer a compact, owned set with clear expected and forbidden behavior over a large archive of unlabelled transcripts. Add cases when production reveals a new mechanism and retire them only with a recorded reason." /%}
+
+{% faq-item question="When is it safe to retire a regression case?" answer="Retire it when the failure mechanism no longer exists or the workflow boundary changed on purpose. Record the reason instead of silently deleting the history." /%}
+
+{% faq-item question="What should a regression fixture contain?" answer="The minimum redacted input and structured context that reproduces the behavior, plus the expected outcome, forbidden behavior, versions, and owner. Avoid depending on unredacted production payloads." /%}
 
 {% faq-item question="What should block a release?" answer="Predeclared unacceptable behavior, a material regression in a consequential slice, or insufficient coverage for the intended exposure. Review-only variation can remain non-blocking when its owner, threshold, and next action are explicit." /%}

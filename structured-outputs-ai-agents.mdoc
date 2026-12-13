@@ -57,11 +57,11 @@ function validateDecision(value: unknown): AgentDecision {
 }
 ```
 
-Keep the schema close to the policy. Validate strings, ranges, IDs, and cross-field rules before execution. Tool implementations should validate again because a model boundary is not a security boundary.
+Keep the schema close to the policy. Validate strings, ranges, IDs, and cross-field rules before execution. {% highlight %}Tool implementations should validate again because a model boundary is not a security boundary.{% /highlight %}
 
 ### Preserve the rejected decision
 
-When validation fails, record the schema error and model/version identifiers, then choose a bounded recovery: ask for clarification, retry with a changed context, or stop. Do not replace the invalid output with a guessed action. The rejected decision is often the most useful part of the trace when debugging.
+When validation fails, record the schema error and model/version identifiers, then choose a bounded recovery: ask for clarification, retry with a changed context, or stop. {% highlight %}Do not replace the invalid output with a guessed action.{% /highlight %} The rejected decision is often the most useful part of the trace when debugging.
 
 This connects directly to [debugging AI agents in production](/blog/debug-ai-agents-in-production) and the AI agent production checklist. Both depend on separating intent, execution, and evidence.
 
@@ -75,7 +75,9 @@ Structured outputs work best when the schema is small enough to explain, the too
 
 The first version of many agents asks a model to return prose such as “I searched the account and found no match,” then uses regular expressions or a second model to infer what should happen next. This makes the interface ambiguous. Is the tool name `search_account` or `account_search`? Is “no match” a successful lookup or a reason to retry? Did the model choose an action or merely describe one? Every parser exception becomes a hidden branch in the workflow.
 
-A structured decision makes those branches visible. The model returns a finite action kind, required fields, and values that can be validated. The application can reject the decision without executing it, record the schema error, and choose a known recovery path. Structured output is therefore an architectural boundary, not a formatting preference.
+A structured decision makes those branches visible. The model returns a finite action kind, required fields, and values that can be validated. The application can reject the decision without executing it, record the schema error, and choose a known recovery path. {% highlight %}Structured output is therefore an architectural boundary, not a formatting preference.{% /highlight %}
+
+{% editorial-panel eyebrow="Operating principle" title="Model the next decision, then reject anything the schema cannot express." body="A finish decision should not carry a tool name, and an approval request should name the proposed action. Make invalid states impossible to write." tone="yellow" /%}
 
 ## Keep schemas small and semantic
 
@@ -95,11 +97,18 @@ const nextActionSchema = z.discriminatedUnion("kind", [
 ]);
 ```
 
-In production, use separate schemas for tools whose arguments differ materially. The example demonstrates the idea but should be tightened so a `search` action requires `query` and `get_record` requires `recordId`. A schema that accepts many invalid combinations only moves ambiguity one layer down.
+In production, use separate schemas for tools whose arguments differ materially. The example demonstrates the idea but should be tightened so a `search` action requires `query` and `get_record` requires `recordId`. {% highlight %}A schema that accepts many invalid combinations only moves ambiguity one layer down.{% /highlight %}
 
 ## Validate in layers
 
 Schema validation answers whether the value has the right shape. Business validation answers whether the value makes sense for the current task. Authorization answers whether the caller may perform it. Tool validation answers whether the side effect can be executed safely now. Keep these checks separate so a reviewer can see which boundary rejected a decision.
+
+| Check | Question it answers | Typical failure |
+| --- | --- | --- |
+| Schema | Does the value have the right shape? | Missing field, wrong enum value |
+| Business rule | Does it make sense for this task? | Valid ID from the wrong tenant |
+| Authorization | May the caller do this? | Stale approval |
+| Tool validation | Is the side effect safe now? | Duplicate call after a timeout |
 
 Record validation failures as first-class spans with the schema version, model revision, error path, and safe recovery. Do not record the entire prompt or secret-bearing argument by default. A spike in `invalid_schema` may indicate a model change, a prompt regression, provider behavior, or a deployment that forgot to update the schema. The error path helps distinguish those cases.
 
@@ -107,11 +116,11 @@ Record validation failures as first-class spans with the schema version, model r
 
 Repairing invalid output can be useful, but it should not become an invisible second agent. Limit repair attempts, preserve the original invalid value for authorized debugging, and change the context or instruction meaningfully. If the repair returns another invalid value, stop or ask a human. A successful repair should still count toward latency and cost; otherwise your dashboards describe an idealized run.
 
-For high-impact tools, do not repair by guessing missing fields. Ask the user or stop. If the model omitted a destination, the safest recovery is not to infer one from nearby text. If a list contains an unknown identifier, do not silently choose the first valid item. Ambiguity is a terminal state when the consequence is hard to reverse.
+For high-impact tools, do not repair by guessing missing fields. Ask the user or stop. If the model omitted a destination, the safest recovery is not to infer one from nearby text. If a list contains an unknown identifier, do not silently choose the first valid item. {% highlight %}Ambiguity is a terminal state when the consequence is hard to reverse.{% /highlight %}
 
 ## Version the whole contract
 
-The schema is only one part of the model interface. Version the system instruction, tool descriptions, output schema, model settings, and policy together or record each revision separately. A prompt that changes the meaning of `finish.status` is a breaking API change even if the JSON shape is identical.
+The schema is only one part of the model interface. Version the system instruction, tool descriptions, output schema, model settings, and policy together or record each revision separately. {% highlight %}A prompt that changes the meaning of `finish.status` is a breaking API change even if the JSON shape is identical.{% /highlight %}
 
 Carry the revision into traces and evaluations. Compare a candidate against the prior contract on the same examples, then inspect changed tool sequences and terminal statuses. Prompt versioning in production describes the release practice; [AI agent regression testing](/blog/ai-agent-regression-testing) shows how rejected decisions become test cases.
 
@@ -125,7 +134,9 @@ Use property-based generation for strings, IDs, counts, and nested arrays where 
 
 Trace the raw decision only under appropriate redaction, then record normalized fields: action kind, tool, validation status, policy status, repair count, execution status, and terminal outcome. These normalized fields support metrics without forcing investigators to parse arbitrary model output. Keep the original output reference for authorized deep dives.
 
-Useful measures include valid-first-pass rate, repair rate, policy-block rate, tool-argument rejection rate, duplicate-action rate, and successful-task rate. Do not optimize valid-first-pass rate by weakening the schema. The outcome is safer, useful execution, not a pretty JSON response.
+Useful measures include valid-first-pass rate, repair rate, policy-block rate, tool-argument rejection rate, duplicate-action rate, and successful-task rate. {% highlight %}Do not optimize valid-first-pass rate by weakening the schema.{% /highlight %} The outcome is safer, useful execution, not a pretty JSON response.
+
+{% editorial-panel eyebrow="Diagnostic shortcut" title="Check the error path before blaming the prompt." body="A spike in invalid_schema can come from a model change, a prompt regression, or a schema that was not redeployed. The error path tells you which." tone="dark" /%}
 
 ## Introduce structured output incrementally
 
@@ -152,3 +163,7 @@ Structured outputs are valuable because they turn a probabilistic boundary into 
 {% faq-item question="How do I know whether this is working?" answer="Compare the same task distribution before and after the change. Review quality, latency, cost, failure behavior, and user impact together, and preserve the release or prompt version that produced each result." /%}
 
 {% faq-item question="What is the most common mistake?" answer="Treating a metric, model response, or successful tool call as the outcome. Keep the user task, trace evidence, owner, and bounded response connected so the team can explain and improve the complete workflow." /%}
+
+{% faq-item question="Can the tool validate again if the model output already passed the schema?" answer="Yes, and it should. Schema validation checks shape, while the tool still has to check authorization and whether the side effect is safe to run now." /%}
+
+{% faq-item question="When should a repair attempt be skipped?" answer="For high-impact tools where a field is missing or ambiguous, such as a destination or a recipient. Ask the user or stop instead of inferring the value." /%}

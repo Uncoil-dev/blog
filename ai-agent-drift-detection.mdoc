@@ -264,11 +264,13 @@ Before escalating a flagged signal, apply a short sanity pass:
 - Check direction consistency. Real drift tends to move consistently across the window, not spike for an hour and recover. A short spike that recovers is more likely an incident than drift.
 - Check segment isolation. Does the shift appear in one segment or across all of them? {% highlight %}A shift isolated to one segment points at retrieval, a specific tool, or that segment's traffic mix{% /highlight %}. A shift across every segment simultaneously points more toward model or prompt drift, since those apply agent-wide.
 
+> **Field note:** A drift that maps cleanly onto a deploy, prompt version or provider change is a known cause. Record it against that change and close it instead of leaving an open investigation.
+
 ## Limitations and failure modes
 
 Distribution-based drift detection has real limits. Proxy signals (length, tool frequency, retrieval sources) can move for benign reasons, a genuinely more complex batch of questions, a seasonal shift in what users ask, so a flagged signal is a prompt to investigate, not automatic proof of a regression. Segment definitions themselves can go stale: if your segments were drawn up a year ago and the product has changed since, the segmentation itself may now be hiding drift the same way an unsegmented aggregate would. And none of this replaces a periodic labeled eval sample; distribution comparisons narrow down *where* to look, they don't replace confirming *what* actually changed in outcome quality. Treat this as a methodology for narrowing an investigation quickly, not a fully automated anomaly-detection system: the thresholds, windows, and segments in every example above are illustrative starting points that need tuning against your own traffic before they're trustworthy.
 
-## Make the operating decision
+## Drift checklist and next move
 
 - [ ] A baseline window is defined, confirmed stable, and recorded, not assumed.
 - [ ] Comparisons run at the segment level before (or alongside) the aggregate rollup.

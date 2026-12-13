@@ -234,9 +234,9 @@ Assume a team shipping a production agent system, 100,000 LLM calls a month, rou
 
 ## Honest trade-offs: when Langfuse is genuinely the better choice
 
-It would be easy to write this section as a formality before circling back to "but Uncoil wins anyway." That would be dishonest. There are real, specific situations where Langfuse is the correct decision for reasons that have nothing to do with budget, and naming them clearly is the point of this comparison.
+{% highlight %}It would be easy to write this section as a formality before circling back to "but Uncoil wins anyway."{% /highlight %} That would be dishonest. There are real, specific situations where Langfuse is the correct decision for reasons that have nothing to do with budget, and naming them clearly is the point of this comparison.
 
-**1. Data residency is a hard compliance requirement.** If your regulatory posture mandates that LLM call data never leaves your VPC (common in financial services, healthcare, and government-adjacent work) Uncoil's SaaS-only model does not clear that bar, and no feature advantage changes that. Langfuse self-hosted is the only product on this list that solves the problem completely. Budget 0.5-1.5 FTE for ongoing operations and treat it as a compliance cost, not a discretionary one.
+**1. Data residency is a hard compliance requirement.** If your regulatory posture mandates that LLM call data never leaves your VPC (common in financial services, healthcare, and government-adjacent work) Uncoil's SaaS-only model does not clear that bar, and no feature advantage changes that. {% highlight %}Langfuse self-hosted is the only product on this list that solves the problem completely.{% /highlight %} Budget 0.5-1.5 FTE for ongoing operations and treat it as a compliance cost, not a discretionary one.
 
 **2. Your team already runs serious infrastructure and treats it as a capability, not a burden.** If you operate Kubernetes at scale, manage Postgres in production, and your security team wants to patch zero-days the hour they're disclosed rather than wait on a vendor's release cycle, self-hosting Langfuse plays to genuine organizational strength. The 2-3 week setup and 0.5-1 FTE ongoing cost is a fair price for that level of control, and it's a cost this kind of team is already structured to absorb.
 
@@ -279,13 +279,19 @@ Use this table to score your own situation. It's a reasoning tool, not a formula
 
 If most of your answers cluster toward Langfuse, self-hosting is worth serious evaluation, especially if data residency is one of them. If most cluster toward Uncoil, the operational simplicity and evaluation speed are likely to outweigh what you give up in architectural control. If the answers split roughly evenly, revisit which single constraint your organization actually cannot compromise on, usually there's one that dominates the rest once you name it explicitly.
 
+> **Decision rule:** If the checklist answers split roughly evenly, name the one constraint your organization cannot compromise on. Data residency, evaluation speed, or operations capacity usually dominates the rest.
+
 ## Migration paths and reversibility
 
 **From Langfuse to Uncoil is comparatively low-risk.** Add the Uncoil SDK alongside your existing Langfuse instrumentation and send identical spans to both platforms for two to four weeks. Build equivalent test cases in Uncoil and compare evaluation results against what you're already getting from Langfuse, and verify that Uncoil's automatic cost calculations line up with your expectations. If the comparison looks good, redirect instrumentation fully to Uncoil and keep Langfuse running for another two weeks as a safety net before shutting it down. You can roll back to Langfuse within about 24 hours at any point in this process, which makes it a genuinely low-risk way to evaluate the switch.
 
-**From Uncoil to Langfuse is more expensive.** Export traces and evaluation results through Uncoil's API, then prepare a self-hosted Langfuse environment to receive them. Expect two to four weeks of manual work to replay traces and recreate your test cases and evaluation logic: there's no automated migration tool for this direction. Run both systems in parallel for another two weeks to validate trace fidelity and evaluation results before cutting over fully and decommissioning Uncoil. Total risk is moderate to high, mostly because rebuilding evaluation logic by hand takes real time. If there's a real chance you'll need self-hosting later, it's worth deciding that early rather than migrating into it after the fact.
+**From Uncoil to Langfuse is more expensive.** Export traces and evaluation results through Uncoil's API, then prepare a self-hosted Langfuse environment to receive them. {% highlight %}Expect two to four weeks of manual work to replay traces and recreate your test cases and evaluation logic{% /highlight %}: there's no automated migration tool for this direction. Run both systems in parallel for another two weeks to validate trace fidelity and evaluation results before cutting over fully and decommissioning Uncoil. Total risk is moderate to high, mostly because rebuilding evaluation logic by hand takes real time. If there's a real chance you'll need self-hosting later, it's worth deciding that early rather than migrating into it after the fact.
 
 > **Trade-off:** Langfuse maximizes deployment control through self-hosting; Uncoil minimizes the operational work required to connect traces, evaluation, and cost decisions.
+
+> **Operating note:** Send identical spans to both platforms during the pilot, and set a concrete decision date first so the pilot does not quietly become permanent dual-running.
+
+{% editorial-panel eyebrow="Reversibility" title="Moving from Langfuse to Uncoil is cheap. Moving back is not." body="Adding the Uncoil SDK beside Langfuse takes a two to four week parallel run. Going the other direction means manual replay of traces and test cases, with no automated migration tool." tone="paper" /%}
 
 ## Action checklist for decision-makers
 

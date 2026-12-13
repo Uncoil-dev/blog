@@ -187,7 +187,7 @@ Keep these checks in application code, not in the prompt. A system-prompt instru
 
 ## Retry strategy: backoff and idempotency
 
-Retrying is not free, and retrying the wrong thing is actively dangerous. Before writing a retry loop, answer one question about the tool: **is this action idempotent?** A lookup, a search, or a dry-run computation can be retried freely, calling it twice has no side effect beyond doing the work twice. A charge, a message send, or a record mutation is not idempotent unless you explicitly make it so, and retrying it blindly after a timeout can produce a duplicate side effect that is worse than the original failure.
+{% highlight %}Retrying is not free, and retrying the wrong thing is actively dangerous.{% /highlight %} Before writing a retry loop, answer one question about the tool: **is this action idempotent?** A lookup, a search, or a dry-run computation can be retried freely, calling it twice has no side effect beyond doing the work twice. A charge, a message send, or a record mutation is not idempotent unless you explicitly make it so, and retrying it blindly after a timeout can produce a duplicate side effect that is worse than the original failure.
 
 ### Give non-idempotent tools an idempotency key
 
@@ -276,7 +276,7 @@ Every tool call needs an answer to "what happens if this is simply not available
 - Ask the user or a human reviewer. For consequential actions (anything involving money, irreversible state changes, or external communication), a bounded escalation is safer than a confident guess.
 - Return an explicit, typed failure to the model. Give the model a clear "this tool is currently unavailable" result it can reason about and explain to the user, instead of a raw exception it will paper over with invented text.
 
-The one fallback to avoid is silent degradation to guessing. If a tool cannot confirm a fact, do not let the model answer as though it had confirmed it; this is exactly the gap between a fluent response and a grounded one described in [structured outputs for AI agents](/blog/structured-outputs-ai-agents), and it applies just as directly when the missing evidence is a failed tool call rather than a missing document.
+{% highlight %}The one fallback to avoid is silent degradation to guessing.{% /highlight %} If a tool cannot confirm a fact, do not let the model answer as though it had confirmed it; this is exactly the gap between a fluent response and a grounded one described in [structured outputs for AI agents](/blog/structured-outputs-ai-agents), and it applies just as directly when the missing evidence is a failed tool call rather than a missing document.
 
 ## Try it: pick a failure mode
 
