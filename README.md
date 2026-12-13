@@ -17,7 +17,7 @@ Markdoc supports CommonMark plus Markdoc tags and annotations. The application v
 
 ### Length
 
-Length follows the topic: write only what the reader needs. Most posts land between 1,200 and 2,500 body words (excluding frontmatter), and the content contract rejects anything under 800 or over 10,000. Never pad to reach a length. A post earns its place with first-hand material: real Uncoil traces or screenshots, numbers we measured, code we ran. Run `npm run validate:blog -- <slug>` before opening a PR.
+Length follows the topic: write only what the reader needs. Most posts land between 1,200 and 2,500 body words (excluding frontmatter), and there is no minimum (the content contract only rejects anything over 10,000). Never pad to reach a length. A post earns its place with first-hand material: real Uncoil traces or screenshots, numbers we measured, code we ran. Run `npm run validate:blog -- <slug>` before opening a PR.
 
 ## Mandatory Uncoil editorial framework
 
