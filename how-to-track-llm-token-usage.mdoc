@@ -30,10 +30,10 @@ A token count is not interesting by itself. It becomes useful when you can ask t
 
 ### The operating model: Capture, Attribute, Roll up, Act
 
-1. **Capture** the provider's usage numbers on every model call, exactly as reported.
-2. **Attribute** each count to a run, a step, a model, a prompt version and a release.
-3. **Roll up** to the level of decision: per run, per user task, per release.
-4. **Act** on the few spans that dominate, with a before and after comparison.
+1. Capture the provider's usage numbers on every model call, exactly as reported.
+2. Attribute each count to a run, a step, a model, a prompt version and a release.
+3. Roll up to the level of decision: per run, per user task, per release.
+4. Act on the few spans that dominate, with a before and after comparison.
 
 | Step | What you record | Question it answers |
 | --- | --- | --- |
@@ -178,9 +178,9 @@ Count model calls per run. Runs with many more calls than the median are often l
 
 Tracking only pays off if someone notices a change. Alerts on raw token totals are noisy, because totals rise with traffic. Three signals are better.
 
-1. **Tokens per run, median.** A shift means the work per task changed.
-2. **Tokens per run, 90th percentile.** A shift means the tail grew, usually a loop or an oversized payload.
-3. **Share of calls with unknown usage.** A jump means instrumentation broke or a provider stopped reporting.
+1. Tokens per run, median: a shift means the work per task changed.
+2. Tokens per run, 90th percentile: a shift means the tail grew, usually a loop or an oversized payload.
+3. Share of calls with unknown usage: a jump means instrumentation broke or a provider stopped reporting.
 
 Pick a threshold by looking at normal variation over two or three weeks, then alert when a signal leaves that band for long enough to matter. An hour-long spike from a flaky tool is worth a note; a six-hour shift in the median is worth waking someone for only if it is expensive.
 

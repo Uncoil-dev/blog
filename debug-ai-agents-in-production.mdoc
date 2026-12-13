@@ -30,7 +30,7 @@ seo:
     og: /media/debug-ai-agents-in-production-hero.svg
 ---
 
-Production debugging starts when the user-visible result is wrong, incomplete, unsafe, or too slow—not when a model request returns an error. The job is to protect users first, reconstruct the path, identify the mechanism, and verify that the fix changes the outcome without creating a new failure.
+Production debugging starts when the user-visible result is wrong, incomplete, unsafe, or too slow. It does not start when a model request returns an error. The job is to protect users first, reconstruct the path, identify the mechanism, and verify that the fix changes the outcome without creating a new failure.
 
 {% trace-scenario title="Where should an incident investigation begin?" prompt="The final answer is wrong, but the model call returned HTTP 200. What is the first useful boundary?" outcome="Open the parent run and follow the decision path through retrieval, tools, validation, retries, and the user-visible outcome. HTTP success is only one event in the task." /%}
 
@@ -46,11 +46,11 @@ This guide is for on-call engineers and incident responders. It helps you **move
 
 Use **Stabilize → Reconstruct → Compare → Correct → Verify**:
 
-1. **Stabilize:** protect users with pause, fallback, rollback, or a narrower cohort.
-2. **Reconstruct:** follow the parent task through evidence, decisions, tools, retries, and state.
-3. **Compare:** contrast the failing path with a healthy run from the same workflow and release.
-4. **Correct:** address the mechanism in code, data, prompt, policy, dependency, or operations.
-5. **Verify:** replay the case, test neighbors, and watch the production signal that exposed it.
+1. Stabilize: protect users with pause, fallback, rollback, or a narrower cohort.
+2. Reconstruct: follow the parent task through evidence, decisions, tools, retries, and state.
+3. Compare: contrast the failing path with a healthy run from the same workflow and release.
+4. Correct: address the mechanism in code, data, prompt, policy, dependency, or operations.
+5. Verify: replay the case, test neighbors, and watch the production signal that exposed it.
 
 > **Decision rule:** Do not change the prompt while the failure boundary is still unknown. First preserve the path that proves what happened.
 
@@ -117,7 +117,7 @@ This is an illustrative incident packet, not executable configuration. Keep obse
 
 ## 5. Verify the fix before closing
 
-Replay the original case with the corrected version, then test neighboring cases that could regress: empty input, ambiguous intent, stale state, partial tool result, duplicate action, long context, and a dependency timeout. Compare user outcome, failure class, latency, cost, safety, and escalation—not just whether the final response looks better.
+Replay the original case with the corrected version, then test neighboring cases that could regress: empty input, ambiguous intent, stale state, partial tool result, duplicate action, long context, and a dependency timeout. Compare user outcome, failure class, latency, cost, safety, and escalation, and don't stop at whether the final response looks better.
 
 After release, watch the signal that exposed the incident for a defined observation window. Preserve the candidate and baseline versions, cohort, sample rule, and rollback condition. If the result improves one dimension while harming another, record the trade-off and decide whether the exposure remains appropriate.
 

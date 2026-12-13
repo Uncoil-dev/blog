@@ -252,10 +252,10 @@ Scoring on paper narrows the field to two. A trial decides between them. A good 
 
 ![A seven-day timeline with the same agent traffic fanned out to two tools in parallel, with checkpoints on day one for setup, day three for the failed-run test, day five for the cost question, and day seven for the decision meeting](/media/how-to-choose-ai-agent-monitoring-tool-trial.svg)
 
-1. **Day one: instrument once.** Use {% highlight %}OpenTelemetry if both tools accept it{% /highlight %}, so you send the same spans to both and the comparison is about the tool, not your instrumentation.
-2. **Day three: the failed-run test.** Pick a real failed run. Have someone who did not build the agent find the failing step in each tool, and time them.
-3. **Day five: the cost question.** Ask each tool for the most expensive run last week and the cost by tenant or feature. Compare against your provider invoice.
-4. **Day seven: the decision.** Review the scores against the weights you set at the start.
+1. On day one, instrument once. Use {% highlight %}OpenTelemetry if both tools accept it{% /highlight %}, so you send the same spans to both and the comparison is about the tool, not your instrumentation.
+2. On day three, run the failed-run test. Pick a real failed run. Have someone who did not build the agent find the failing step in each tool, and time them.
+3. On day five, ask the cost question. Ask each tool for the most expensive run last week and the cost by tenant or feature. Compare against your provider invoice.
+4. On day seven, make the decision. Review the scores against the weights you set at the start.
 
 Record friction, not only results. How long did setup take? Were the docs accurate? Did the tool lose spans? These cost you time every week afterwards.
 

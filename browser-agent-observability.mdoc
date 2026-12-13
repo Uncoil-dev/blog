@@ -36,10 +36,10 @@ This guide is for **teams operating browser automation**. It helps you **explain
 
 Use **Intent → State → Evidence → Outcome** as the decision path:
 
-1. **Intent:** establish the task, context, or boundary before changing behavior.
-2. **State:** make the relevant evidence or control explicit.
-3. **Evidence:** compare the decision with a concrete example, trace, or test.
-4. **Outcome:** finish with an owner, rollback, escalation, or next action.
+1. Start with the intent: establish the task, context, or boundary before changing behavior.
+2. Record the state, so the relevant evidence or control is explicit.
+3. Compare the decision with a concrete example, trace, or test.
+4. Finish with an outcome: an owner, rollback, escalation, or next action.
 
 > **Decision rule:** Define the journey, assert state, preserve useful evidence, and judge success by the user-visible outcome.
 
@@ -61,7 +61,7 @@ model: “find invoice”
 
 ## Classify the failure
 
-Separate model-choice failures, browser synchronization failures, application failures, and environment failures. The same visible symptom—“agent could not finish”—can require a prompt change, a wait strategy, a product fix, or a dependency rollback.
+Separate model-choice failures, browser synchronization failures, application failures, and environment failures. The same visible symptom (“agent could not finish”) can require a prompt change, a wait strategy, a product fix, or a dependency rollback.
 
 ## Release with journey evidence
 
@@ -141,7 +141,7 @@ Keep the original browser test as the execution source. Uncoil should receive ev
 - Can an investigator open the original browser artifact?
 - Are journey outcomes compared across releases?
 
-Browser observability succeeds when a failed journey reads like a timeline a product engineer can act on—not a pile of screenshots and click logs.
+Browser observability succeeds when a failed journey reads like a timeline a product engineer can act on, not a pile of screenshots and click logs.
 ## Browser review: a field guide
 
 This extended guide applies the same production discipline to browser automation: journey assertions, page state, network evidence, screenshots, and realistic changes.

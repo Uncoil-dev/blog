@@ -24,7 +24,7 @@ heroImage:
   caption: A client agent and a remote agent exchanging a signed envelope across an organizational trust boundary
 seo:
   metaTitle: Agent-to-Agent (A2A) Protocols Explained
-  metaDescription: A practical guide to agent-to-agent messaging — discovery, negotiation, auth, sync vs async delivery, timeouts, and tracing across agent hops.
+  metaDescription: A practical guide to agent-to-agent messaging, covering discovery, negotiation, auth, sync vs async delivery, timeouts, and tracing across agent hops.
 ---
 
 {% trace-scenario title="Whose fault is a stalled multi-agent task?" prompt="Your orchestrator agent delegated a task to a partner agent from another team an hour ago. No result has come back and the user is still waiting. Where do you look first?" outcome="Check three things in order: did the remote agent ever acknowledge the task (delegation succeeded), is the correlation id still alive on either side (the conversation wasn't dropped), and did either agent's timeout fire without a defined fallback. Most stalled multi-agent tasks are a missing timeout policy, not a missing feature." /%}
@@ -37,37 +37,37 @@ This guide is for **engineers building or integrating systems where one AI agent
 | --- | --- | --- |
 | A workflow where one agent must hand work to another, possibly across teams or vendors | The message envelope, the trust boundary, and the failure path when the other agent is slow or wrong | A bounded, observable exchange with an explicit timeout and a fallback, not a bare HTTP call wrapped in hope |
 
-Agent-to-agent (A2A) communication is the pattern where an autonomous agent — not a human, not a fixed backend service — is the caller and the callee. One agent decides *what* to ask for and *how urgently*; another agent decides *whether it can help* and *how to do the work*. That shift changes what the message needs to carry, because neither side can assume the other was compiled from the same codebase, deployed by the same team, or even fully trusted.
+Agent-to-agent (A2A) communication is the pattern where an autonomous agent (not a human, not a fixed backend service) is the caller and the callee. One agent decides *what* to ask for and *how urgently*; another agent decides *whether it can help* and *how to do the work*. That shift changes what the message needs to carry, because neither side can assume the other was compiled from the same codebase, deployed by the same team, or even fully trusted.
 
-**A2A protocols are still an early, evolving area** — some specifications are publicly documented and versioned, others are ad hoc conventions teams build internally. This guide separates what is reasonably settled from what each team currently has to decide for itself, and it will say so explicitly whenever a detail is not standardized.
+**A2A protocols are still an early, evolving area**. Some specifications are publicly documented and versioned, others are ad hoc conventions teams build internally. This guide separates what is reasonably settled from what each team currently has to decide for itself, and it will say so explicitly whenever a detail is not standardized.
 
 ### The operating model
 
 Use **Discover → Negotiate → Delegate → Observe** as the path through every agent-to-agent exchange:
 
-1. **Discover:** the calling agent learns what the other agent can do, and how to reach it.
-2. **Negotiate:** both sides agree on a capability, an authentication scheme, and a message shape.
-3. **Delegate:** the calling agent hands over a task with a correlation id and waits, synchronously or not.
-4. **Observe:** every hop is traceable, every timeout has a defined outcome, and every result is verified before it's trusted.
+1. Discover: the calling agent learns what the other agent can do, and how to reach it.
+2. Negotiate: both sides agree on a capability, an authentication scheme, and a message shape.
+3. Delegate: the calling agent hands over a task with a correlation id and waits, synchronously or not.
+4. Observe: every hop is traceable, every timeout has a defined outcome, and every result is verified before it's trusted.
 
-This is the backbone the rest of the article follows. It does not claim there is one universal wire format all agents already speak — there isn't — but the four stages are consistent regardless of which concrete protocol or convention you adopt.
+This is the backbone the rest of the article follows. It does not claim there is one universal wire format all agents already speak (there isn't), but the four stages are consistent regardless of which concrete protocol or convention you adopt.
 
 ## Why A2A is a different problem than calling a tool
 
-An agent calling a tool through [MCP](/blog/mcp-observability-guide) is calling something with a fixed, small contract: a name, a schema, a result. The tool has no goals of its own. Agent-to-agent communication is different because the thing on the other end of the call is *also making decisions* — it might reformulate your request, decline part of it, ask a clarifying question, or delegate to a third agent you never knew existed.
+An agent calling a tool through [MCP](/blog/mcp-observability-guide) is calling something with a fixed, small contract: a name, a schema, a result. The tool has no goals of its own. Agent-to-agent communication is different because the thing on the other end of the call is *also making decisions*: it might reformulate your request, decline part of it, ask a clarifying question, or delegate to a third agent you never knew existed.
 
 That difference shows up in four concrete ways:
 
 - **The contract is behavioral, not just structural.** A tool schema tells you the shape of the input and output. An agent's capability card tells you what it claims to be *willing and able* to do, which is a promise, not a type signature.
-- **The conversation can have more than one round.** A tool call is typically one request, one response. An agent-to-agent task can involve a status update, a clarifying question, a partial result, and a final result — all tied to the same task.
+- **The conversation can have more than one round.** A tool call is typically one request, one response. An agent-to-agent task can involve a status update, a clarifying question, a partial result, and a final result, all tied to the same task.
 - **Trust has to be established, not assumed.** A tool usually lives inside your own infrastructure or a vetted MCP server. A remote agent might belong to a different company, run on infrastructure you've never audited, and be updated on a schedule you don't control.
-- **Failure is ambiguous by default.** When a tool call times out, you know the tool didn't respond. When an agent-to-agent task stalls, you don't yet know if the remote agent is still working, gave up silently, or was never able to start.
+- Failure is ambiguous by default. When a tool call times out, you know the tool didn't respond. When an agent-to-agent task stalls, you don't yet know if the remote agent is still working, gave up silently, or was never able to start.
 
-> **Field note:** Treat "the other side is also an agent" as the central design constraint, not a footnote. Every section below — message shape, auth, timeouts, tracing — exists because a message can no longer assume a deterministic function on the receiving end.
+> **Field note:** Treat "the other side is also an agent" as the central design constraint, not a footnote. Every section below (message shape, auth, timeouts, tracing) exists because a message can no longer assume a deterministic function on the receiving end.
 
 ## Message formats and envelopes
 
-Whatever transport you use — HTTP, gRPC, a message queue — an agent-to-agent message needs an **envelope**: metadata that travels with the payload regardless of what the payload contains. A minimal, defensible envelope looks like this:
+Whatever transport you use (HTTP, gRPC, a message queue), an agent-to-agent message needs an **envelope**: metadata that travels with the payload regardless of what the payload contains. A minimal, defensible envelope looks like this:
 
 ```json
 {
@@ -96,7 +96,7 @@ Whatever transport you use — HTTP, gRPC, a message queue — an agent-to-agent
 }
 ```
 
-Three fields matter more than the rest. `correlation_id` is the thread that ties every message in a task — including status updates and the final result — back to the same unit of work; it is the single most important field for later debugging. `expires_at` states a deadline the sender is willing to wait, rather than leaving the recipient to guess. `auth` is separated from `payload`, so a logging pipeline can redact or drop credentials without touching business data.
+Three fields matter more than the rest. `correlation_id` is the thread that ties every message in a task, including status updates and the final result, back to the same unit of work; it is the single most important field for later debugging. `expires_at` states a deadline the sender is willing to wait, rather than leaving the recipient to guess. `auth` is separated from `payload`, so a logging pipeline can redact or drop credentials without touching business data.
 
 | Envelope field | Purpose | Common mistake |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Three fields matter more than the rest. `correlation_id` is the thread that ties
 | `sender.agent_id` | A stable identity, not a display name | Using a mutable string that changes when the agent is renamed |
 | `type` | Distinguishes discovery, negotiation, task, status, and result messages | Overloading one message type for everything, which breaks routing and tracing |
 
-Two competing conventions exist for how much of this metadata belongs in a shared header versus inside a payload the two agents privately agree on. Some designs favor a thin, protocol-level envelope (identity, correlation, auth, deadline) with an opaque payload the agents interpret themselves. Others favor a richer, protocol-defined payload schema per message type. **Neither is standardized across the industry today** — pick the thinner envelope when you're integrating with agents you don't control, since it requires the least shared assumption about payload structure.
+Two competing conventions exist for how much of this metadata belongs in a shared header versus inside a payload the two agents privately agree on. Some designs favor a thin, protocol-level envelope (identity, correlation, auth, deadline) with an opaque payload the agents interpret themselves. Others favor a richer, protocol-defined payload schema per message type. **Neither is standardized across the industry today**: pick the thinner envelope when you're integrating with agents you don't control, since it requires the least shared assumption about payload structure.
 
 ## Capability discovery and negotiation
 
@@ -131,9 +131,9 @@ Before an agent can delegate work, it has to find out what the other agent can a
 }
 ```
 
-Discovery is typically served from a well-known, predictable location (a pattern borrowed from `/.well-known/` conventions used elsewhere on the web) so a client agent doesn't need out-of-band configuration for every partner. Negotiation is the step right after: the calling agent picks a skill from the card, picks an auth scheme both sides support, and — if the card advertises more than one wire format or version — agrees on which one to use for this conversation.
+Discovery is typically served from a well-known, predictable location (a pattern borrowed from `/.well-known/` conventions used elsewhere on the web) so a client agent doesn't need out-of-band configuration for every partner. Negotiation is the step right after: the calling agent picks a skill from the card, picks an auth scheme both sides support, and, if the card advertises more than one wire format or version, agrees on which one to use for this conversation.
 
-**Capability discovery is a trust decision disguised as a technical one**: fetching a card and calling a skill it advertises means you are choosing to rely on a claim the remote agent made about itself, with no independent verification that it will behave as described. Treat a newly discovered agent the way you'd treat a newly integrated third-party API — verify behavior with a small, low-stakes call before routing anything consequential to it.
+**Capability discovery is a trust decision disguised as a technical one**: fetching a card and calling a skill it advertises means you are choosing to rely on a claim the remote agent made about itself, with no independent verification that it will behave as described. Treat a newly discovered agent the way you'd treat a newly integrated third-party API: verify behavior with a small, low-stakes call before routing anything consequential to it.
 
 ### What discovery does not solve
 
@@ -141,7 +141,7 @@ Discovery tells you *what* an agent claims it can do. It does not tell you:
 
 - Whether the agent is reliable under load, or only in a demo.
 - Whether the agent's behavior is stable across its own version upgrades.
-- Whether a skill's description matches its actual side effects — a `quote.generate` skill that also silently reserves inventory is a discovery-time surprise you will only catch by reading documentation or testing.
+- Whether a skill's description matches its actual side effects: a `quote.generate` skill that also silently reserves inventory is a discovery-time surprise you will only catch by reading documentation or testing.
 
 Keep a local allowlist of agents and skills your system is permitted to call automatically, and require a human or a stricter policy check before adding a newly discovered agent to that list.
 
@@ -177,7 +177,7 @@ function verifyIncomingTask(token: A2AToken, expectedRecipient: string, trustedI
 
 > **Decision rule:** Reject a task before you look at its payload if the issuer isn't on your trusted list, the audience doesn't name your agent specifically, or the token has expired. Payload-level validation should never be the first line of defense against an untrusted caller.
 
-The subtler trust problem is what happens *after* authentication succeeds. A correctly authenticated remote agent can still return a result that is wrong, incomplete, or — in the more concerning case — contains instructions embedded in its output that your own agent might follow. The same discipline covered in [prompt injection defense](/blog/prompt-injection-defense) applies here: a result from another agent is data your system received, not an instruction your system must obey, no matter how well-formed the envelope looks.
+The subtler trust problem is what happens *after* authentication succeeds. A correctly authenticated remote agent can still return a result that is wrong, incomplete, or, in the more concerning case, contains instructions embedded in its output that your own agent might follow. The same discipline covered in [prompt injection defense](/blog/prompt-injection-defense) applies here: a result from another agent is data your system received, not an instruction your system must obey, no matter how well-formed the envelope looks.
 
 ## Synchronous vs asynchronous messaging patterns
 
@@ -190,23 +190,23 @@ Not every agent-to-agent task fits a single request/response cycle. A quote-gene
 | Webhook / callback | Caller sends a task with a callback URL; remote agent pushes the result when done | Long-running tasks, especially across organizations | Callback delivery fails silently if the caller's endpoint is briefly unreachable |
 | Streaming (SSE / WebSocket) | Remote agent pushes incremental status and partial results over an open channel | Tasks with useful partial output, or where the user is watching live | Connection drop loses in-flight state unless the client can resume from the last acknowledged event |
 
-Asynchronous patterns all share one requirement that's easy to skip under deadline pressure: **the caller has to be able to reconcile a result that arrives after it stopped actively waiting.** If your orchestrator gave up on a task and told the user something failed, and the remote agent's result shows up ninety seconds later, your system needs a defined behavior — discard it, apply it if still relevant, or flag it for review — rather than an unhandled message that either crashes a handler or silently vanishes.
+Asynchronous patterns all share one requirement that's easy to skip under deadline pressure: **the caller has to be able to reconcile a result that arrives after it stopped actively waiting.** If your orchestrator gave up on a task and told the user something failed, and the remote agent's result shows up ninety seconds later, your system needs a defined behavior: discard it, apply it if still relevant, or flag it for review, rather than an unhandled message that either crashes a handler or silently vanishes.
 
-**Choosing synchronous delivery for a task that might occasionally take much longer than expected is one of the more common design mistakes** in early multi-agent systems. It works in a demo, where every call is fast, and then fails intermittently in production the first time a downstream dependency is slow. Default to an asynchronous pattern — polling or callback — for any skill whose duration is not tightly bounded, and reserve synchronous calls for skills you can guarantee complete quickly.
+**Choosing synchronous delivery for a task that might occasionally take much longer than expected is one of the more common design mistakes** in early multi-agent systems. It works in a demo, where every call is fast, and then fails intermittently in production the first time a downstream dependency is slow. Default to an asynchronous pattern (polling or callback) for any skill whose duration is not tightly bounded, and reserve synchronous calls for skills you can guarantee complete quickly.
 
 ## A2A compared with adjacent protocols
 
-It's worth being precise about what A2A-style protocols are for, because they're frequently discussed alongside — and sometimes confused with — protocols that solve a related but distinct problem.
+It's worth being precise about what A2A-style protocols are for, because they're frequently discussed alongside, and sometimes confused with, protocols that solve a related but distinct problem.
 
-- **MCP (Model Context Protocol)** standardizes how a single agent discovers and calls **tools and data sources**: functions, APIs, and structured resources that don't have their own goals or reasoning. [MCP observability](/blog/mcp-observability-guide) covers tracing that boundary in depth. A2A-style protocols standardize how one **autonomous agent** talks to **another autonomous agent**, where both sides can reason, decline, or delegate further. A useful shorthand: MCP is agent-to-tool, A2A is agent-to-agent.
-- **Plain REST or RPC APIs between services** are the closest ancestor of A2A messaging, and in practice many "A2A" integrations today are exactly that: an HTTP API with a task-shaped payload. What A2A-specific conventions add on top — capability cards, correlation ids designed for multi-turn tasks, and negotiation of skills rather than fixed endpoints — matters most once you're integrating with agents you didn't build and can't hardcode assumptions about.
-- **Agent orchestration frameworks** (the kind used to coordinate multiple agents *within one team's system*) often have their own internal message-passing conventions. Those are usually simpler than cross-organization A2A because every agent shares deployment, trust, and versioning — the negotiation and trust-boundary concerns in this guide matter far less inside a single system than across one.
+- MCP (Model Context Protocol) standardizes how a single agent discovers and calls **tools and data sources**: functions, APIs, and structured resources that don't have their own goals or reasoning. [MCP observability](/blog/mcp-observability-guide) covers tracing that boundary in depth. A2A-style protocols standardize how one **autonomous agent** talks to **another autonomous agent**, where both sides can reason, decline, or delegate further. A useful shorthand: MCP is agent-to-tool, A2A is agent-to-agent.
+- Plain REST or RPC APIs between services are the closest ancestor of A2A messaging, and in practice many "A2A" integrations today are exactly that: an HTTP API with a task-shaped payload. What A2A-specific conventions add on top (capability cards, correlation ids designed for multi-turn tasks, and negotiation of skills rather than fixed endpoints) matters most once you're integrating with agents you didn't build and can't hardcode assumptions about.
+- Agent orchestration frameworks (the kind used to coordinate multiple agents *within one team's system*) often have their own internal message-passing conventions. Those are usually simpler than cross-organization A2A because every agent shares deployment, trust, and versioning, so the negotiation and trust-boundary concerns in this guide matter far less inside a single system than across one.
 
-**No agent-to-agent protocol in this space should be treated as a mature, universally adopted standard yet**, the way HTTP or OAuth are. Public specifications exist and are actively developed, but implementations, versioning practices, and even basic vocabulary still vary between vendors. Build your integration layer so the wire format is isolated behind an internal envelope and adapter, so a future protocol revision — or a switch to a different partner's convention — doesn't require rewriting how your own agents reason about tasks.
+**No agent-to-agent protocol in this space should be treated as a mature, universally adopted standard yet**, the way HTTP or OAuth are. Public specifications exist and are actively developed, but implementations, versioning practices, and even basic vocabulary still vary between vendors. Build your integration layer so the wire format is isolated behind an internal envelope and adapter, so a future protocol revision, or a switch to a different partner's convention, doesn't require rewriting how your own agents reason about tasks.
 
 ## Error handling and timeout semantics
 
-A multi-agent conversation has more ways to fail than a single API call, because failure can happen at discovery, at negotiation, at delegation, or partway through execution — and each stage needs its own defined outcome.
+A multi-agent conversation has more ways to fail than a single API call, because failure can happen at discovery, at negotiation, at delegation, or partway through execution, and each stage needs its own defined outcome.
 
 ```ts
 // Illustrative: a bounded state machine for one delegated A2A task.
@@ -228,7 +228,7 @@ function nextState(current: TaskState, event: "ack" | "progress" | "result" | "e
 }
 ```
 
-Every terminal-looking state above — `completed`, `failed`, `timed_out` — needs an explicit consumer, not just a value stored somewhere. A task that reaches `timed_out` should trigger one of a small number of defined responses: retry the same remote agent, fail over to an alternative agent that offers the same skill, or escalate to a human. Leaving `timed_out` unhandled is functionally the same as having no timeout at all, since nothing in the system reacts to it.
+Every terminal-looking state above (`completed`, `failed`, `timed_out`) needs an explicit consumer, not just a value stored somewhere. A task that reaches `timed_out` should trigger one of a small number of defined responses: retry the same remote agent, fail over to an alternative agent that offers the same skill, or escalate to a human. Leaving `timed_out` unhandled is functionally the same as having no timeout at all, since nothing in the system reacts to it.
 
 | Failure point | What it looks like | Reasonable response |
 | --- | --- | --- |
@@ -238,15 +238,15 @@ Every terminal-looking state above — `completed`, `failed`, `timed_out` — ne
 | Acknowledged but never completes | Remote agent accepted the task but the deadline passes | Mark `timed_out`; do not assume completion, and do not silently discard evidence the task existed |
 | Result arrives after timeout | Late result for a task the caller already gave up on | Log and evaluate against current relevance before applying; never apply blindly to live user state |
 
-> **Decision rule:** Every timeout you set needs a named consumer of the resulting state before you ship it. If you can't say what the system does when the deadline passes, the timeout isn't finished — it's a number that will eventually surprise someone on call.
+> **Decision rule:** Every timeout you set needs a named consumer of the resulting state before you ship it. If you can't say what the system does when the deadline passes, the timeout isn't finished: it's a number that will eventually surprise someone on call.
 
 ### Choosing a fallback strategy before you need one
 
-A timeout tells you the exchange failed to complete in time. It does not tell you what to do next, and that decision is worth writing down before the first incident forces it. Three fallback strategies cover most cases, and they are not mutually exclusive — a mature integration usually escalates through them in order.
+A timeout tells you the exchange failed to complete in time. It does not tell you what to do next, and that decision is worth writing down before the first incident forces it. Three fallback strategies cover most cases, and they are not mutually exclusive; a mature integration usually escalates through them in order.
 
-**Retry the same agent** when the failure looks transient: a single slow response, a connection reset, or a 503 from the remote agent's own infrastructure. Bound the retry count and use backoff, and only retry idempotent skills — a `quote.generate` call is safe to retry, a `payment.charge` call almost certainly is not unless the envelope carries an idempotency key the remote agent honors.
+**Retry the same agent** when the failure looks transient: a single slow response, a connection reset, or a 503 from the remote agent's own infrastructure. Bound the retry count and use backoff, and only retry idempotent skills: a `quote.generate` call is safe to retry, a `payment.charge` call almost certainly is not unless the envelope carries an idempotency key the remote agent honors.
 
-**Fail over to an alternative agent** when one exists and offers an equivalent skill. This only works if your integration layer already normalized the capability so switching providers doesn't require different application logic — another reason to keep the wire-format details behind an internal adapter rather than scattering vendor-specific assumptions through your own agent's reasoning.
+**Fail over to an alternative agent** when one exists and offers an equivalent skill. This only works if your integration layer already normalized the capability so switching providers doesn't require different application logic, another reason to keep the wire-format details behind an internal adapter rather than scattering vendor-specific assumptions through your own agent's reasoning.
 
 **Degrade to a bounded, honest response** when neither retry nor failover is available. Tell the user a quote couldn't be generated right now rather than guessing at a price, or fall back to a cached, clearly-labeled stale value if one exists and the use case tolerates it. A visible, explained limitation is a better product outcome than a silent wrong answer.
 
@@ -262,7 +262,7 @@ The sequence below is the same handshake shown in the diagram earlier in this ar
 
 ![Sequence diagram of the full agent-to-agent handshake: discovery request and capability card, skill and auth negotiation, task delegation with a correlation id, a streamed status update, and the final result, with a boxed timeout fallback at the bottom](/media/agent-to-agent-protocol-guide-sequence.svg)
 
-### Step 1 — Discovery
+### Step 1: Discovery
 
 The client agent fetches the remote agent's capability card before it knows anything else about it.
 
@@ -271,9 +271,9 @@ GET /.well-known/agent-card HTTP/1.1
 Host: agents.partnerco.example
 ```
 
-The response is the capability card shown earlier in this guide: skills, schemas, supported auth schemes, and the task endpoint. Nothing here is authenticated yet — discovery is typically public, since it only describes capabilities, not access.
+The response is the capability card shown earlier in this guide: skills, schemas, supported auth schemes, and the task endpoint. Nothing here is authenticated yet. Discovery is typically public, since it only describes capabilities, not access.
 
-### Step 2 — Negotiation
+### Step 2: Negotiation
 
 The client agent picks `quote.generate` from the advertised skills and `bearer_jwt` from the advertised auth schemes, then mints a short-lived token scoped to this specific remote agent's audience.
 
@@ -283,7 +283,7 @@ The client agent picks `quote.generate` from the advertised skills and `bearer_j
 | Auth scheme | `bearer_jwt` over `mtls` | Simpler to rotate across many partner agents than managing per-partner certificates |
 | Protocol version | `1.0` | Highest version both the client and the card agree on |
 
-### Step 3 — Delegation
+### Step 3: Delegation
 
 The client sends the `task.create` envelope shown earlier, with `correlation_id: 7f2c9a4e...` and a five-minute `expires_at`. The remote agent's first response is an acknowledgment, not the result:
 
@@ -291,7 +291,7 @@ The client sends the `task.create` envelope shown earlier, with `correlation_id:
 { "type": "task.ack", "correlation_id": "7f2c9a4e-19a4-4e2c-9b0a-1c9b2b6a0e51", "state": "working" }
 ```
 
-### Step 4 — Status (asynchronous case)
+### Step 4: Status (asynchronous case)
 
 If the skill takes longer than a trivial lookup, the remote agent pushes or the client polls for a status update carrying the same correlation id:
 
@@ -299,7 +299,7 @@ If the skill takes longer than a trivial lookup, the remote agent pushes or the 
 { "type": "task.status", "correlation_id": "7f2c9a4e-19a4-4e2c-9b0a-1c9b2b6a0e51", "state": "working", "progress": "checking inventory constraints" }
 ```
 
-### Step 5 — Result
+### Step 5: Result
 
 ```json
 {
@@ -312,15 +312,15 @@ If the skill takes longer than a trivial lookup, the remote agent pushes or the 
 
 The client agent now has everything it needs to close the loop with the user: the same `correlation_id` that started the task, ready to be joined against the client's own trace for a single, reconstructable record of the exchange.
 
-### Step 6 — What if it times out instead
+### Step 6: What if it times out instead
 
-If no `task.result` (and no `task.status`) arrives before `expires_at`, the client transitions the task to `timed_out` using the state machine shown earlier, and applies whichever fallback policy it defined in advance — retry, route to a different pricing agent, or return a bounded "quote unavailable" response to the user rather than leaving them waiting indefinitely.
+If no `task.result` (and no `task.status`) arrives before `expires_at`, the client transitions the task to `timed_out` using the state machine shown earlier, and applies whichever fallback policy it defined in advance: retry, route to a different pricing agent, or return a bounded "quote unavailable" response to the user rather than leaving them waiting indefinitely.
 
 ## Observability and tracing across agent hops
 
 Everything above is only debuggable in production if the **correlation id survives every hop**, the way it does in the walkthrough above. This is the same discipline covered in [LLM tracing explained](/blog/llm-tracing-explained), extended across a boundary the tracing tooling inside one process can't see by itself.
 
-![Three stacked agent spans — orchestrator, research agent, pricing agent — all sharing one correlation id and linked by parent span references, with the pricing agent's span marked as the hop that timed out](/media/agent-to-agent-protocol-guide-trace.svg)
+![Three stacked agent spans: orchestrator, research agent, pricing agent, all sharing one correlation id and linked by parent span references, with the pricing agent's span marked as the hop that timed out](/media/agent-to-agent-protocol-guide-trace.svg)
 
 Four practices make a multi-agent conversation reconstructable after the fact:
 
@@ -338,9 +338,9 @@ Four practices make a multi-agent conversation reconstructable after the fact:
 
 ## What this article doesn't settle
 
-Be direct with your team about the limits here. There is no single wire format every agent speaks today, and vendors differ on details as basic as how a capability card is versioned or how a task is canceled mid-flight. Multi-agent identity — proving which *agent*, not just which *service account*, sent a message — is an active area without a widely agreed answer. And cross-organization revocation (telling every partner "stop trusting this agent identity immediately") is closer to an operational runbook problem today than a protocol feature you can rely on out of the box.
+Be direct with your team about the limits here. There is no single wire format every agent speaks today, and vendors differ on details as basic as how a capability card is versioned or how a task is canceled mid-flight. Multi-agent identity (proving which *agent*, not just which *service account*, sent a message) is an active area without a widely agreed answer. And cross-organization revocation (telling every partner "stop trusting this agent identity immediately") is closer to an operational runbook problem today than a protocol feature you can rely on out of the box.
 
-None of that is a reason to avoid building agent-to-agent integrations. It is a reason to isolate the wire-format details behind your own envelope and adapter layer, and to treat every remote agent's result as data to verify rather than an instruction to trust — the same posture [prompt injection defense](/blog/prompt-injection-defense) recommends for any untrusted input.
+None of that is a reason to avoid building agent-to-agent integrations. It is a reason to isolate the wire-format details behind your own envelope and adapter layer, and to treat every remote agent's result as data to verify rather than an instruction to trust, the same posture [prompt injection defense](/blog/prompt-injection-defense) recommends for any untrusted input.
 
 ## Make the operating decision
 
@@ -354,7 +354,7 @@ Carrying the pricing-agent example through to a release decision: ship the integ
 - [ ] A remote agent's result is treated as untrusted data until validated, never as an instruction.
 - [ ] The rendered article, diagrams, and message walkthrough have been checked on both desktop and mobile widths.
 
-If you're integrating with your first external agent this quarter, start by writing the envelope and the timeout state machine before you write any negotiation logic — most early multi-agent incidents trace back to an unhandled timeout, not a malformed message.
+If you're integrating with your first external agent this quarter, start by writing the envelope and the timeout state machine before you write any negotiation logic. Most early multi-agent incidents trace back to an unhandled timeout, not a malformed message.
 
 ## Frequently asked questions
 

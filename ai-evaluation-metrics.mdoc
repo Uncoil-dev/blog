@@ -355,9 +355,9 @@ A release gate should make bad trade-offs visible. Separate the checks into thre
 
 *The candidate advances only when each layer passes on its own; a strong average cannot open a failed gate.*
 
-1. **Hard controls:** schema validity, authorization, policy blocks, required citations, and safe argument validation.
-2. **Quality evidence:** task success, groundedness, tool correctness, refusal quality, and human review on difficult cases.
-3. **Operating limits:** latency, cost, retry volume, queue delay, and unknown provider outcomes.
+1. Hard controls: schema validity, authorization, policy blocks, required citations, and safe argument validation.
+2. Quality evidence: task success, groundedness, tool correctness, refusal quality, and human review on difficult cases.
+3. Operating limits: latency, cost, retry volume, queue delay, and unknown provider outcomes.
 
 A candidate must pass the hard controls even when its quality score improves. It must show useful quality evidence without crossing operating limits. If a candidate fails one layer, {% highlight %}record the reason and owner instead of averaging the failure away{% /highlight %}.
 
@@ -388,13 +388,13 @@ The candidate is {% highlight %}not ready for broad promotion{% /highlight %}. T
 
 Keep the decision record compact:
 
-- **Candidate:** model, prompt, evaluator, and dataset versions.
-- **Observed win:** +17 correct task outcomes on the fixed panel.
-- **Observed risk:** tool argument failures and p95 latency increased.
-- **Scope:** read-only canary, 10% of eligible traffic.
-- **Stop condition:** any unsafe proposal or tool-failure rate above baseline plus agreed tolerance.
-- **Owner:** the workflow team.
-- **Next review:** after the first 200 canary tasks.
+- Candidate: model, prompt, evaluator, and dataset versions.
+- Observed win: +17 correct task outcomes on the fixed panel.
+- Observed risk: tool argument failures and p95 latency increased.
+- Scope: read-only canary, 10% of eligible traffic.
+- Stop condition: any unsafe proposal or tool-failure rate above baseline plus agreed tolerance.
+- Owner: the workflow team.
+- Next review: after the first 200 canary tasks.
 
 ## Instrument the evaluator itself
 

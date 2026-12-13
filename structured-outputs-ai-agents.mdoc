@@ -36,10 +36,10 @@ This guide is for **engineers building safe tool-calling boundaries**. It helps 
 
 Use **Model → Validate → Repair → Execute** as the decision path:
 
-1. **Model:** establish the task, context, or boundary before changing behavior.
-2. **Validate:** make the relevant evidence or control explicit.
-3. **Repair:** compare the decision with a concrete example, trace, or test.
-4. **Execute:** finish with an owner, rollback, escalation, or next action.
+1. Establish the task, context, or boundary before changing behavior.
+2. Make the relevant evidence or control explicit.
+3. Compare the decision with a concrete example, trace, or test.
+4. Finish with an owner, rollback, escalation, or next action.
 
 > **Decision rule:** Model the decision, validate syntax and semantics, repair only within bounds, and execute through a trusted policy boundary.
 
@@ -127,7 +127,7 @@ Use property-based generation for strings, IDs, counts, and nested arrays where 
 
 Trace the raw decision only under appropriate redaction, then record normalized fields: action kind, tool, validation status, policy status, repair count, execution status, and terminal outcome. These normalized fields support metrics without forcing investigators to parse arbitrary model output. Keep the original output reference for authorized deep dives.
 
-Useful measures include valid-first-pass rate, repair rate, policy-block rate, tool-argument rejection rate, duplicate-action rate, and successful-task rate. Do not optimize valid-first-pass rate by weakening the schema. The outcome is safer, useful execution—not a pretty JSON response.
+Useful measures include valid-first-pass rate, repair rate, policy-block rate, tool-argument rejection rate, duplicate-action rate, and successful-task rate. Do not optimize valid-first-pass rate by weakening the schema. The outcome is safer, useful execution, not a pretty JSON response.
 
 ## Introduce structured output incrementally
 

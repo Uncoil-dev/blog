@@ -34,10 +34,10 @@ The core idea is that a token budget is a contract between the parts of your sys
 
 The article uses one four-step model, and every later section hangs from it.
 
-1. **Reserve.** Decide the output allowance first and subtract it from what the context window and your own cap allow. Input gets what is left.
-2. **Allocate.** Split the remaining input into named lines: instructions, tool definitions, history, retrieved passages, tool results and the user message. Each line has a target and a floor.
-3. **Trim.** If the assembled prompt exceeds the ceiling, shrink lines in a fixed, documented order, never below their floor.
-4. **Escalate.** If trimming to the floors still does not fit, do something explicit: reject, route to a larger window, summarize, or ask the user to narrow the request.
+1. Reserve first: decide the output allowance first and subtract it from what the context window and your own cap allow. Input gets what is left.
+2. Allocate next: split the remaining input into named lines: instructions, tool definitions, history, retrieved passages, tool results and the user message. Each line has a target and a floor.
+3. Trim if needed. If the assembled prompt exceeds the ceiling, shrink lines in a fixed, documented order, never below their floor.
+4. Escalate when trimming is not enough. If trimming to the floors still does not fit, do something explicit: reject, route to a larger window, summarize, or ask the user to narrow the request.
 
 | Step | Question it answers | Evidence you need | Failure if skipped |
 | --- | --- | --- | --- |
@@ -121,11 +121,11 @@ When the assembled prompt is over the ceiling, trimming decides what the model n
 
 Start from the section whose marginal token is least likely to change the answer.
 
-1. **Tool results that were already used.** If the model has already acted on a large tool output, replace it with a short summary and the identifiers needed to refetch it.
-2. **Lowest-ranked retrieved passages.** Drop whole passages from the bottom of the ranking rather than cutting passages in half.
-3. **Oldest history turns.** Keep the most recent turns verbatim. Consider replacing older turns with a short running summary.
-4. **Optional examples and style guidance.** If your prompt has few-shot examples, drop them last among the soft parts, because they often carry format requirements.
-5. **Never trim:** system instructions, safety rules, the current user message and the definitions of tools the step may call.
+1. Tool results that were already used go first. If the model has already acted on a large tool output, replace it with a short summary and the identifiers needed to refetch it.
+2. Next, drop the lowest-ranked retrieved passages. Drop whole passages from the bottom of the ranking rather than cutting passages in half.
+3. Then trim the oldest history turns. Keep the most recent turns verbatim. Consider replacing older turns with a short running summary.
+4. Optional examples and style guidance come after that. If your prompt has few-shot examples, drop them last among the soft parts, because they often carry format requirements.
+5. Never trim system instructions, safety rules, the current user message and the definitions of tools the step may call.
 
 This order is a starting hypothesis, not a law. The point is that it is written down, so a change in order is a reviewed change. The detailed techniques for each line, including summarization and sliding windows, are in the guide to [context window management](/blog/context-window-management).
 
@@ -215,9 +215,9 @@ A budget that exists only in a design document is not enforced. There are three 
 
 ### Layered enforcement
 
-1. **In the prompt builder.** The planner above runs here. It knows the sections and can trim intelligently. This is the primary control.
-2. **At the gateway or client wrapper.** A thin layer that sets the output token limit parameter on every call, refuses calls above a hard maximum, and tags each call with a request type. It is the safety net for code paths that bypass the builder.
-3. **In the agent loop.** For multi-step agents, a per-run budget caps the total across steps. Each step draws from it, and the loop stops or escalates when it is exhausted. This is what prevents a retry loop from turning into a large bill.
+1. Run the planner above in the prompt builder. It knows the sections and can trim intelligently. This is the primary control.
+2. Add a thin layer at the gateway or client wrapper. It sets the output token limit parameter on every call, refuses calls above a hard maximum, and tags each call with a request type. It is the safety net for code paths that bypass the builder.
+3. In the agent loop, give multi-step agents a per-run budget that caps the total across steps. Each step draws from it, and the loop stops or escalates when it is exhausted. This is what prevents a retry loop from turning into a large bill.
 
 The first layer produces quality. The second layer produces safety. The third layer produces bounded cost for runs with many calls. The article on [AI agent cost attribution](/blog/ai-agent-cost-attribution) shows how to attribute spend to the run, tool and release that created it, which is the data you need to set the per-run number honestly.
 
@@ -255,11 +255,11 @@ Budgets set by instinct tend to be either too generous to matter or too tight to
 
 ### A five-step calibration
 
-1. **Collect a sample.** Take a representative window of traffic for one request type, with per-line token counts and the outcome of each request.
-2. **Find the working range.** Compute the distribution of total input tokens and of output tokens. Look at the median, a high percentile and the maximum.
-3. **Relate size to quality.** If you have evaluation scores or user feedback, compare them across size buckets. You are looking for the point past which more tokens stop helping, or start hurting.
-4. **Set the ceiling near the knee.** Choose a ceiling that covers most of normal traffic and sits near the point of diminishing returns. Accept that the tail will be trimmed or escalated.
-5. **Replay before enforcing.** Run the new budget in shadow mode against recorded requests, count how many would be trimmed or rejected, and examine a sample of the trimmed ones before turning enforcement on.
+1. Collect a sample: take a representative window of traffic for one request type, with per-line token counts and the outcome of each request.
+2. Find the working range: compute the distribution of total input tokens and of output tokens. Look at the median, a high percentile and the maximum.
+3. Relate size to quality. If you have evaluation scores or user feedback, compare them across size buckets. You are looking for the point past which more tokens stop helping, or start hurting.
+4. Set the ceiling near the knee: choose a ceiling that covers most of normal traffic and sits near the point of diminishing returns. Accept that the tail will be trimmed or escalated.
+5. Replay before enforcing: run the new budget in shadow mode against recorded requests, count how many would be trimmed or rejected, and examine a sample of the trimmed ones before turning enforcement on.
 
 Step three is the one most teams skip, and it is where the budget earns its credibility. Without a link to quality, a cap is just a cost target, and the first quality complaint will remove it. The guide to [reducing LLM costs without hurting quality](/blog/reduce-llm-costs-without-hurting-quality) walks through how to evaluate a cost change safely.
 
@@ -296,10 +296,10 @@ These fields are plain attributes on a span. They do not require a special syste
 
 ### Four signals worth alerting on
 
-1. **Trim rate per request type.** A rising share of trimmed requests means the target is drifting below real demand or a source is growing.
-2. **Reject and escalate rate.** Any sustained rise is user-visible and needs an owner.
-3. **Length-limited finish rate.** This is the direct measure of a reserve that is too small.
-4. **Estimate error.** The gap between your counter and the provider-reported number. If it widens after a model change, the tokenizer assumption is stale.
+1. Watch the trim rate per request type. A rising share of trimmed requests means the target is drifting below real demand or a source is growing.
+2. Watch the reject and escalate rate. Any sustained rise is user-visible and needs an owner.
+3. Watch the length-limited finish rate. This is the direct measure of a reserve that is too small.
+4. Watch the estimate error, which is the gap between your counter and the provider-reported number. If it widens after a model change, the tokenizer assumption is stale.
 
 ### Review on a cadence
 
@@ -311,12 +311,12 @@ Every budget has a price. Naming it keeps the decision honest.
 
 ### What goes wrong
 
-- **Over-tight budgets degrade answers quietly.** The user never sees an error. They see a plausible answer that is missing context. Only evaluation and sampling reveal this.
-- **Over-loose budgets do nothing.** If the cap is above nearly every request, it is decoration. Check that it actually binds in the tail.
-- **Unstable prefixes defeat caching.** Reordering sections or injecting timestamps near the top of a prompt can change what is reusable. Check your provider's rules before shuffling the layout.
-- **Counting mismatch.** If the counter and the provider's tokenizer disagree, requests that look compliant are rejected or, worse, requests that look too large are needlessly trimmed.
-- **Summaries that drift.** Repeated summarization of summaries loses detail in ways that are hard to notice. Keep a bounded number of summarization layers and keep raw recent turns.
-- **Budget gaming.** Teams under pressure to cut cost may raise trim rates and call it success. Always pair a cost metric with a quality metric.
+- Over-tight budgets degrade answers quietly. The user never sees an error. They see a plausible answer that is missing context. Only evaluation and sampling reveal this.
+- Over-loose budgets do nothing. If the cap is above nearly every request, it is decoration. Check that it actually binds in the tail.
+- Unstable prefixes defeat caching. Reordering sections or injecting timestamps near the top of a prompt can change what is reusable. Check your provider's rules before shuffling the layout.
+- Counting mismatches cause trouble. If the counter and the provider's tokenizer disagree, requests that look compliant are rejected or, worse, requests that look too large are needlessly trimmed.
+- Summaries drift. Repeated summarization of summaries loses detail in ways that are hard to notice. Keep a bounded number of summarization layers and keep raw recent turns.
+- Budgets get gamed. Teams under pressure to cut cost may raise trim rates and call it success. Always pair a cost metric with a quality metric.
 
 ### Security boundary
 

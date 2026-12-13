@@ -35,10 +35,10 @@ An AI agent is not just a prompt wrapped around a model. In production it is a c
 
 Use **Contract → Boundary → State → Evidence** as the design path:
 
-1. **Contract:** define the task, allowed outcomes, side effects, and terminal states.
-2. **Boundary:** isolate model recommendations, policy decisions, tools, and untrusted data.
-3. **State:** carry only the facts needed for the next decision, with explicit transitions.
-4. **Evidence:** connect decisions, versions, side effects, and outcomes in one trace.
+1. Contract: define the task, allowed outcomes, side effects, and terminal states.
+2. Boundary: isolate model recommendations, policy decisions, tools, and untrusted data.
+3. State: carry only the facts needed for the next decision, with explicit transitions.
+4. Evidence: connect decisions, versions, side effects, and outcomes in one trace.
 
 > **Decision rule:** Define the task contract first, isolate trust boundaries, make state explicit, and attach evidence to every consequential transition.
 
@@ -262,7 +262,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -274,7 +274,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, and not in more persuasive output wording.
 
 ### Closing practice
 

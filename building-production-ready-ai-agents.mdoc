@@ -34,7 +34,7 @@ seo:
 
 A successful demo does not prove that an AI agent is ready for production. Production readiness means a team can state the outcome, control the agent’s authority, observe representative behavior, recover from failure, and name the person who owns the service after launch. This guide is for engineering leaders and delivery teams moving a real workflow beyond its prototype. It does not replace domain-specific risk review, legal approval, or a service-level agreement.
 
-{% trace-scenario title="Is this agent ready to launch?" prompt="The happy path works, but there is no owner for quality regressions after release. What is missing?" outcome="Production readiness includes ownership, observable outcomes, failure handling, evaluation, and rollback—not only a successful demo. If nobody owns the next decision, the launch gate is incomplete." /%}
+{% trace-scenario title="Is this agent ready to launch?" prompt="The happy path works, but there is no owner for quality regressions after release. What is missing?" outcome="Production readiness includes ownership, observable outcomes, failure handling, evaluation, and rollback, and a successful demo alone is not enough. If nobody owns the next decision, the launch gate is incomplete." /%}
 
 ## At a glance
 
@@ -50,11 +50,11 @@ A successful demo does not prove that an AI agent is ready for production. Produ
 
 Use **Goal → Boundary → Evidence → Readiness → Stewardship** as the launch path:
 
-1. **Goal:** name the user outcome, denominator, and unacceptable harm.
-2. **Boundary:** constrain data, actions, permissions, and escalation.
-3. **Evidence:** test representative behavior and preserve an explainable trace.
-4. **Readiness:** stage the launch with explicit exit and rollback criteria.
-5. **Stewardship:** assign ownership, review cadence, and a learning loop.
+1. Goal: name the user outcome, denominator, and unacceptable harm.
+2. Boundary: constrain data, actions, permissions, and escalation.
+3. Evidence: test representative behavior and preserve an explainable trace.
+4. Readiness: stage the launch with explicit exit and rollback criteria.
+5. Stewardship: assign ownership, review cadence, and a learning loop.
 
 > **Decision rule:** Do not call an agent production-ready until a named owner can explain what success means, what the agent may do, how failure is contained, and how the launch can be reversed.
 
@@ -155,7 +155,7 @@ Start with one workflow and review one successful, degraded, and failed run usin
 
 ## Next step: run one readiness review
 
-Choose one workflow and write its goal, authority boundary, evidence packet, staged gate, and owner on one page. Then review a successful and failed run. If the team cannot explain the difference or name the recovery action, that is the next production-readiness improvement—not another demo.
+Choose one workflow and write its goal, authority boundary, evidence packet, staged gate, and owner on one page. Then review a successful and failed run. If the team cannot explain the difference or name the recovery action, that is the next production-readiness improvement, not another demo.
 
 ## The building production ready ai agents operating model
 
@@ -233,7 +233,7 @@ Measure cost per successful outcome, not merely cost per model call. A cheap ans
 
 ### Quality drift
 
-Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare not only averages but severe failures, cohort movement, abstention behavior, and correction work. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
+Quality can move when user questions, documents, providers, or model behavior changes. Keep a fixed regression set and a recent production sample. Compare severe failures, cohort movement, abstention behavior, and correction work as well as averages. If the system is uncertain, a safe review or explicit limitation is often preferable to a confident unsupported result.
 
 ### Recovery and replay
 
@@ -245,7 +245,7 @@ Keep the contract, state machine, dependency versions, permissions, test cases, 
 
 ### A review question
 
-Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook—not in more persuasive output wording.
+Ask: if this workflow is wrong for one customer tomorrow, can the team identify the affected runs, stop further harm, explain the mechanism, recover unknown side effects, and prove the fix? If any answer is no, the next improvement belongs in observability, authorization, state management, testing, or the runbook, and not in more persuasive output wording.
 
 ### Closing practice
 

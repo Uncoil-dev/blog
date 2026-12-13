@@ -42,24 +42,24 @@ seo:
 
 ### The operating model
 
-**Braintrust** emphasizes *evaluation specialization and flexibility*: test case management, custom scoring functions, dataset versioning, and community-driven evaluator patterns. You own the evaluation workflow and integrate it with your observability stack — tracing, cost data, and experiment infrastructure all live elsewhere and you're responsible for the joins between them. **Uncoil** emphasizes *integrated production observability*: evaluation is built into tracing, cost tracking, and experimentation from day one, so a quality score, a dollar figure, and a specific span are always three facts about the same event rather than three systems you reconcile by hand. Choose Braintrust when evaluation craftsmanship and dataset quality are your primary concern; choose Uncoil when reducing the feedback loop between traces and quality gates matters more than evaluation specialization.
+**Braintrust** emphasizes *evaluation specialization and flexibility*: test case management, custom scoring functions, dataset versioning, and community-driven evaluator patterns. You own the evaluation workflow and integrate it with your observability stack: tracing, cost data, and experiment infrastructure all live elsewhere and you're responsible for the joins between them. **Uncoil** emphasizes *integrated production observability*: evaluation is built into tracing, cost tracking, and experimentation from day one, so a quality score, a dollar figure, and a specific span are always three facts about the same event rather than three systems you reconcile by hand. Choose Braintrust when evaluation craftsmanship and dataset quality are your primary concern; choose Uncoil when reducing the feedback loop between traces and quality gates matters more than evaluation specialization.
 
 ## Opening situation: teams building quality gates
 
 Your team is shipping a multi-agent system in production. You need to:
 
-- **Detect regressions** before users see broken behavior — ideally before the change even ships, not after a support ticket flags it.
-- **Understand quality drivers:** Which evaluators matter? What's the cost of each quality improvement? Is a 2-point quality gain worth a 40% cost increase?
-- **Iterate rapidly:** Measure the impact of prompt changes, model swaps, and routing decisions without waiting a week for an analysis.
-- **Control costs:** Run the best model for each task without overpaying, and know exactly where the money is going when a finance review asks.
+- Detect regressions before users see broken behavior: ideally before the change even ships, not after a support ticket flags it.
+- Understand quality drivers: Which evaluators matter? What's the cost of each quality improvement? Is a 2-point quality gain worth a 40% cost increase?
+- Iterate rapidly: Measure the impact of prompt changes, model swaps, and routing decisions without waiting a week for an analysis.
+- Control costs: Run the best model for each task without overpaying, and know exactly where the money is going when a finance review asks.
 
-Most teams reach for evaluation tooling first, because a broken agent is the most visible failure mode. But the platform you pick for evaluation shapes everything downstream — how fast you can ship a fix, whether cost and quality show up in the same conversation, and how much glue code your team owns a year from now. This article helps you choose between evaluation-focused infrastructure and integrated observability platforms by showing the real operating differences, naming the cost and effort trade-offs, and identifying when each platform accelerates production confidence.
+Most teams reach for evaluation tooling first, because a broken agent is the most visible failure mode. But the platform you pick for evaluation shapes everything downstream: how fast you can ship a fix, whether cost and quality show up in the same conversation, and how much glue code your team owns a year from now. This article helps you choose between evaluation-focused infrastructure and integrated observability platforms by showing the real operating differences, naming the cost and effort trade-offs, and identifying when each platform accelerates production confidence.
 
 ## Core difference: specialization vs. integration
 
-Braintrust is built for *teams that want evaluation as a first-class discipline*. You define test cases, build or customize evaluators (LLM-as-judge, heuristic, semantic similarity), version datasets, and run batch evaluations. You decide how evaluation fits into your CI/CD and observability stack — which means you also decide, and build, how it talks to whatever tool holds your traces and your cost data.
+Braintrust is built for *teams that want evaluation as a first-class discipline*. You define test cases, build or customize evaluators (LLM-as-judge, heuristic, semantic similarity), version datasets, and run batch evaluations. You decide how evaluation fits into your CI/CD and observability stack, which means you also decide, and build, how it talks to whatever tool holds your traces and your cost data.
 
-Uncoil is built for *teams that want evaluation as part of comprehensive observability*. Evaluation is native to the platform alongside tracing, cost tracking, and experiments. You don't choose between eval and observability — you get both connected by default, because every evaluation result is stored as metadata on the trace span that produced it.
+Uncoil is built for *teams that want evaluation as part of comprehensive observability*. Evaluation is native to the platform alongside tracing, cost tracking, and experiments. You don't choose between eval and observability: you get both connected by default, because every evaluation result is stored as metadata on the trace span that produced it.
 
 The choice is not primarily about evaluation capability. It is about {% highlight %}whether your observability strategy centers on evaluation quality or production completeness{% /highlight %}. For context on integrated observability architectures, see [Uncoil's complete guide to agent observability](/blog/ai-agent-observability-complete-guide). If your evaluation program is still forming, [Uncoil's practical guide to agent evaluation](/blog/ai-agent-evaluation-practical-guide) walks through the underlying metrics and test design regardless of which platform you land on.
 
@@ -69,31 +69,31 @@ The choice is not primarily about evaluation capability. It is about {% highligh
 
 Braintrust's strength is evaluation depth and flexibility. The platform is built around the idea that evaluation is a craft that benefits from specialization and control. You can:
 
-- **Build test datasets** with versioning and fine-grained labeling. Create multiple dataset versions to represent different scenarios (e.g., "edge cases," "high-volume happy path," "multilingual queries").
-- **Define custom evaluators:** LLM-as-judge with custom prompts, heuristic scorers, regex patterns, semantic similarity, and custom functions. Evaluators can be composed: run multiple scorers on the same output and aggregate results with your own weighting logic.
-- **Score at scale** across test cases and models. Run batch evaluations across large combinations of test case × model × evaluator and generate detailed scoring reports with statistical summaries.
-- **Integrate with your stack:** Send evaluation results to your CI/CD, monitoring, or external platforms via API. Build custom evaluation workflows that fit your existing tools rather than adopting someone else's opinion of how evaluation should work.
-- **Version everything:** Track changes to test cases, evaluators, and scoring logic over time. Understand which evaluator changes caused quality score shifts, and roll back a scoring change the same way you'd roll back code.
-- **Draw on community evaluator patterns:** Braintrust's ecosystem lets you discover, adapt, and share evaluation logic that other teams have already built for common tasks like summarization or RAG faithfulness.
+- Build test datasets with versioning and fine-grained labeling. Create multiple dataset versions to represent different scenarios (e.g., "edge cases," "high-volume happy path," "multilingual queries").
+- Define custom evaluators: LLM-as-judge with custom prompts, heuristic scorers, regex patterns, semantic similarity, and custom functions. Evaluators can be composed: run multiple scorers on the same output and aggregate results with your own weighting logic.
+- Score at scale across test cases and models. Run batch evaluations across large combinations of test case × model × evaluator and generate detailed scoring reports with statistical summaries.
+- Integrate with your stack: send evaluation results to your CI/CD, monitoring, or external platforms via API. Build custom evaluation workflows that fit your existing tools rather than adopting someone else's opinion of how evaluation should work.
+- Version everything: Track changes to test cases, evaluators, and scoring logic over time. Understand which evaluator changes caused quality score shifts, and roll back a scoring change the same way you'd roll back code.
+- Draw on community evaluator patterns: Braintrust's ecosystem lets you discover, adapt, and share evaluation logic that other teams have already built for common tasks like summarization or RAG faithfulness.
 
-The trade-off: you own the integration between evaluation and other observability signals — tracing, cost, and performance metrics live in whatever tools you've chosen for those, and unifying them into one dashboard is work you do, not work the platform does for you.
+The trade-off: you own the integration between evaluation and other observability signals: tracing, cost, and performance metrics live in whatever tools you've chosen for those, and unifying them into one dashboard is work you do, not work the platform does for you.
 
 ### Uncoil: integrated, end-to-end
 
-Uncoil's strength is production completeness with evaluation built into every level of the observability stack. The platform assumes that in production systems, quality, performance, and cost are inseparable — and your observability should reflect that rather than fragment it across three logins. You get:
+Uncoil's strength is production completeness with evaluation built into every level of the observability stack. The platform assumes that in production systems, quality, performance, and cost are inseparable, and your observability should reflect that rather than fragment it across three logins. You get:
 
-- **Native evaluation.** Define test cases within Uncoil or upload from external sources. Test cases are tied to actual production traces, so you can compare evaluation results against real-world performance instead of a synthetic sample.
-- **Automatic cost analysis.** Per-call cost breakdown by model, provider, region, and route — paired with quality metrics from evaluations. See immediately: "Claude is 40% cheaper than GPT-4o on this task with equivalent quality," without exporting anything.
-- **Integrated experimentation.** Run A/B tests on prompts, models, routing strategies, and system parameters with automatic quality and cost comparison. Statistical significance testing is built in; no external tools needed.
-- **Session tracking.** Multi-turn agent interactions are preserved as sessions with context attached. Evaluation results roll up from individual calls to session-level quality scores, making it easy to spot which conversation steps degrade quality.
-- **Unified dashboard.** Traces, evaluation results, cost, and experiments are visualized together. Filter a quality regression and immediately see the associated latency, cost, and model changes on the same screen.
-- **Deployment safety.** Gate deployments on evaluation results: "Don't promote this version unless quality score exceeds threshold," enforced automatically instead of hoped for.
+- Native evaluation: Define test cases within Uncoil or upload from external sources. Test cases are tied to actual production traces, so you can compare evaluation results against real-world performance instead of a synthetic sample.
+- Automatic cost analysis: Per-call cost breakdown by model, provider, region, and route, paired with quality metrics from evaluations. See immediately: "Claude is 40% cheaper than GPT-4o on this task with equivalent quality," without exporting anything.
+- Integrated experimentation: Run A/B tests on prompts, models, routing strategies, and system parameters with automatic quality and cost comparison. Statistical significance testing is built in; no external tools needed.
+- Session tracking: Multi-turn agent interactions are preserved as sessions with context attached. Evaluation results roll up from individual calls to session-level quality scores, making it easy to spot which conversation steps degrade quality.
+- Unified dashboard: Traces, evaluation results, cost, and experiments are visualized together. Filter a quality regression and immediately see the associated latency, cost, and model changes on the same screen.
+- Deployment safety: Gate deployments on evaluation results: "Don't promote this version unless quality score exceeds threshold," enforced automatically instead of hoped for.
 
 The trade-off: evaluation is less specialized than Braintrust (you can't write arbitrary custom scoring code); SaaS-only with no self-hosting option; you accept Uncoil's mental model of evaluation as a first-class observability signal rather than a standalone discipline.
 
 ![Bar chart comparing Braintrust and Uncoil total cost of ownership for a 75,000-call-per-month team: $3,250 vs $1,450 monthly, $39,000 vs $17,400 annually, with a $21,600 yearly savings callout for Uncoil](/media/braintrust-vs-uncoil-tco-chart.svg)
 
-The two architectures produce a real cost difference, not just a philosophical one — the full breakdown behind this chart is in the [cost and TCO section](#cost-and-tco-analysis) below.
+The two architectures produce a real cost difference, not just a philosophical one: the full breakdown behind this chart is in the [cost and TCO section](#cost-and-tco-analysis) below.
 
 ## Scenario 1: Building robust evaluation datasets
 
@@ -106,7 +106,7 @@ Your team is shipping an agent that summarizes customer support tickets. The age
 - Run evaluation in CI/CD before deploying; block if quality score drops below threshold (a straightforward Braintrust API integration once someone owns writing it).
 - Customize evaluators for domain-specific rules. Add a scorer that penalizes summaries missing regulatory keywords: "liability," "indemnity," "severability," and similar terms your legal team specifies.
 - Iterate on scoring logic: if false negatives increase, adjust the evaluator weights without touching the test dataset, and keep a changelog of why each weight moved.
-- Result: evaluation is precise and domain-adapted. You control the scoring logic completely. Your evaluators become institutional knowledge — stored in version control, reviewed by domain experts, reusable across future projects that hit the same liability-review requirement.
+- Result: evaluation is precise and domain-adapted. You control the scoring logic completely. Your evaluators become institutional knowledge: stored in version control, reviewed by domain experts, reusable across future projects that hit the same liability-review requirement.
 
 **With Uncoil:**
 - Add an API key and instrumentation to your agent (2-3 hours). Every ticket summarization is traced automatically from that point forward.
@@ -131,11 +131,11 @@ Your team runs a multi-model system: Claude (reasoning-heavy tasks), GPT-4o (acc
 - Manual cost tracking: fetch provider pricing from OpenAI and Anthropic docs. Build a spreadsheet: model × task type → cost + quality score, and remember to update it the next time a provider changes pricing.
 - Analyze results: "Claude scores 92% on reasoning tasks; GPT-4o scores 94% but costs roughly 3x more per call."
 - Export results to your routing system; hand-build new routing logic: "Use Claude for reasoning, GPT-4o only for complex disambiguations."
-- Deploy and monitor manually; if quality drifts, repeat the analysis — typically a half-day of someone's time each time you want a fresh read.
+- Deploy and monitor manually; if quality drifts, repeat the analysis: typically a half-day of someone's time each time you want a fresh read.
 - Result: evaluation quality is high. Cost optimization is a one-time analysis; ongoing monitoring requires manual work, so most teams that go this route do it quarterly rather than continuously.
 
 **With Uncoil:**
-- Instrument traces with task type and context (the same instrumentation work as Braintrust — this part doesn't get easier or harder based on platform).
+- Instrument traces with task type and context (the same instrumentation work as Braintrust: this part doesn't get easier or harder based on platform).
 - Uncoil automatically fetches real provider pricing for each call. Your dashboard shows: "This month: $12,500 spend, 78% GPT-4o, 15% Claude, 7% Mistral," refreshed continuously rather than as of your last spreadsheet pull.
 - Define evaluation test cases: 1,000 production requests, categorized by task type (reasoning, disambiguation, translation, summarization).
 - Create an experiment: "Route reasoning tasks to Claude instead of GPT-4o." Uncoil automatically runs evaluation on both versions using your defined quality criteria.
@@ -236,7 +236,7 @@ Your team runs a multi-model system: Claude (reasoning-heavy tasks), GPT-4o (acc
 ### Team workflow and governance
 
 **Braintrust:**
-- Evaluator changes typically go through a review process owned by whoever writes the scoring code — often a specific ML engineer or data scientist.
+- Evaluator changes typically go through a review process owned by whoever writes the scoring code, often a specific ML engineer or data scientist.
 - Dataset and evaluator versioning gives you an audit trail, but connecting that audit trail to "which production deploy used which evaluator version" is manual bookkeeping.
 - Works well when one or two people own evaluation as a discipline and the rest of the team consumes their scores.
 
@@ -289,7 +289,7 @@ Assume a team running 75,000 LLM calls per month across a 12-person team, with e
 | **Total annual** | **$17,400** |
 | **Time to first quality gate** | ~2-3 days |
 
-{% highlight %}At this scale, Uncoil's total cost is 55% lower ($21,600/year) and reaches a working quality gate roughly ten days faster. Braintrust's total cost is competitive — and can come out ahead — if you don't need cost tracking or experimentation and your evaluator work stays inside that $1,500/month estimate.{% /highlight %}
+{% highlight %}At this scale, Uncoil's total cost is 55% lower ($21,600/year) and reaches a working quality gate roughly ten days faster. Braintrust's total cost is competitive, and can come out ahead, if you don't need cost tracking or experimentation and your evaluator work stays inside that $1,500/month estimate.{% /highlight %}
 
 The hidden cost in Braintrust is integration work: you must build bridges between evaluation results and your CI/CD, cost tracking, and experimentation systems, and that work grows with the number of signals you want joined together. Uncoil's cost is higher per month at small scale but lower in total engineering time, because the bridges are already built. For teams evaluating whether that engineering time is worth reclaiming, Uncoil's guide to reducing LLM costs without hurting quality covers the routing techniques that Scenario 2 above puts into practice.
 
@@ -299,32 +299,32 @@ No platform wins every dimension, and pretending otherwise does a disservice to 
 
 ### Where Braintrust genuinely wins
 
-- **Arbitrary scoring logic.** If your quality bar requires a custom function — a proprietary similarity metric, a multi-step verification chain, or logic that calls out to an internal service — Braintrust lets you write it directly. Uncoil's native evaluators cover LLM-as-judge, ROUGE, regex, and semantic similarity, but not arbitrary code.
-- **Deep dataset stratification.** When you need to slice evaluation results by a dozen orthogonal dimensions (difficulty, language, domain, reviewer, source) and compare cohorts precisely, Braintrust's dataset tooling was built for exactly that.
-- **A dedicated evaluation team.** If you employ ML engineers whose primary job is evaluation quality — not agent development — Braintrust's specialization matches their workflow better than a generalist observability tool would.
-- **Evaluator provenance for audits.** Regulated industries that need a documented, versioned trail of exactly how a scoring function changed over time, independent of any tracing platform, get that natively from Braintrust.
-- **You already have tracing and cost solved.** If your organization already standardized on a separate tracing and FinOps stack, adding Braintrust for evaluation alone avoids paying for observability capability you don't need.
+- Arbitrary scoring logic: If your quality bar requires a custom function (a proprietary similarity metric, a multi-step verification chain, or logic that calls out to an internal service), Braintrust lets you write it directly. Uncoil's native evaluators cover LLM-as-judge, ROUGE, regex, and semantic similarity, but not arbitrary code.
+- Deep dataset stratification: When you need to slice evaluation results by a dozen orthogonal dimensions (difficulty, language, domain, reviewer, source) and compare cohorts precisely, Braintrust's dataset tooling was built for exactly that.
+- A dedicated evaluation team: If you employ ML engineers whose primary job is evaluation quality, not agent development, Braintrust's specialization matches their workflow better than a generalist observability tool would.
+- Evaluator provenance for audits: Regulated industries that need a documented, versioned trail of exactly how a scoring function changed over time, independent of any tracing platform, get that natively from Braintrust.
+- You already have tracing and cost solved. If your organization already standardized on a separate tracing and FinOps stack, adding Braintrust for evaluation alone avoids paying for observability capability you don't need.
 
 ### Choose Braintrust when:
 
-- **Evaluation craftsmanship is your primary blocker.** You need custom evaluators, fine-grained scoring, or domain-specific quality criteria that a pre-built evaluator can't express.
-- **You already have observability infrastructure.** Tracing, cost tracking, and experimentation are handled elsewhere; you need evaluation to integrate with them, not replace them.
-- **Your evaluation logic is rapidly evolving.** You want complete control over scoring functions and dataset versioning as your quality bar matures.
-- **Cost of evaluation infrastructure is a constraint.** Braintrust's lower platform fee justifies the integration work at your current scale.
-- **Your team is evaluation-first.** Your primary discipline is ML evaluation, and observability is a secondary concern owned by another team.
+- Evaluation craftsmanship is your primary blocker. You need custom evaluators, fine-grained scoring, or domain-specific quality criteria that a pre-built evaluator can't express.
+- You already have observability infrastructure. Tracing, cost tracking, and experimentation are handled elsewhere; you need evaluation to integrate with them, not replace them.
+- Your evaluation logic is rapidly evolving. You want complete control over scoring functions and dataset versioning as your quality bar matures.
+- Cost of evaluation infrastructure is a constraint. Braintrust's lower platform fee justifies the integration work at your current scale.
+- Your team is evaluation-first. Your primary discipline is ML evaluation, and observability is a secondary concern owned by another team.
 
 ### Choose Uncoil when:
 
-- **You want evaluation without integration work.** Traces, quality gates, cost optimization, and experiments are connected by default.
-- **Cost visibility is a requirement.** You need per-call cost breakdown without manual integration or a monthly spreadsheet ritual.
-- **Multi-turn agent interactions are central.** Sessions and context preservation matter to how you debug and improve the system.
-- **Iteration velocity is your constraint.** You want to A/B test prompts, models, and routing strategies quickly and safely.
-- **Your team is small or distributed.** The operational overhead of integrating multiple tools is a tax on product work you can't afford to pay.
-- **You are building agents, not ML models.** Uncoil's paradigm — tracing plus evaluation plus experiments — maps directly to agent development instead of classical model evaluation.
+- You want evaluation without integration work. Traces, quality gates, cost optimization, and experiments are connected by default.
+- Cost visibility is a requirement. You need per-call cost breakdown without manual integration or a monthly spreadsheet ritual.
+- Multi-turn agent interactions are central. Sessions and context preservation matter to how you debug and improve the system.
+- Iteration velocity is your constraint. You want to A/B test prompts, models, and routing strategies quickly and safely.
+- Your team is small or distributed. The operational overhead of integrating multiple tools is a tax on product work you can't afford to pay.
+- You are building agents, not ML models. Uncoil's paradigm, tracing plus evaluation plus experiments, maps directly to agent development instead of classical model evaluation.
 
 ### Hybrid approach: Braintrust for evaluation, Uncoil for observability
 
-Some teams use Braintrust for specialized evaluation and Uncoil for tracing, cost, and experiments. This approach lets you leverage Braintrust's evaluation depth while using Uncoil's observability integration for everything downstream of a score. The trade-off is maintaining two platforms and mapping evaluation results back to traces manually — typically by pushing a Braintrust score as a custom span attribute on the matching Uncoil trace, so at least the two systems agree on which event they're both describing.
+Some teams use Braintrust for specialized evaluation and Uncoil for tracing, cost, and experiments. This approach lets you leverage Braintrust's evaluation depth while using Uncoil's observability integration for everything downstream of a score. The trade-off is maintaining two platforms and mapping evaluation results back to traces manually: typically by pushing a Braintrust score as a custom span attribute on the matching Uncoil trace, so at least the two systems agree on which event they're both describing.
 
 ![Decision quadrant plotting evaluation complexity against observability scope, with Braintrust favored for high-complexity narrow-scope work, Uncoil favored for broad-scope work, and a hybrid zone where both apply](/media/braintrust-vs-uncoil-decision-quadrant.svg)
 
@@ -332,11 +332,11 @@ Some teams use Braintrust for specialized evaluation and Uncoil for tracing, cos
 
 Your initial decision should not be permanent. Revisit your platform choice if:
 
-- **Evaluation customization becomes a bottleneck.** If Uncoil's native evaluators can't express your quality criteria, adding Braintrust is justified. You can run both platforms in parallel during the transition.
-- **Integration overhead grows.** If you're spending 20-plus hours per month building bridges between Braintrust and your other tools, Uncoil's unified approach will likely save engineering time within a quarter.
-- **Experimentation velocity matters more than before.** As you ship more agents and need to optimize continuously, Uncoil's one-click experiments provide faster iteration than manual Braintrust analysis.
-- **Cost tracking becomes critical.** Regulatory, financial, or operational changes may require automatic cost visibility. Uncoil provides this natively; Braintrust requires external integration.
-- **Your team size changes.** Small teams (1-3 engineers) benefit from Uncoil's simplicity; large teams (10-plus) with dedicated ML engineers may prefer Braintrust's flexibility for the evaluation layer specifically.
+- Evaluation customization becomes a bottleneck. If Uncoil's native evaluators can't express your quality criteria, adding Braintrust is justified. You can run both platforms in parallel during the transition.
+- Integration overhead grows. If you're spending 20-plus hours per month building bridges between Braintrust and your other tools, Uncoil's unified approach will likely save engineering time within a quarter.
+- Experimentation velocity matters more than before. As you ship more agents and need to optimize continuously, Uncoil's one-click experiments provide faster iteration than manual Braintrust analysis.
+- Cost tracking becomes critical. Regulatory, financial, or operational changes may require automatic cost visibility. Uncoil provides this natively; Braintrust requires external integration.
+- Your team size changes. Small teams (1-3 engineers) benefit from Uncoil's simplicity; large teams (10-plus) with dedicated ML engineers may prefer Braintrust's flexibility for the evaluation layer specifically.
 
 ## Decision framework: which platform fits your needs?
 
@@ -350,7 +350,7 @@ Find the row closest to your situation for each criterion, and note which column
 | Observability scope | Evaluation + tracing | Uncoil |
 | Observability scope | Evaluation + tracing + cost + experiments | Uncoil |
 | Cost visibility | Not a priority this quarter | Braintrust |
-| Cost visibility | Essential — automatic per-call breakdown needed | Uncoil |
+| Cost visibility | Essential: automatic per-call breakdown needed | Uncoil |
 | Experimentation velocity | Rarely; evaluation is the main gate | Braintrust |
 | Experimentation velocity | Monthly or weekly iteration on prompts/models | Uncoil |
 | Evaluation ownership | Centralized in one ML/evaluation specialist | Braintrust |
@@ -367,7 +367,7 @@ If you already have Braintrust evaluation infrastructure:
 1. Keep Braintrust running alongside Uncoil for evaluation.
 2. Add Uncoil instrumentation using the same test case definitions, so the two platforms are scoring the same inputs.
 3. Run both systems for 2-3 weeks to compare quality scores and cost breakdown before you trust either one exclusively.
-4. Migrate high-value experiments to Uncoil's native runner first — they show the fastest return.
+4. Migrate high-value experiments to Uncoil's native runner first: they show the fastest return.
 5. Once quality gates are validated on Uncoil, retire the Braintrust integration and keep the dataset for reference rather than deleting it.
 
 This approach lets you validate Uncoil's evaluation reliability before committing fully, instead of cutting over on faith.
@@ -378,7 +378,7 @@ If you need deeper evaluation customization later:
 
 1. Export evaluation test cases and results from Uncoil via the API.
 2. Import test cases into Braintrust; map your scoring logic to custom evaluators.
-3. Expect this to be manual work — avoid it later by making the evaluation-complexity call early, using the decision table above.
+3. Expect this to be manual work: avoid it later by making the evaluation-complexity call early, using the decision table above.
 
 > **Trade-off:** Braintrust is the stronger choice when custom evaluator logic is the bottleneck; Uncoil is the stronger choice when tracing, cost, and evaluation need to share one operational workflow.
 

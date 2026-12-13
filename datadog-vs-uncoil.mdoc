@@ -30,13 +30,13 @@ seo:
   metaDescription: "Compare Datadog's enterprise APM with Uncoil's specialist agent observability. See real cost math at three volume tiers, an architecture comparison, and a decision framework by agent-workload share."
 ---
 
-{% trace-scenario title="Choosing observability for a multi-agent system" prompt="Your team is shipping a customer-facing multi-agent system. You need end-to-end observability -- agent decisions, LLM calls, tool use, retries, and costs. Datadog is already in your infrastructure; Uncoil is designed specifically for this workload. Which platform gives you production confidence faster and at what cost?" outcome="Choose based on your operating model: how much of your monthly observability volume is agents, and does that share justify Datadog's per-span billing or Uncoil's per-trace billing?" /%}
+{% trace-scenario title="Choosing observability for a multi-agent system" prompt="Your team is shipping a customer-facing multi-agent system. You need end-to-end observability: agent decisions, LLM calls, tool use, retries, and costs. Datadog is already in your infrastructure; Uncoil is designed specifically for this workload. Which platform gives you production confidence faster and at what cost?" outcome="Choose based on your operating model: how much of your monthly observability volume is agents, and does that share justify Datadog's per-span billing or Uncoil's per-trace billing?" /%}
 
 ## At a glance
 
 ![Bar chart comparing monthly observability cost for Datadog and Uncoil at 100K and 1M monthly agent interactions, showing Datadog rising from roughly $1,500-2,000 to $8,000-15,000 while Uncoil rises from $300-500 to $2,000-4,000](/media/datadog-vs-uncoil-cost-at-scale.svg)
 
-You are evaluating observability for a production agent system, and Datadog is probably already somewhere in your stack -- for infrastructure, for microservices, or both. The question this article answers is narrower than "which platform is better": it is whether Datadog's general-purpose APM model, applied to agent workloads, is the right fit for *this* workload, at *this* volume, given *this* team's compliance posture.
+You are evaluating observability for a production agent system, and Datadog is probably already somewhere in your stack: for infrastructure, for microservices, or both. The question this article answers is narrower than "which platform is better": it is whether Datadog's general-purpose APM model, applied to agent workloads, is the right fit for *this* workload, at *this* volume, given *this* team's compliance posture.
 
 | Dimension | Datadog | Uncoil |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ You are evaluating observability for a production agent system, and Datadog is p
 
 ### The operating model
 
-**Datadog** optimizes for *unified enterprise infrastructure monitoring*: applications, services, databases, and networks in one console. Agents are treated as another workload -- instrumented like microservices, billed like everything else that emits a span or a metric.
+**Datadog** optimizes for *unified enterprise infrastructure monitoring*: applications, services, databases, and networks in one console. Agents are treated as another workload, instrumented like microservices, billed like everything else that emits a span or a metric.
 
-**Uncoil** optimizes for *agent-specific visibility and cost efficiency*: tracing, evaluation, cost tracking, and session management designed around how agents actually work -- looping calls, tool use, retries, and nested context, billed as complete interactions rather than internal steps.
+**Uncoil** optimizes for *agent-specific visibility and cost efficiency*: tracing, evaluation, cost tracking, and session management designed around how agents actually work: looping calls, tool use, retries, and nested context, billed as complete interactions rather than internal steps.
 
 The difference is not a feature gap so much as a billing-and-design gap: {% highlight %}Datadog charges by the span; Uncoil charges by the trace. For agent workloads, where a single interaction can generate 8-15 spans, this difference alone drives a 3-5x cost gap that widens with volume.{% /highlight %}
 
@@ -68,10 +68,10 @@ A team shipping a RAG agent system started with Datadog because it was already t
 
 Then the agent went to production and the shape of the bill changed:
 
-- Each customer interaction generated 8-15 spans: retrieval, embedding, the primary LLM call, one or two tool calls, and -- on the roughly 15% of calls that hit a rate limit or a transient failure -- a retry that added its own spans.
+- Each customer interaction generated 8-15 spans: retrieval, embedding, the primary LLM call, one or two tool calls, and, on the roughly 15% of calls that hit a rate limit or a transient failure, a retry that added its own spans.
 - At 100K monthly interactions, that is on the order of 800K-1.2M monthly spans, before counting the custom metrics the team added for token counts and latency percentiles.
-- Datadog's APM pricing combines a per-host base fee with per-span and per-custom-metric ingestion charges. With retries, tool calls, and metric tags multiplying the span count, the team's Datadog bill for agent observability alone landed at $1,500-2,000/month at that volume -- and the trend line pointed toward $8,000-15,000/month once the product reached 1M monthly interactions.
-- A parallel evaluation of Uncoil, instrumented against the same agent over the same week of traffic, showed equivalent visibility -- session context, per-call cost breakdowns, evaluation results -- for $300-500/month at 100K interactions.
+- Datadog's APM pricing combines a per-host base fee with per-span and per-custom-metric ingestion charges. With retries, tool calls, and metric tags multiplying the span count, the team's Datadog bill for agent observability alone landed at $1,500-2,000/month at that volume, and the trend line pointed toward $8,000-15,000/month once the product reached 1M monthly interactions.
+- A parallel evaluation of Uncoil, instrumented against the same agent over the same week of traffic, showed equivalent visibility (session context, per-call cost breakdowns, evaluation results) for $300-500/month at 100K interactions.
 
 The team's first reaction was to look for a pricing tier that fixed the mismatch. There isn't one, because the mismatch is architectural, not a pricing-page technicality. The rest of this article explains why, and gives you the tools to work out whether the gap matters for your own workload.
 
@@ -81,29 +81,29 @@ The team's first reaction was to look for a pricing tier that fixed the mismatch
 
 Datadog is architected as an APM platform for traditional software, and its strengths in that domain are well-earned:
 
-- **Unified infrastructure monitoring.** Applications, services, databases, containers, and networks in one console, with a single query language across all of them.
-- **Mature integrations.** Kubernetes, Docker, CI/CD, every major cloud provider, and most popular databases ship first-party integrations.
-- **Enterprise-grade SLAs.** 99.9% uptime, SOC2/HIPAA/FedRAMP-track compliance certifications, and dedicated enterprise support.
-- **Flexible metrics.** Custom metrics, custom tags, and full-fidelity trace ingestion with no built-in sampling penalty for teams willing to pay for it.
+- Unified infrastructure monitoring puts applications, services, databases, containers, and networks in one console, with a single query language across all of them.
+- Integrations are mature: Kubernetes, Docker, CI/CD, every major cloud provider, and most popular databases ship first-party integrations.
+- Enterprise SLAs come with 99.9% uptime, SOC2/HIPAA/FedRAMP-track compliance certifications, and dedicated enterprise support.
+- Metrics are flexible, with custom metrics, custom tags, and full-fidelity trace ingestion with no built-in sampling penalty for teams willing to pay for it.
 
 The design assumes: *each span is a discrete operation worth observing independently, and cost should scale with observability detail.* For a microservices architecture with 100 services, this is the right trade-off. A cache miss, a database query, and an upstream API call are each independently valuable to see, and fine-grained metrics justify the fine-grained price.
 
-Datadog bills based on **ingested metrics and traces**. More detail costs more. For agent workloads, this assumption breaks down, because a single business-meaningful event -- "the agent answered the customer's question" -- decomposes into many spans that were never independently interesting on their own. You don't want to see the embedding call in isolation; you want to see it as one step inside the interaction that mattered.
+Datadog bills based on **ingested metrics and traces**. More detail costs more. For agent workloads, this assumption breaks down, because a single business-meaningful event ("the agent answered the customer's question") decomposes into many spans that were never independently interesting on their own. You don't want to see the embedding call in isolation; you want to see it as one step inside the interaction that mattered.
 
 ### Uncoil: built for agents
 
 Uncoil is designed from first principles around how agents operate:
 
-- **Agent-native tracing.** Session context, multi-turn interactions, and nested tool use are first-class, not reconstructed after the fact from span tags.
-- **Integrated evaluation.** Define test cases, run evaluations, and detect regressions against production traces without wiring up a separate tool.
-- **Cost transparency.** Per-call cost breakdown by model, provider, and route, updated as pricing changes, with no separate cost-modeling project required.
-- **Agent-specific dashboards.** Retry analysis, decision trees, failure modes, and token efficiency, built around the shapes agent traffic actually takes.
+- Tracing is agent-native: session context, multi-turn interactions, and nested tool use are first-class, not reconstructed after the fact from span tags.
+- Evaluation is built in, so you can define test cases, run evaluations, and detect regressions against production traces without wiring up a separate tool.
+- Cost is visible per call, broken down by model, provider, and route, updated as pricing changes, with no separate cost-modeling project required.
+- Dashboards are agent-specific: retry analysis, decision trees, failure modes, and token efficiency, built around the shapes agent traffic actually takes.
 
-The design assumes: *the agent interaction is the unit of observability, and cost should scale with business usage, not instrumentation detail.* Uncoil bills based on **traces ingested**, where a trace is one complete agent interaction. An agent that makes 10 LLM calls, 3 tool invocations, and 2 retries within a single customer interaction counts as one trace -- one billable event, not fifteen.
+The design assumes: *the agent interaction is the unit of observability, and cost should scale with business usage, not instrumentation detail.* Uncoil bills based on **traces ingested**, where a trace is one complete agent interaction. An agent that makes 10 LLM calls, 3 tool invocations, and 2 retries within a single customer interaction counts as one trace: one billable event, not fifteen.
 
 ![Diagram comparing Datadog's span-first ingestion pipeline (SDK to per-host agent to intake API to APM backend, billed per span) against Uncoil's trace-first pipeline (SDK to /api/ingest to Inngest to Tinybird and Convex, billed per complete trace)](/media/datadog-vs-uncoil-architecture.svg)
 
-That inversion -- spans as the billable unit versus traces as the billable unit -- is the single fact that explains almost every other difference in this article: {% highlight %}the cost curve, the dashboard defaults, and which team reaches for which platform first all trace back to what counts as "one billable thing."{% /highlight %}
+That inversion (spans as the billable unit versus traces as the billable unit) is the single fact that explains almost every other difference in this article: {% highlight %}the cost curve, the dashboard defaults, and which team reaches for which platform first all trace back to what counts as "one billable thing."{% /highlight %}
 
 ## Cost divergence: real numbers at scale
 
@@ -133,13 +133,13 @@ Ground this in concrete numbers. Assume a team running a multi-agent system with
 
 The gap widens rather than narrows with scale, because Datadog's cost is tied to *ingestion volume* (every span, every custom metric) while Uncoil's cost is tied to *business events* (agent interactions, traces). As the agent handles more customers, {% highlight %}Datadog's bill grows with the internal complexity of each interaction; Uncoil's bill grows with the count of interactions themselves.{% /highlight %}
 
-{% editorial-panel eyebrow="Why spans matter" title="Agent workloads generate many spans per business event." body="A single customer interaction with a multi-step agent can generate 8-15 spans: the LLM calls, the embeddings, the tool invocations, the retries. Datadog charges per span. Uncoil charges once per interaction. At scale, this drives the 3-5x cost divergence shown above -- and the gap grows as agents get more capable and call more tools per turn, not less." tone="yellow" /%}
+{% editorial-panel eyebrow="Why spans matter" title="Agent workloads generate many spans per business event." body="A single customer interaction with a multi-step agent can generate 8-15 spans: the LLM calls, the embeddings, the tool invocations, the retries. Datadog charges per span. Uncoil charges once per interaction. At scale, this drives the 3-5x cost divergence shown above, and the gap grows as agents get more capable and call more tools per turn, not less." tone="yellow" /%}
 
 ### Working the math for your own volume
 
 Use the two anchor points above as a template. Take your monthly interaction volume, multiply by your average spans per interaction (2-5 LLM calls plus 2-4 tool calls is typical for a multi-step agent, before counting retries), and you have your approximate monthly span count on Datadog. Compare that to Datadog's published per-span and per-custom-metric rates for your tier, then compare the result to Uncoil's flat per-trace pricing for the same interaction volume.
 
-The formula is simple enough to run by hand or drop into a spreadsheet. This is illustrative arithmetic, not a live pricing API -- plug in your own per-span and per-trace rates from each vendor's current pricing page before you treat the output as a number to take to finance:
+The formula is simple enough to run by hand or drop into a spreadsheet. This is illustrative arithmetic, not a live pricing API; plug in your own per-span and per-trace rates from each vendor's current pricing page before you treat the output as a number to take to finance:
 
 ```text
 monthly_spans   = monthly_interactions * avg_llm_calls * (1 + retry_rate)
@@ -153,7 +153,7 @@ uncoil_cost_estimate  = monthly_interactions * uncoil_price_per_trace
 
 > **Field note:** Retry rate is the variable teams underestimate most. A 15% retry rate at 100K interactions adds roughly 15K extra span-generating events to the Datadog side of the formula above, at no extra cost on the Uncoil side, because a retried call still belongs to the same trace.
 
-Two adjustments matter in practice. First, retries inflate span count disproportionately at scale -- if your retry rate creeps from 15% toward 25% as you add more tool calls per turn (each one a new chance to hit a rate limit), your Datadog bill grows faster than your interaction volume does, while your Uncoil bill does not, because a retried call is still part of the same trace. Second, custom metrics compound the gap: teams that add per-token, per-latency-bucket, or per-tool-success metrics on top of span ingestion are paying for that instrumentation detail on every single span, which is exactly the kind of fine-grained cost Datadog's model was built to charge for.
+Two adjustments matter in practice. First, retries inflate span count disproportionately at scale: if your retry rate creeps from 15% toward 25% as you add more tool calls per turn (each one a new chance to hit a rate limit), your Datadog bill grows faster than your interaction volume does, while your Uncoil bill does not, because a retried call is still part of the same trace. Second, custom metrics compound the gap: teams that add per-token, per-latency-bucket, or per-tool-success metrics on top of span ingestion are paying for that instrumentation detail on every single span, which is exactly the kind of fine-grained cost Datadog's model was built to charge for.
 
 ## Three scenarios: when each platform wins
 
@@ -169,7 +169,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Result: full-fidelity observability, but a cost curve that climbs steeply against a product that is not yet profitable.
 
 **With Uncoil:**
-- Setup: about an hour -- create an API key, install the SDK, dashboards are populated from the first trace.
+- Setup: about an hour: create an API key, install the SDK, dashboards are populated from the first trace.
 - Monthly cost at 200K interactions: approximately $550-800, interpolating from the same anchor points.
 - At 1M interactions: $2,000-4,000.
 - Evaluation: native test cases, automated regression detection against production traffic, and cost-optimization dashboards included in the same subscription.
@@ -194,7 +194,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Cost at 500K interactions, using the same interpolation: approximately $1,300-2,000/month.
 - Integration cost: two platforms, two dashboards, and additional operational overhead for the team maintaining both.
 
-**Winner:** Depends on the team's tolerance for platform fragmentation. If the team can absorb running two platforms and values agent-specific features enough to justify the switching and maintenance cost, Uncoil saves on the order of 65-75% on the agent observability line. If unified infrastructure monitoring is a hard requirement -- one on-call rotation, one alerting pipeline, one query language across services and agents -- Datadog's existing footprint wins despite the higher cost.
+**Winner:** Depends on the team's tolerance for platform fragmentation. If the team can absorb running two platforms and values agent-specific features enough to justify the switching and maintenance cost, Uncoil saves on the order of 65-75% on the agent observability line. If unified infrastructure monitoring is a hard requirement (one on-call rotation, one alerting pipeline, one query language across services and agents), Datadog's existing footprint wins despite the higher cost.
 
 {% editorial-panel eyebrow="Enterprise decision criteria" title="The multi-platform question" body="Large organizations often choose to pay more for Datadog specifically to avoid operational fragmentation: one on-call rotation, one alerting system, one query language across every service. The decision hinges on whether agent-specific features (evaluation, cost optimization, session context) are worth maintaining a second platform and a second on-call runbook for the subset of traffic that touches agents." tone="dark" /%}
 
@@ -206,7 +206,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Mature compliance certifications (SOC2, HIPAA-track configurations, FedRAMP-authorized offerings for government-adjacent customers).
 - Deployment flexibility: cloud, dedicated single-tenant instances, and negotiated on-prem or hybrid deployments for the largest accounts.
 - Established audit trails, configurable data retention, and compliance-specialist support as part of enterprise contracts.
-- Cost: premium tier plus compliance add-ons pushes this well above the standard curve -- realistically $15,000-20,000+/month for a fully compliant deployment at this volume.
+- Cost: premium tier plus compliance add-ons pushes this well above the standard curve, realistically $15,000-20,000+/month for a fully compliant deployment at this volume.
 
 **With Uncoil:**
 - SOC2-certified SaaS platform with standard cloud data handling.
@@ -214,7 +214,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - For regulated industries with strict data residency requirements, this requires a careful review of Uncoil's current data handling and retention policies against the firm's specific regulatory obligations before committing.
 - Cost at 300K interactions, interpolating from the anchor points: approximately $850-1,300/month, assuming data residency is not a blocker.
 
-**Winner:** Depends entirely on the data residency and audit posture, not on cost. If on-prem or dedicated hosting is a hard regulatory requirement, Datadog is the only viable choice among the two, regardless of price. If SaaS with SOC2 certification satisfies the firm's compliance team, Uncoil offers comparable audit-trail visibility at a fraction of the cost -- but this is a compliance-team decision, not an engineering one, and should be verified against your specific regulator and jurisdiction before you commit either way.
+**Winner:** Depends entirely on the data residency and audit posture, not on cost. If on-prem or dedicated hosting is a hard regulatory requirement, Datadog is the only viable choice among the two, regardless of price. If SaaS with SOC2 certification satisfies the firm's compliance team, Uncoil offers comparable audit-trail visibility at a fraction of the cost, but this is a compliance-team decision, not an engineering one, and should be verified against your specific regulator and jurisdiction before you commit either way.
 
 > **Security note:** Confirm data residency, retention, and sub-processor terms directly with each vendor's current documentation before signing. Compliance postures change between contract renewals, and neither platform's marketing page is a substitute for your own regulatory review.
 
@@ -236,7 +236,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Decorator-based instrumentation with minimal boilerplate.
 - Session context preserved automatically across multi-turn interactions, without manual correlation IDs.
 
-**Winner:** Roughly a tie for traditional instrumentation coverage. Uncoil pulls ahead specifically on agent-native features -- session context and multi-turn tracking that Datadog's span model can approximate but does not provide natively.
+**Winner:** Roughly a tie for traditional instrumentation coverage. Uncoil pulls ahead specifically on agent-native features: session context and multi-turn tracking that Datadog's span model can approximate but does not provide natively.
 
 ### Evaluation and quality gates
 
@@ -288,13 +288,13 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 **Datadog:**
 - Requires SDK installation, configuration, and often custom metric definitions to get agent-relevant views.
 - Ongoing: dashboard maintenance and instrumentation updates as the agent's call patterns evolve.
-- If the organization already runs Datadog, integration with existing infrastructure is genuinely straightforward -- this is the scenario where Datadog's setup cost is lowest.
+- If the organization already runs Datadog, integration with existing infrastructure is genuinely straightforward. This is the scenario where Datadog's setup cost is lowest.
 
 **Uncoil:**
 - API key plus SDK installation; agent-relevant dashboards populate from the first trace.
 - Ongoing maintenance is limited to dashboard configuration preferences and evaluation test-case management.
 
-**Winner:** Uncoil for a standalone agent product. The gap narrows substantially -- and can flip -- for a team that already runs Datadog broadly and is adding one more instrumented service to an existing setup.
+**Winner:** Uncoil for a standalone agent product. The gap narrows substantially (and can flip) for a team that already runs Datadog broadly and is adding one more instrumented service to an existing setup.
 
 ### Enterprise support and SLAs
 
@@ -316,17 +316,17 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 
 Datadog is still the right choice in several scenarios, and it is worth stating them plainly rather than treating this as a one-sided recommendation:
 
-1. **Existing infrastructure investment.** If your organization already runs Datadog for microservices monitoring, adding agent instrumentation to the same account avoids platform fragmentation and a second on-call surface.
+1. You already have infrastructure investment. If your organization already runs Datadog for microservices monitoring, adding agent instrumentation to the same account avoids platform fragmentation and a second on-call surface.
 
-2. **Compliance and audit requirements.** Datadog's long-established compliance certifications and dedicated or on-prem deployment options serve highly regulated industries in ways Uncoil's current SaaS-only offering cannot yet match.
+2. You have compliance and audit requirements. Datadog's long-established compliance certifications and dedicated or on-prem deployment options serve highly regulated industries in ways Uncoil's current SaaS-only offering cannot yet match.
 
-3. **Full-stack correlation.** If you need to correlate agent behavior directly with application performance, database queries, and infrastructure metrics inside a single trace view, Datadog's unified platform has no equivalent on the Uncoil side.
+3. You need full-stack correlation. If you need to correlate agent behavior directly with application performance, database queries, and infrastructure metrics inside a single trace view, Datadog's unified platform has no equivalent on the Uncoil side.
 
-4. **Custom metrics at scale, beyond agents.** If your use case needs unlimited custom metrics across an estate much larger than the agent system alone, Datadog's general-purpose flexibility may justify the cost regardless of the agent-specific gap.
+4. You need custom metrics at scale, beyond agents. If your use case needs unlimited custom metrics across an estate much larger than the agent system alone, Datadog's general-purpose flexibility may justify the cost regardless of the agent-specific gap.
 
-5. **Sunk investment in Datadog tooling.** Large organizations often have years of custom dashboards, monitors, and automation built on top of Datadog. The migration cost of moving even the agent slice elsewhere can exceed the savings, especially in year one.
+5. You have sunk investment in Datadog tooling. Large organizations often have years of custom dashboards, monitors, and automation built on top of Datadog. The migration cost of moving even the agent slice elsewhere can exceed the savings, especially in year one.
 
-{% highlight %}The trade-off is not "Datadog is wrong for agents" -- it's "Datadog optimizes for a different workload shape, and agent traffic is not that shape."{% /highlight %}
+{% highlight %}The trade-off is not "Datadog is wrong for agents"; it's "Datadog optimizes for a different workload shape, and agent traffic is not that shape."{% /highlight %}
 
 ## Limitations and boundaries
 
@@ -339,19 +339,19 @@ Be precise about what each platform does not do well, rather than treating eithe
 
 **For Uncoil:**
 - No on-prem or dedicated deployment option; it is SaaS only, which is a hard blocker for some regulated environments.
-- No native integration with non-agent infrastructure such as databases or general application services -- it is not a replacement for a full APM platform.
+- No native integration with non-agent infrastructure such as databases or general application services; it is not a replacement for a full APM platform.
 - A smaller platform means a smaller third-party integration ecosystem relative to an incumbent like Datadog.
 
 Both platforms will keep evolving, and specific pricing, deployment options, and certifications should be re-verified against current vendor documentation before a procurement decision. This comparison reflects capabilities as of August 2026.
 
 ## Decision framework
 
-Use the table below alongside the spectrum diagram above. Estimate what share of your monthly observability volume -- by trace or span count, not by revenue or headcount -- comes from agent and LLM workloads versus traditional services, then read across.
+Use the table below alongside the spectrum diagram above. Estimate what share of your monthly observability volume (by trace or span count, not by revenue or headcount) comes from agent and LLM workloads versus traditional services, then read across.
 
 | Agent-workload share | Recommendation | Why |
 | --- | --- | --- |
 | Under 20% | Datadog | Agents are a minor add-on to an existing services estate; per-span cost premium is small in absolute terms, and unified tooling wins. |
-| 20-45% | Datadog, with the cost math checked yearly | Existing investment still likely outweighs the gap, but re-run the numbers as agent traffic grows -- this band can flip within a year. |
+| 20-45% | Datadog, with the cost math checked yearly | Existing investment still likely outweighs the gap, but re-run the numbers as agent traffic grows; this band can flip within a year. |
 | 45-70% | Evaluate both explicitly | Run your own cost math from the anchor points above; weigh operational cost of two platforms against the agent-specific features you would gain. |
 | 70-90% | Uncoil, unless compliance overrides | Agent traffic dominates; per-trace billing and built-in evaluation compound in your favor. Confirm data residency requirements first. |
 | Over 90% | Uncoil | Agent-first or agent-only product. The Datadog cost curve and the missing evaluation tooling both work against you at this share. |
@@ -370,11 +370,11 @@ The choice between Datadog and Uncoil is primarily about **workload shape and co
 
 **3. Do you need built-in evaluation, or is a separate tool acceptable?** If evaluation lives in a different system than your traces today, you are already paying the integration tax Uncoil removes. Decide whether that tax is worth paying to stay on one platform for everything else.
 
-**4. Does your compliance posture allow SaaS-only deployment?** If on-prem or dedicated hosting is a hard requirement from your compliance or security team, this decision is largely made for you -- verify it before doing any further cost comparison.
+**4. Does your compliance posture allow SaaS-only deployment?** If on-prem or dedicated hosting is a hard requirement from your compliance or security team, this decision is largely made for you. Verify it before doing any further cost comparison.
 
 **5. What is the real cost of running two platforms, if you split by workload?** Factor in the on-call and dashboard-maintenance overhead of a second system, not just its subscription price, before deciding a split deployment is worth it.
 
-For teams shipping agent-only products, the cost difference alone -- often $5,000-15,000/month at meaningful scale -- frequently funds the engineering effort to integrate a second platform outright. For enterprises with existing Datadog infrastructure, the decision instead hinges on whether agent-specific features justify managing that second platform for the agent slice of traffic. Either way, tie the decision to production velocity: how quickly do you need evaluation results, cost insights, and failure analysis to ship the next iteration? Datadog typically requires weeks of custom dashboard and metric work to get there; Uncoil has these built in from the first trace. If cost efficiency across your stack is the underlying goal rather than observability alone, reducing LLM costs without hurting quality covers the model- and prompt-level levers that compound with whichever observability platform you choose.
+For teams shipping agent-only products, the cost difference alone (often $5,000-15,000/month at meaningful scale) frequently funds the engineering effort to integrate a second platform outright. For enterprises with existing Datadog infrastructure, the decision instead hinges on whether agent-specific features justify managing that second platform for the agent slice of traffic. Either way, tie the decision to production velocity: how quickly do you need evaluation results, cost insights, and failure analysis to ship the next iteration? Datadog typically requires weeks of custom dashboard and metric work to get there; Uncoil has these built in from the first trace. If cost efficiency across your stack is the underlying goal rather than observability alone, reducing LLM costs without hurting quality covers the model- and prompt-level levers that compound with whichever observability platform you choose.
 
 > **Decision rule:** Compare the cost of the agent slice at its projected volume, then add the engineering cost of building evaluation and cost attribution before choosing on subscription price alone.
 
@@ -392,12 +392,12 @@ Start with a pilot rather than a spreadsheet exercise: instrument a single agent
 
 ## Frequently asked questions
 
-{% faq-item question="Why does Datadog charge more for agent workloads specifically?" answer="Datadog's pricing model is tied to ingested spans and custom metrics. Agent workloads generate many spans per business event -- LLM calls, tool use, retries -- because each internal step is billed independently. Uncoil's model is tied to complete traces (interactions), so the internal span count inside one agent interaction doesn't change the bill." /%}
+{% faq-item question="Why does Datadog charge more for agent workloads specifically?" answer="Datadog's pricing model is tied to ingested spans and custom metrics. Agent workloads generate many spans per business event: LLM calls, tool use, retries, because each internal step is billed independently. Uncoil's model is tied to complete traces (interactions), so the internal span count inside one agent interaction doesn't change the bill." /%}
 
 {% faq-item question="Can we use Datadog's APM tier without full-stack add-ons to control cost?" answer="Yes, and it lowers the base fee, but APM pricing still scales with ingested trace and span volume. Even an APM-only tier charges per span, so it remains expensive for agent workloads at scale relative to a trace-native billing model." /%}
 
-{% faq-item question="What if we need both full-stack observability and agent-specific efficiency?" answer="Some teams run both: Datadog for microservices and infrastructure, Uncoil for the agent slice of traffic. Scenario 2 above works through the real trade-off -- the operational overhead of two platforms has to be weighed against the agent-specific benefits (integrated evaluation, cost tracking, session context) and the roughly 65-75% cost reduction on that slice." /%}
+{% faq-item question="What if we need both full-stack observability and agent-specific efficiency?" answer="Some teams run both: Datadog for microservices and infrastructure, Uncoil for the agent slice of traffic. Scenario 2 above works through the real trade-off: the operational overhead of two platforms has to be weighed against the agent-specific benefits (integrated evaluation, cost tracking, session context) and the roughly 65-75% cost reduction on that slice." /%}
 
-{% faq-item question="How does the cost gap change as we grow from 100K to 1M monthly interactions?" answer="With Datadog, cost scales with span volume, which itself grows with retries and tool-call counts as the agent gets more capable -- the gap widens from roughly 3-4x at 100K interactions/month to roughly 4-5x at 1M. With Uncoil, cost scales with trace count, so one interaction is billed once regardless of how many internal steps it takes." /%}
+{% faq-item question="How does the cost gap change as we grow from 100K to 1M monthly interactions?" answer="With Datadog, cost scales with span volume, which itself grows with retries and tool-call counts as the agent gets more capable, the gap widens from roughly 3-4x at 100K interactions/month to roughly 4-5x at 1M. With Uncoil, cost scales with trace count, so one interaction is billed once regardless of how many internal steps it takes." /%}
 
-{% faq-item question="Is Uncoil's SaaS-only deployment a blocker for compliance-heavy environments?" answer="Not always. Uncoil is SOC2 certified and works for many regulated use cases. But if on-prem or dedicated-tenant hosting is a hard requirement from your compliance or security team -- common in some financial services and government-adjacent environments -- Datadog's deployment flexibility is currently the only option between the two." /%}
+{% faq-item question="Is Uncoil's SaaS-only deployment a blocker for compliance-heavy environments?" answer="Not always. Uncoil is SOC2 certified and works for many regulated use cases. But if on-prem or dedicated-tenant hosting is a hard requirement from your compliance or security team, common in some financial services and government-adjacent environments, Datadog's deployment flexibility is currently the only option between the two." /%}
