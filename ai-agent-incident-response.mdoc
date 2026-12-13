@@ -16,7 +16,7 @@ tags:
 relatedPosts:
   - debug-ai-agents-in-production
   - ai-agent-reliability-failures-retries-guardrails
-  - ai-agent-monitoring
+  - ai-agent-observability-complete-guide
 heroImage:
   src: /media/ai-agent-incident-response-hero.png
   alt: An agent run timeline at 03:04 UTC where three identical retry spans precede a budget-exceeded failure, beside the five stages of an on-call response loop
@@ -289,7 +289,7 @@ The weak column produces one action item that nobody owns. The useful column pro
 
 ### What changes the recommendation
 
-This whole model assumes traces exist, are searchable, and are retained past the incident window. If your agent is instrumented with logs only, the triage order above is unusable, because you cannot diff runs you cannot reconstruct. Fix instrumentation before adopting the process: {% highlight %}the process is downstream of the data{% /highlight %}. Teams starting from that position should treat [agent monitoring](/blog/ai-agent-monitoring) as the prerequisite, not this guide.
+This whole model assumes traces exist, are searchable, and are retained past the incident window. If your agent is instrumented with logs only, the triage order above is unusable, because you cannot diff runs you cannot reconstruct. Fix instrumentation before adopting the process: {% highlight %}the process is downstream of the data{% /highlight %}. Teams starting from that position should treat [agent monitoring](/blog/ai-agent-observability-complete-guide) as the prerequisite, not this guide.
 
 The model also assumes the agent has meaningful capabilities. A read-only agent that only produces text has no boundary failures, which collapses the severity ladder to two levels and makes "take it offline" a reasonable first move rather than a last one. Match the ceremony to the blast radius.
 

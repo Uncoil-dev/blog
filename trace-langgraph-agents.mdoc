@@ -7,7 +7,7 @@ author: Uncoil Team
 draft: false
 categories: [engineering]
 tags: [LangGraph, agent tracing, LLM observability, TypeScript, Python]
-relatedPosts: [llm-tracing-explained, ai-agent-trace-schema, ai-agent-monitoring]
+relatedPosts: [llm-tracing-explained, ai-agent-trace-schema, ai-agent-observability-complete-guide]
 heroImage:
   src: /media/trace-langgraph-agents-hero.svg
   alt: A graph run branching into plan, search and answer nodes with model and tool spans beneath
@@ -195,7 +195,7 @@ Do this once when you set tracing up, and again after upgrading LangGraph or Lan
 
 ### Turn a bad run into a regression test
 
-When a trace shows a failure, you have a ready-made test case: the input, the path and the point where it went wrong. Save the input and the expected behavior, such as "stops after two tool failures" or "never calls the refund tool without an order id", and run it whenever the graph changes. The trace tells you the cause; {% highlight %}the test makes sure it stays fixed{% /highlight %}. The wider practice is covered in the guide to [agent monitoring](/blog/ai-agent-monitoring).
+When a trace shows a failure, you have a ready-made test case: the input, the path and the point where it went wrong. Save the input and the expected behavior, such as "stops after two tool failures" or "never calls the refund tool without an order id", and run it whenever the graph changes. The trace tells you the cause; {% highlight %}the test makes sure it stays fixed{% /highlight %}. The wider practice is covered in the guide to [agent monitoring](/blog/ai-agent-observability-complete-guide).
 
 ### Compare releases with traces
 
