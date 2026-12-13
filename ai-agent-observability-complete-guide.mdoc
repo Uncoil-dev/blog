@@ -12,7 +12,7 @@ tags:
   - AI agents
   - observability
   - production AI
-relatedPosts: [llm-tracing-explained, ai-agent-monitoring, debug-ai-agents-in-production]
+relatedPosts: [llm-tracing-explained, debug-ai-agents-in-production, ai-agent-trace-schema]
 heroImage:
   src: /media/organic-series/ai-agent-observability-complete-guide.jpg
   alt: A rack of servers in a dark server room
@@ -64,7 +64,7 @@ Observability comes from systems engineering. A system is observable when you ca
 
 That definition draws a few useful boundaries.
 
-- Observability is more than monitoring. Monitoring watches known signals and alerts on them. Observability lets you ask a question you did not plan for, such as which retrieved document led to this answer. The [monitoring guide](/blog/ai-agent-monitoring) covers the alerting half in depth.
+- Observability is more than monitoring. Monitoring watches known signals and alerts on them. Observability lets you ask a question you did not plan for, such as which retrieved document led to this answer. The alerting half is covered under [alerts that lead to a decision](#alerts-that-lead-to-a-decision).
 - Observability is more than LLM logging. Logging prompts and completions covers a single model call. Agents loop, branch, call tools and hand work to other agents. The trace model below covers each step.
 - Observability is not APM with a new name. Latency and error rate still matter, but they do not detect a wrong answer. The [APM comparison](#agent-observability-apm-and-monitoring-what-each-one-covers) shows what carries over and what does not.
 - Observability is more than evaluation. Evals score quality on known cases. Observability tells you what real traffic did, and gives evals their test cases.
@@ -217,12 +217,36 @@ Then watch {% highlight %}cost per successful task{% /highlight %}, not cost per
 
 The top rung is where observability starts to act. Once you can see a run, you can set limits on it and decide who must approve what.
 
-- Alerts route a threshold breach to a person who can act. {% highlight %}An alert with no owner is noise with a timestamp.{% /highlight %} The detail is in the [agent monitoring guide](/blog/ai-agent-monitoring).
+- Alerts route a threshold breach to a person who can act. {% highlight %}An alert with no owner is noise with a timestamp.{% /highlight %} The next section covers how to set them up.
 - Budgets and loop limits stop a runaway run before it becomes an invoice. Set a maximum number of steps and a maximum spend per run.
 - Human approval gates irreversible actions such as sending money or messages. The human-in-the-loop guide explains where to draw that line.
 - Release gates block a deployment when evals regress.
 
 > **Security note:** Treat traces as sensitive data. They contain prompts, retrieved documents and tool arguments. Remove secrets before sending, limit who can read raw inputs, and choose a data region that fits your obligations. Uncoil's SDK removes obvious secrets such as bearer tokens, API keys and password-style values and caps long values, but this is a safety net, not a guarantee. See [data regions](/docs/data-regions) and the [security page](/security) for what is stored where.
+
+### Alerts that lead to a decision
+
+Alert on the task, not on the model call. Group runs by workflow, release and input type, then watch a few outcomes: completion rate, the class of the final failure, eval results, p95 latency, cost per successful task, retry rate and the queue of runs waiting for approval. Each alert needs four things written down before it fires: the threshold, the owner, a link to example traces and the first safe action.
+
+When an outcome moves, split it by the one dimension most likely to explain it:
+
+| Outcome moved | Split by first | Open these runs |
+| --- | --- | --- |
+| Completion fell | Final failure class and tool | Failed runs, starting with their slowest or most common child span |
+| Quality fell | Prompt, model, eval and cohort version | The same tasks run on the old and the new version |
+| Cost rose | Cost per successful task and retry count | Expensive successful runs and repeated failed attempts |
+| Latency rose | Provider, tool and p95 child span time | Spans on the critical path, not the fastest typical run |
+
+Then send the alert where its response belongs:
+
+| Route | Use it when | First action |
+| --- | --- | --- |
+| Page someone | Customers are being harmed now | Pause the affected cohort or roll back the release |
+| Review queue | The drift looks real but the impact is small or unclear | Pull matching traces and set a decision date |
+| Release note on the chart | The change was expected after a planned release | Compare against the agreed baseline and stop condition |
+| Mute with an end date | Maintenance or a known provider issue explains it | Record why, who owns it and when the mute ends |
+
+Check every few weeks which alerts led to a change and which were ignored. Group alerts that share a cause, so one provider outage sends one page instead of a hundred, and delete the ones nobody acts on.
 
 ### Fail open
 
@@ -308,8 +332,6 @@ If you only remember a few things, make them these:
 - Segment before you average. Compare by release, model, tool and customer type.
 - Build evals from real bad runs. A small set made from production failures beats a large generic one.
 - Alert with an owner and a first action. An alert nobody owns gets muted.
-
-Short answers to related questions live on our [questions page](/answers), including [how to trace a whole request](/answers/trace-ai-agent-request-lifecycle) and [how to catch failures before customers do](/answers/catch-ai-agent-failures-before-customers).
 
 ## Mistakes we see most often
 
