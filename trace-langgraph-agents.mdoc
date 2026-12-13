@@ -3,7 +3,8 @@ title: "How to Trace LangGraph Agents: Nodes, Tools and Model Calls"
 slug: trace-langgraph-agents
 excerpt: Add tracing to a LangGraph agent with one callback handler, read the resulting graph, node, tool and model spans, and avoid the mistakes that double count or hide a loop.
 publishedAt: 2026-10-16T19:00:00.000Z
-author: Uncoil Team
+updatedAt: 2026-12-13T00:00:00.000Z
+author: Kristoffer Bon
 draft: false
 categories: [engineering]
 tags: [LangGraph, agent tracing, LLM observability, TypeScript, Python]
@@ -162,10 +163,29 @@ A cyclic graph can run for a long time before any single span looks wrong. Every
 
 Tracing tells you a loop happened. You still need limits to stop it from happening unobserved.
 
-1. Set a recursion or step limit in the graph configuration, so a runaway loop ends with a clear error instead of a large bill. LangGraph has a recursion limit setting for this purpose; check its current documentation for the exact option name in your version.
+1. Set a recursion limit in the call config, so a runaway loop ends with a `GraphRecursionError` instead of a large bill. Do not rely on the default: it differs by language, as the table below shows.
 2. Cap tool retries inside the tool itself, and return a clear failure message the model can act on, not a stack trace.
 3. Watch turns per run as a metric. The median shows normal behavior. The 90th percentile shows the tail you will pay for.
 4. Alert on cost per run or on daily spend, so a spike reaches a person within hours.
+
+### The default limit depends on the language
+
+Checked on December 13, 2026, in the published packages:
+
+| Package | Version | Default limit | How to set it |
+| --- | --- | --- | --- |
+| `@langchain/langgraph` (JavaScript) | 1.8.0 | 25 steps | `recursionLimit` in the call config |
+| `langgraph` (Python) | 1.3.3 | 10007 steps | `recursion_limit` in the call config, or the `LANGGRAPH_DEFAULT_RECURSION_LIMIT` environment variable |
+
+A loop in JavaScript stops after 25 steps. The same loop in Python can run for thousands of steps before anything stops it, and each step that reaches the model is a paid call. Pick a limit a little above your slowest normal run. If normal runs take 3 to 8 steps, 25 is a fair cap.
+
+```python
+graph.invoke(inputs, config={"recursion_limit": 25})
+```
+
+```ts
+await graph.invoke(inputs, { recursionLimit: 25 });
+```
 
 {% editorial-panel eyebrow="Loop rule" title="A limit stops the damage. A trace explains the cause." body="Set a hard cap on turns, then use the trace to find why runs approach it. If you only have the cap, you will see failures without learning what to fix." tone="yellow" /%}
 
