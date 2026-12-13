@@ -44,7 +44,7 @@ Every useful evaluation case starts as a real event, not a guess. The **Five-Sig
 | Tool-call errors | A tool call failed, returned an unexpected shape, or was misused | Tool-selection, argument validity, side-effect risk |
 | Representative random sampling | A run with no flag at all, picked to represent normal traffic | Baseline/regression coverage |
 
-## What makes an evaluation dataset useful, not just large
+## What makes an evaluation dataset useful
 
 A dataset with hundreds of cases that all resemble each other is not more useful than one with forty. It's the same case repeated with different words. Usefulness comes from **coverage of what actually goes wrong**, not from raw count. A set built entirely by imagining what might break tends to cluster around the failures the author already knows about and misses everything else: the tool an integration partner changed last month, the phrasing a specific user segment uses, the retry loop that only shows up under load.
 
@@ -150,7 +150,7 @@ Track representativeness with two simple checks rather than a target count:
 
 Grow the dataset over time as new categories appear rather than trying to front-load a complete set before running a single evaluation. A thirty-case dataset that gets ten new, well-sourced cases every release cycle will out-catch a five-hundred-case dataset that was written once and never touched again.
 
-Representativeness also has a failure mode in the other direction: overcorrecting toward failure coverage until the dataset no longer resembles production at all. If every case in the set is a documented failure, an evaluation run that scores well on it tells you the agent handles known past failures: it says nothing about whether the agent still performs well on the ordinary requests that make up most of its traffic. That's what the random-sampling signal protects against, and it's worth deliberately checking, not just assuming the other four signals will stay balanced on their own. A quarterly review of the source-signal mix (literally counting how many stored cases came from each of the five sources), catches this drift early, before an evaluation score becomes a measure of failure-avoidance rather than of overall quality.
+Representativeness also has a failure mode in the other direction: overcorrecting toward failure coverage until the dataset no longer resembles production at all. If every case in the set is a documented failure, an evaluation run that scores well on it tells you the agent handles known past failures: it says nothing about whether the agent still performs well on the ordinary requests that make up most of its traffic. That's what the random-sampling signal protects against, and it's worth deliberately checking rather than assuming the other four signals will stay balanced on their own. A quarterly review of the source-signal mix (literally counting how many stored cases came from each of the five sources), catches this drift early, before an evaluation score becomes a measure of failure-avoidance rather than of overall quality.
 
 ## Versioning and ownership
 

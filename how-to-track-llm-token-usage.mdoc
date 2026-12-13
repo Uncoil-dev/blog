@@ -226,7 +226,7 @@ def answer_ticket(ticket):
 
 The session id groups every run for one ticket, including follow-ups, so the Sessions page shows the ticket's total. The end-user id does the same for a customer on the Users page. In TypeScript, pass `sessionId` and `endUserId` to the client. Agents built on a framework such as AutoGen, CrewAI or LangGraph set the same fields where the framework run begins; the [AutoGen setup](/integrations/autogen) shows where.
 
-### Count the tries, not just the answer
+### Count the tries and the answer
 
 The cost of a ticket is every call the agent made for it, including the ones that failed. In a test we ran in December 2026, a support-style agent hit an error on its first model call and retried. The failed try cost $0.02 and the retry $0.03, so the ticket cost $0.05, two and a half times what the successful call alone suggests. Both tries sat in the same run under the same parent step, so the run total was right without any extra work.
 
@@ -290,7 +290,7 @@ If you are starting from nothing, wrap your provider client or add `step.set` to
 - [ ] Missing usage is stored as unknown, never as zero.
 - [ ] Calls are grouped under runs and keep their parent step.
 - [ ] Prompt version, release and environment are recorded.
-- [ ] Dashboards show median and 90th percentile per run, not only totals.
+- [ ] Dashboards show median and 90th percentile per run as well as totals.
 - [ ] A coverage check and a duplicate check run regularly.
 - [ ] Cost uses your own rate card, or is clearly labeled as a list price or unknown.
 - [ ] Content capture is limited to what your privacy rules allow.

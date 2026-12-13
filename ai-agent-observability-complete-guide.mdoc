@@ -60,7 +60,7 @@ Most teams stall at rung 1 or 2. They can see that something happened, but not w
 
 ## What agent observability is, and what it is not
 
-Observability comes from systems engineering. A system is observable when you can explain its internal state from the outputs it produces. For an agent, the internal state is the chain of decisions: what it read, what it chose, what it called and what it did with the result. The outputs you need to keep are therefore traces, not only logs.
+Observability comes from systems engineering. A system is observable when you can explain its internal state from the outputs it produces. For an agent, the internal state is the chain of decisions: what it read, what it chose, what it called and what it did with the result. The outputs you need to keep are therefore traces as well as logs.
 
 That definition draws a few useful boundaries.
 
@@ -171,7 +171,7 @@ The cases should come from real traffic. Every bad run you debug is a candidate:
 Three habits keep evals trustworthy.
 
 1. Freeze the set while you compare versions. Changing cases and code together tells you nothing.
-2. Read the worst runs, not just the score. A better average with one new severe failure is a regression.
+2. Read the worst runs as well as the score. A better average with one new severe failure is a regression.
 3. Refresh the set from production on a schedule, so it reflects what users actually ask now.
 
 {% editorial-panel eyebrow="Operating principle" title="Every fixed bug becomes a test case." body="When you debug a bad run, save its input and the behavior you expected. The next release is checked against it automatically, so the same mistake costs you nothing the second time." tone="yellow" /%}
@@ -234,7 +234,7 @@ Some agents need extra care. Each has its own article, so here is only the point
 
 | Agent type | One idea to take away | Deep dive |
 | --- | --- | --- |
-| Multi-agent systems | Trace the handoff, not only each agent | Use one parent span per agent and link them at the handoff |
+| Multi-agent systems | Trace the handoff as well as each agent | Use one parent span per agent and link them at the handoff |
 | Tool servers over MCP | Record the tool contract and the result | Log the tool name, arguments, result and error on one span per call |
 | Browser agents | Keep the screenshot or action beside the span | Attach the page URL and a screenshot reference to each action span |
 

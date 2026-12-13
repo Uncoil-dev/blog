@@ -48,7 +48,7 @@ This article covers *detecting* behavioral drift through observability signals: 
 
 Every production agent has run-to-run variance: temperature-driven wording differences, retries after transient tool timeouts, a slower day because of provider load, a slightly longer answer because the question itself was more complex. None of that is drift. Drift is a **persistent shift in the distribution** of a behavior, not one weird run, but a new normal that the agent settles into and stays in.
 
-{% highlight %}Drift is a persistent shift in the distribution, not one weird run{% /highlight %}. The practical test is whether the change survives averaging over a real sample size. If you pull 200 runs from this week and 200 comparable runs from four weeks ago, and a meaningful fraction of the distribution has moved (the shape, the tail, or a specific segment, and not only the mean), you are looking at drift, not noise. A single outlier run, or a metric that moved for one hour during a known incident, is not evidence of drift on its own.
+{% highlight %}Drift is a persistent shift in the distribution, not one weird run{% /highlight %}. The practical test is whether the change survives averaging over a real sample size. If you pull 200 runs from this week and 200 comparable runs from four weeks ago, and a meaningful fraction of the distribution has moved (the shape, the tail, a specific segment, or the mean), you are looking at drift, not noise. A single outlier run, or a metric that moved for one hour during a known incident, is not evidence of drift on its own.
 
 This distinction matters because the failure mode described in the opening scenario is specific: the *aggregate* mean was stable. The retrieval-data drift only showed up in one product line's segment. That's the core argument of this article: an agent can drift substantially while every top-level dashboard number stays flat, because the drift is diluted by everything that didn't change.
 
@@ -98,14 +98,14 @@ A baseline window is the reference period you consider "normal": the distributio
 
 - [ ] **Pick a window long enough to average out routine variance.** A single day is rarely enough for a production agent; most teams need at least one full weekly cycle to smooth out day-of-week effects (weekday support volume looks different from weekend volume).
 - [ ] **Confirm the window was actually stable.** Check your own deploy log, prompt-version history, and any known incidents during the candidate window. A baseline that secretly contains a partial rollout is not a baseline.
-- [ ] **Capture segment composition, not just aggregate stats.** Record the traffic mix (channel, cohort, request type) for the baseline window alongside the behavior metrics, so a later population shift is visible as a composition change rather than hidden inside a blended average.
+- [ ] **Capture segment composition as well as aggregate stats.** Record the traffic mix (channel, cohort, request type) for the baseline window alongside the behavior metrics, so a later population shift is visible as a composition change rather than hidden inside a blended average.
 - [ ] **Store distributions, not single numbers.** A mean and a p95 are not enough; keep enough of the underlying distribution (or a reasonable histogram) to detect a shape change (a new mode, a fatter tail) that a single summary statistic would erase.
 - [ ] **Re-baseline deliberately, not automatically.** After a verified, intentional change (a reviewed prompt update, a model upgrade you chose), set a new baseline explicitly. Never let a rolling window silently absorb an unreviewed regression as the new normal.
 - [ ] **Version the baseline itself.** Know which baseline window a given comparison used, the same way you'd version a prompt or a model. Otherwise "we compared against baseline" stops being a reproducible claim.
 
 {% highlight %}A baseline is a decision, not a default{% /highlight %}. Treat it the same way you'd treat a release: reviewed, recorded, and revisited only on purpose.
 
-## Comparing at the segment level, not just the aggregate
+## Comparing at the segment level
 
 The opening scenario exists precisely because segment-level comparison catches what aggregate comparison cannot. An agent serving multiple product lines, customer tiers, or request types should be compared **within each segment**, then rolled up, not averaged first and inspected second.
 
@@ -273,7 +273,7 @@ Distribution-based drift detection has real limits. Proxy signals (length, tool 
 
 - [ ] A baseline window is defined, confirmed stable, and recorded, not assumed.
 - [ ] Comparisons run at the segment level before (or alongside) the aggregate rollup.
-- [ ] At least one non-label proxy signal (retrieval sources, tool-selection frequency, output length) is tracked per segment, not just per agent.
+- [ ] At least one non-label proxy signal (retrieval sources, tool-selection frequency, output length) is tracked per segment as well as per agent.
 - [ ] A small periodic labeled eval sample anchors the proxy signals to real quality, even if it can't cover every run.
 - [ ] Flagged segments are investigated against the Five-Source Drift Model's fingerprints before being dismissed as noise.
 - [ ] Deploys, prompt versions, and known incidents are checked before calling an unexplained shift "drift."
