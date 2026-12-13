@@ -3,14 +3,15 @@ title: "OpenTelemetry for LLM Tracing: A Practical Starting Point"
 slug: opentelemetry-llm-tracing
 excerpt: Map model calls, retrieval, tools, and agent runs into traceable spans without losing the business outcome that gives telemetry meaning.
 publishedAt: 2026-08-20T09:45:00.000Z
-author: Uncoil Team
+updatedAt: 2026-12-13T00:00:00.000Z
+author: Kristoffer Bon
 draft: false
 categories: [engineering]
 tags: [OpenTelemetry, LLM tracing, observability]
 relatedPosts: [llm-tracing-explained, ai-agent-observability-complete-guide]
 heroImage:
-  src: /media/ai-agent-observability-hero.png
-  alt: Abstract OpenTelemetry-style trace joining model calls, retrieval, and tools
+  src: /media/opentelemetry-llm-tracing-hero.svg
+  alt: An OpenTelemetry exporter posting a protobuf batch to /v1/traces, with three gen_ai attributes mapped to prompt, answer and cost
 seo:
   metaTitle: OpenTelemetry for LLM Tracing
   metaDescription: Learn how to structure OpenTelemetry traces for LLM calls, retrieval, tools, retries, cost, and task outcomes.
@@ -123,6 +124,28 @@ Redaction should happen before export and before a value enters an index or cach
 Instrumentation tests should assert more than that a span was emitted. Assert parent-child relationships, terminal state, attributes, redaction, retry count, and propagation across the async boundary. Open the rendered trace in the product and ask whether a new operator can reconstruct the task without application tribal knowledge.
 
 Use a small fixture with a model decision, retrieval hit, tool error, retry, and final stop. It should produce a predictable timeline. Add a second fixture for a successful run and compare the two. The difference should be visible in the same fields an alert or release gate will use.
+
+### What a real exporter sent us
+
+On December 12, 2026 we pointed LiteLLM's `otel` callback at Uncoil and read what arrived. A few things in it are worth checking with any exporter you adopt:
+
+- LiteLLM adds `/v1/traces` to the endpoint you give it and sends protobuf, not JSON. A receiver that only reads JSON drops everything without an error you will notice.
+- The auth header is set as `Authorization=Bearer <key>`, with a real space after `Bearer`. Copying it from a config that lost the space gives a 401.
+- The prompt and reply travel in `gen_ai.input.messages` and `gen_ai.output.messages`, the newer GenAI convention. LiteLLM's own price for the call is in `gen_ai.cost.total_cost`.
+
+```text
+span litellm_request
+  (model and token counts)
+  gen_ai.input.messages    [{"role": "user", "parts": [...]}]
+  gen_ai.output.messages   [{"role": "assistant", "parts": [...]}]
+  gen_ai.cost.total_cost   LiteLLM's price for the call
+```
+
+![A litellm_request run in Uncoil from LiteLLM's otel callback: the gpt-4o-mini step shows the prompt, the reply, 841 ms, $0.00001 and 10 input and 20 output tokens](/media/opentelemetry-llm-tracing-litellm-run.png)
+
+*After the fix: a LiteLLM request from a clean test project, with the prompt, reply and LiteLLM's cost read from the gen_ai attributes. The reply came from LiteLLM's `mock_response` option, so no provider was called.*
+
+Our receiver read the model and token counts but none of the last three fields. Spans arrived with no prompt, no reply and no cost, and inside a bigger trace they looked empty, so they were hidden. The fix was small once we saw it. The lesson is the one from the fixture above: open the rendered trace from the real exporter, not only your own test spans, because exporters move to new attribute names faster than receivers do.
 
 ## Operate the telemetry pipeline
 
