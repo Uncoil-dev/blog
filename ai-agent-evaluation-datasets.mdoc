@@ -152,11 +152,15 @@ Grow the dataset over time as new categories appear rather than trying to front-
 
 Representativeness also has a failure mode in the other direction: overcorrecting toward failure coverage until the dataset no longer resembles production at all. If every case in the set is a documented failure, an evaluation run that scores well on it tells you the agent handles known past failures: it says nothing about whether the agent still performs well on the ordinary requests that make up most of its traffic. That's what the random-sampling signal protects against, and it's worth deliberately checking rather than assuming the other four signals will stay balanced on their own. A quarterly review of the source-signal mix (literally counting how many stored cases came from each of the five sources), catches this drift early, before an evaluation score becomes a measure of failure-avoidance rather than of overall quality.
 
+> **Decision rule:** If sanitizing a case would remove the detail that made it fail, rebuild it as a synthetic case and mark `sanitization_status` as `synthetic` instead of storing the raw trace.
+
 ## Versioning and ownership
 
 Evaluation scores are only meaningful relative to a fixed dataset. If cases are added, removed, or reclassified between two evaluation runs, a score change might reflect a real behavior change, a dataset change, or both, and there's no way to tell which without knowing what changed. Version the dataset the same way you'd version a schema or an API: bump the version whenever cases are added, removed, or have their `category` or `expected_behavior` changed, and record which version an evaluation run was scored against.
 
 Ownership works best when it's split into two roles: someone who owns agent quality end to end owns the dataset's structure, thresholds, and what counts as "good enough" coverage, while anyone on the team who spots a new failure pattern should be able to propose a case: a support engineer noticing a repeated user complaint, a reviewer flagging a pattern in low-scoring runs, an on-call engineer who traced an incident to a specific tool-call shape. Restricting case contribution to one team turns the dataset into a reflection of what that team happens to notice, which reproduces the same blind-spot problem as writing every case from imagination in the first place.
+
+> **Operating note:** Bump the dataset version whenever a case is added, removed, or has its `category` or `expected_behavior` changed. Record that version on every evaluation run so a score change can be traced to the agent or to the dataset.
 
 ## From trace to test case: a worked example
 

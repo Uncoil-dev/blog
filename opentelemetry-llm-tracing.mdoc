@@ -57,23 +57,32 @@ const span = tracer.startSpan("agent.run", { attributes: {
 
 The [LLM tracing guide](/blog/llm-tracing-explained) explains the event model, while [AI agent observability](/blog/ai-agent-observability-complete-guide) connects it to cost, quality, and incident response.
 
+{% editorial-panel eyebrow="Operating principle" title="The parent span is the work someone cares about, not the first call you can wrap." body="A successful model call inside a failed workflow stays a successful child while the parent ends as failed or incomplete. That keeps dashboards from reporting health because a provider returned 200." tone="yellow" /%}
+
 ### Choose attributes that answer questions
 
 Useful fields let you compare a failed run with a healthy one: retry count, tool outcome, prompt revision, evaluator result, latency, token usage, and final status. Avoid collecting fields merely because they are available. Every attribute should support an investigation, alert, evaluation, or release decision.
 
 ### Check propagation
 
-Test that context survives async boundaries, queues, tool clients, and retries. A trace that stops at the API edge is not a trace of the agent. Verify parent-child relationships with a small fixture and inspect the rendered result as well as exporter logs.
+Test that context survives async boundaries, queues, tool clients, and retries. {% highlight %}A trace that stops at the API edge is not a trace of the agent.{% /highlight %} Verify parent-child relationships with a small fixture and inspect the rendered result as well as exporter logs.
 
 ### Choose the parent span carefully
 
-The parent span should represent the work a person or upstream system cares about: a support answer, research task, browser journey, or evaluation case. Do not make the model call the parent if tools and retrieval are part of the task. Do not make the HTTP request the parent if the task continues through a queue. Use a stable run identifier and propagate it across the boundaries that make up the work.
+The parent span should represent the work a person or upstream system cares about: a support answer, research task, browser journey, or evaluation case. {% highlight %}Do not make the model call the parent if tools and retrieval are part of the task.{% /highlight %} Do not make the HTTP request the parent if the task continues through a queue. Use a stable run identifier and propagate it across the boundaries that make up the work.
 
 The parent needs a terminal status that reflects the task as well as the last child. A successful model call inside a failed workflow should remain a successful child span while the parent ends as failed or incomplete. This distinction prevents dashboards from reporting a healthy system because a provider returned 200.
 
 ## Build a semantic span vocabulary
 
 Use a small set of names that operators can scan: `agent.run`, `model.call`, `retrieval.query`, `tool.call`, `policy.check`, `approval.wait`, `evaluation.run`, and `agent.finish`. Add stable attributes for workflow, environment, release, model, provider, prompt revision, tool, status, error class, token counts, cost, and retry. Avoid creating a new span name for every prompt template.
+
+| Span name | Attributes to record | Question it answers |
+| --- | --- | --- |
+| `agent.run` | workflow, environment, release, terminal status | Did the task succeed on its own terms? |
+| `model.call` | model, provider, token counts, finish reason, retry | Did generation change with the release? |
+| `tool.call` | tool name, argument class, result status | Did the dependency return what the decision expected? |
+| `evaluation.run` | evaluator name and version, score, review state | Did quality move after the change? |
 
 Keep attributes useful for grouping. Raw prompts, completions, and tool payloads can be sensitive and high-cardinality. Redact before export and store secure references only when the product’s access model supports them. The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) explains how these layers answer different operational questions.
 
@@ -85,9 +94,9 @@ Do not reuse a parent span after its lifecycle has ended. Create a linked contin
 
 ## Instrument model calls without leaking content
 
-Record model and provider, request and response timing, token counts where available, finish reason, tool-call count, retry number, and outcome. Keep prompt revision and output schema version separate. If raw content is retained, apply the same redaction, retention, and access controls as customer data. Observability is not permission to copy every prompt into a broadly visible system.
+Record model and provider, request and response timing, token counts where available, finish reason, tool-call count, retry number, and outcome. Keep prompt revision and output schema version separate. If raw content is retained, apply the same redaction, retention, and access controls as customer data. {% highlight %}Observability is not permission to copy every prompt into a broadly visible system.{% /highlight %}
 
-Capture errors as structured classes: timeout, rate limit, authentication, invalid request, provider error, context limit, validation, and policy. A single `model_error` label cannot guide an operator. Preserve an explanation or provider reference where useful without exposing secrets.
+Capture errors as structured classes: timeout, rate limit, authentication, invalid request, provider error, context limit, validation, and policy. {% highlight %}A single `model_error` label cannot guide an operator.{% /highlight %} Preserve an explanation or provider reference where useful without exposing secrets.
 
 ## Trace retrieval and tools as first-class work
 
@@ -97,7 +106,7 @@ For tools, distinguish client time, network time, server time, and result proces
 
 ## Add evaluation and feedback spans
 
-Quality signals belong on the run that produced the answer. Record evaluator name, version, dataset case, score type, value, status, explanation, and review state. Feedback from a user should link to the same trace or task ID. Do not treat a thumbs-up as a complete quality definition; combine it with deterministic checks and sampled review.
+Quality signals belong on the run that produced the answer. Record evaluator name, version, dataset case, score type, value, status, explanation, and review state. Feedback from a user should link to the same trace or task ID. {% highlight %}Do not treat a thumbs-up as a complete quality definition; combine it with deterministic checks and sampled review.{% /highlight %}
 
 Attaching evaluation to the trace enables release comparisons. A prompt revision can change latency and tool behavior even when the final text looks similar. Prompt versioning in production and [AI agent regression testing](/blog/ai-agent-regression-testing) show how to make those changes visible before and after rollout.
 
@@ -105,7 +114,9 @@ Attaching evaluation to the trace enables release comparisons. A prompt revision
 
 Not every span needs the same retention. Keep compact run metadata longer than sensitive raw content. Sample low-risk successful traces while retaining failures, policy blocks, high-cost outliers, and evaluation disagreements. Make sampling deterministic enough that an investigator can understand why a run was kept or omitted.
 
-Redaction should happen before export and before a value enters an index or cache. Test redaction with realistic nested objects, streamed chunks, error messages, and tool arguments. A field named `input` is not automatically safe; classify content by source and sensitivity.
+Redaction should happen before export and before a value enters an index or cache. Test redaction with realistic nested objects, streamed chunks, error messages, and tool arguments. {% highlight %}A field named `input` is not automatically safe; classify content by source and sensitivity.{% /highlight %}
+
+{% editorial-panel eyebrow="Diagnostic shortcut" title="Test the queue boundary with a fixture, not by reading exporter logs." body="Build one run with a model decision, retrieval hit, tool error, retry, and final stop, then assert the parent-child links survive the async hop." tone="dark" /%}
 
 ## Verify the rendered trace
 
@@ -131,7 +142,7 @@ Keep the canonical source of each fact clear. OpenTelemetry can carry portable c
 - Can an operator inspect a slow and healthy run side by side?
 - Are sampling, retention, dropped spans, and pipeline failure visible?
 
-OpenTelemetry is a foundation, not the finished observability product. The quality of the trace depends on the questions the application needs to answer and the decisions the team makes from the evidence.
+{% highlight %}OpenTelemetry is a foundation, not the finished observability product.{% /highlight %} The quality of the trace depends on the questions the application needs to answer and the decisions the team makes from the evidence.
 ## Frequently asked questions
 
 {% faq-item question="What should I do first?" answer="Start with one real workflow and one user-visible outcome. Write down the boundary, collect the evidence that explains the outcome, and choose a reversible next step before expanding the system." /%}
@@ -139,3 +150,7 @@ OpenTelemetry is a foundation, not the finished observability product. The quali
 {% faq-item question="How do I know whether this is working?" answer="Compare the same task distribution before and after the change. Review quality, latency, cost, failure behavior, and user impact together, and preserve the release or prompt version that produced each result." /%}
 
 {% faq-item question="What is the most common mistake?" answer="Treating a metric, model response, or successful tool call as the outcome. Keep the user task, trace evidence, owner, and bounded response connected so the team can explain and improve the complete workflow." /%}
+
+{% faq-item question="Should the model call or the HTTP request be the parent span?" answer="Neither when the task continues past them. The parent should be the user-visible task, such as a support answer or research run, with the model call and request as children." /%}
+
+{% faq-item question="Which spans should I keep when sampling?" answer="Keep failures, policy blocks, high-cost outliers, and evaluation disagreements, and sample the low-risk successful runs. Make the rule deterministic so an investigator can tell why a run was kept." /%}

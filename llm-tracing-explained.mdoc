@@ -54,13 +54,15 @@ Use **Boundary → Propagate → Annotate → Inspect** as the implementation pa
 
 ## Start with the task, not the provider request
 
-The root of an LLM trace should usually be the task a user or calling system experiences: answer a support question, summarize a document, classify an email, or complete a guarded tool action. A provider request is a child operation inside that task. If the model call becomes the root, the trace loses the retrieval, validation, tool, and approval work that shaped the final result.
+The root of an LLM trace should usually be the task a user or calling system experiences: answer a support question, summarize a document, classify an email, or complete a guarded tool action. A provider request is a child operation inside that task. {% highlight %}If the model call becomes the root, the trace loses the retrieval, validation, tool, and approval work that shaped the final result.{% /highlight %}
 
 ### Define success and the boundary
 
-Write the expected outcome before choosing attributes. “The model returns 200” is an execution result, not a task outcome. A useful outcome might be “the answer cites the supplied policy,” “the record is updated only after approval,” or “the workflow gives a safe fallback when retrieval is empty.” Also name what the trace does not decide. A trace can show that evidence was retrieved; it cannot prove that the evidence was correct without a separate evaluation or review.
+Write the expected outcome before choosing attributes. {% highlight %}“The model returns 200” is an execution result, not a task outcome.{% /highlight %} A useful outcome might be “the answer cites the supplied policy,” “the record is updated only after approval,” or “the workflow gives a safe fallback when retrieval is empty.” Also name what the trace does not decide. A trace can show that evidence was retrieved; it cannot prove that the evidence was correct without a separate evaluation or review.
 
 This outcome-first approach connects naturally to [AI agent monitoring](/blog/ai-agent-observability-complete-guide), where quality, latency, and cost are treated as related signals rather than interchangeable scores.
+
+{% editorial-panel eyebrow="Operating principle" title="The task is the root, and the provider request is one child inside it." body="Rooting the trace at the model call hides the retrieval, validation, tool, and approval work that shaped the result. Start from the outcome the user experiences." tone="yellow" /%}
 
 ## Propagate context across every handoff
 
@@ -68,7 +70,7 @@ An end-to-end trace breaks when the identifier stops at the HTTP boundary. Prese
 
 ### Keep retries distinct
 
-Do not overwrite a failed model attempt with the successful retry. Record each attempt as a child span and add the retry reason, attempt number, and terminal status. This makes it possible to distinguish a transient provider failure from a prompt or schema problem that every attempt repeats.
+{% highlight %}Do not overwrite a failed model attempt with the successful retry.{% /highlight %} Record each attempt as a child span and add the retry reason, attempt number, and terminal status. This makes it possible to distinguish a transient provider failure from a prompt or schema problem that every attempt repeats.
 
 ### Keep tool work inside the narrative
 
@@ -78,7 +80,7 @@ A tool span should identify the operation as well as the SDK method. Capture the
 
 ## Model spans around decisions
 
-Useful spans correspond to work that changes the task: retrieval, model generation, tool selection, validation, retry, approval, and finalization. Avoid creating a span for every helper function. Too much implementation detail makes the consequential transition harder to see.
+Useful spans correspond to work that changes the task: retrieval, model generation, tool selection, validation, retry, approval, and finalization. {% highlight %}Avoid creating a span for every helper function.{% /highlight %} Too much implementation detail makes the consequential transition harder to see.
 
 | Span | Record | Diagnostic question |
 | --- | --- | --- |
@@ -123,17 +125,19 @@ When an incident starts, compare a failing run with a representative successful 
 3. Was the divergence caused by input, context, dependency, policy, or code?
 4. What reversible action belongs to the named owner?
 
-The first divergence is a useful hypothesis, not automatic proof. A missing retrieval result may be the cause, or it may be a symptom of a changed query. Confirm the explanation with a fixture, evaluation, replay, or sampled review before changing production behavior. [Debugging AI agents in production](/blog/debug-ai-agents-in-production) provides the follow-up investigation pattern; use the trace to narrow the question before reaching for a prompt rewrite.
+{% highlight %}The first divergence is a useful hypothesis, not automatic proof.{% /highlight %} A missing retrieval result may be the cause, or it may be a symptom of a changed query. Confirm the explanation with a fixture, evaluation, replay, or sampled review before changing production behavior. [Debugging AI agents in production](/blog/debug-ai-agents-in-production) provides the follow-up investigation pattern; use the trace to narrow the question before reaching for a prompt rewrite.
 
 ### Know what tracing cannot answer
 
-Tracing can show what the system observed and did. It cannot establish factual correctness, fairness, or user satisfaction by itself. Those require evaluations, review, product feedback, or domain-specific checks. It can also expose sensitive data if instrumentation is careless. Treat telemetry as an access-controlled product surface with its own threat model and retention decision.
+Tracing can show what the system observed and did. It cannot establish factual correctness, fairness, or user satisfaction by itself. Those require evaluations, review, product feedback, or domain-specific checks. It can also expose sensitive data if instrumentation is careless. {% highlight %}Treat telemetry as an access-controlled product surface with its own threat model and retention decision.{% /highlight %}
 
 > **Ownership note:** Every important trace signal needs a consumer and a response. If nobody can act on a field, do not make it part of the first instrumentation pass.
 
+{% editorial-panel eyebrow="Diagnostic shortcut" title="Compare the failing run with a known-good run before reading any single span." body="The first span that diverges from the healthy path is your hypothesis. Confirm it with a fixture, replay, or sampled review before changing production behavior." tone="dark" /%}
+
 ## Put tracing into the release loop
 
-Choose one workflow and collect a small sample of traces before expanding coverage. Mark the release, prompt, model, tool, and evaluator versions needed for comparison. Turn a confirmed failure into a regression case or runbook change, then observe the same outcome after the fix. A trace becomes operationally valuable when it shortens that loop from report to explanation to test.
+Choose one workflow and collect a small sample of traces before expanding coverage. Mark the release, prompt, model, tool, and evaluator versions needed for comparison. Turn a confirmed failure into a regression case or runbook change, then observe the same outcome after the fix. {% highlight %}A trace becomes operationally valuable when it shortens that loop from report to explanation to test.{% /highlight %}
 
 ### A practical checklist
 
@@ -159,3 +163,7 @@ Pick one workflow this week and instrument the path from task start to terminal 
 {% faq-item question="How many spans are enough?" answer="Enough to distinguish consequential decisions, dependencies, validations, retries, and terminal outcomes. Start with a small representative workflow and add detail when a real investigation cannot explain a difference." /%}
 
 {% faq-item question="Are logs and traces interchangeable?" answer="No. Logs record events; traces preserve causal relationships among operations. A production investigation often needs both, plus evaluations or human review to judge the final outcome." /%}
+
+{% faq-item question="Should traces store full prompts and responses?" answer="Only when the access, redaction, and retention rules for that data are decided first. Many investigations are answered by prompt revision, input class, and a redacted outcome summary." /%}
+
+{% faq-item question="How should a retried model call appear in a trace?" answer="As a separate child span for each attempt, with the retry reason, attempt number, and terminal status. Overwriting the failure with the retry hides whether the problem repeats across attempts." /%}
