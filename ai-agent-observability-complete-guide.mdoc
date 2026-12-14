@@ -164,7 +164,7 @@ Uncoil lets you attach feedback and scores to a trace, described in [feedback an
 
 Evals answer a question traces cannot: is this change better or worse than the last one? You run the agent against a fixed set of cases, score the results, and compare scores across versions.
 
-The cases should come from real traffic. Every bad run you debug is a candidate: add its input and the behavior you expected, and the same failure cannot return unnoticed. The practical steps are in the [AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide), and the regression side in [AI agent regression testing](/blog/ai-agent-regression-testing).
+The cases should come from real traffic. Every bad run you debug is a candidate: add its input and the behavior you expected, and the same failure cannot return unnoticed. The practical steps are in the [AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide), and the regression side in [AI agent regression testing](/blog/ai-agent-regression-testing). To turn saved runs into a case set, read [building evaluation datasets](/blog/ai-agent-evaluation-datasets).
 
 ### Keep evals honest
 
@@ -246,6 +246,8 @@ Then send the alert where its response belongs:
 | Release note on the chart | The change was expected after a planned release | Compare against the agreed baseline and stop condition |
 | Mute with an end date | Maintenance or a known provider issue explains it | Record why, who owns it and when the mute ends |
 
+Slow changes rarely cross a single threshold, so [AI agent drift detection](/blog/ai-agent-drift-detection) covers how to spot them. When the first action is a roll back, [agent rollback strategies](/blog/agent-deployment-rollback-strategies) shows how to plan one before you need it.
+
 Check every few weeks which alerts led to a change and which were ignored. Group alerts that share a cause, so one provider outage sends one page instead of a hundred, and delete the ones nobody acts on.
 
 ### Fail open
@@ -309,6 +311,8 @@ Ask one question: who owns the glue code, and do they have time to keep owning i
 ## Choosing tools without buying a platform too early
 
 You can start with open standards and a small amount of code. OpenTelemetry gives you a vendor-neutral way to emit spans, and many frameworks already instrument themselves. Move to a dedicated tool when you need the things a generic backend does not do well: reading model inputs and outputs as a conversation, grouping failures, scoring runs and comparing releases.
+
+If your team already runs Datadog or Arize Phoenix, [Uncoil vs Datadog LLM Observability](/compare/datadog) and [Uncoil vs Arize Phoenix](/compare/arize-phoenix) show where each one fits.
 
 Choose on the rung you need next, not the one you hope to reach someday. Match each tool to a rung in the ladder above: logs and traces first, then outcomes, evals and control.
 

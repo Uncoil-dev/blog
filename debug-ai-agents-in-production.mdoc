@@ -110,6 +110,8 @@ Find a known-good case from the same workflow, task class, and release whenever 
 | Same path, slower result | Retry, provider, queue, or critical-path latency | Inspect child-span timing and deadlines |
 | Action changed external state | Missing authority or idempotency boundary | Review precondition, approval, and postcondition |
 
+When the difference sits in a tool call, [tool calling reliability](/blog/tool-calling-reliability) lists the checks for arguments and responses. When a model reply breaks its expected shape, [structured outputs for AI agents](/blog/structured-outputs-ai-agents) covers the fixes.
+
 Avoid the attractive explanation that is easiest to edit. The RAG evaluation guide shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
 
 ## 4. Classify the mechanism and choose the correction
