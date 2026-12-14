@@ -20,7 +20,7 @@ heroImage:
   hero: /media/debug-ai-agents-in-production-hero.svg
   og: /media/debug-ai-agents-in-production-hero.svg
 seo:
-  metaTitle: "Debug AI agents in production: a 6-step workflow"
+  metaTitle: "Debug AI agents in production: trace each trajectory"
   metaDescription: "How to debug AI agents in production: reconstruct the failed run from its trace, isolate the cause, fix it and prove the fix. A step-by-step incident workflow."
   image:
     src: /media/debug-ai-agents-in-production-hero.svg
@@ -69,7 +69,7 @@ The AI agent reliability guide covers bounded retries and terminal states. Conta
 
 ## 2. Reconstruct the execution timeline
 
-Open the parent task as well as the last model response. Preserve the user request or input class, expected outcome, release and prompt versions, retrieved evidence, model calls, tool requests and responses, validation, retries, approvals, timing, final state, and user effect. Redact secrets and use protected references for sensitive content.
+Open the parent task as well as the last model response. You are rebuilding the agent's trajectory: each multi-step decision, in the order it happened. Preserve the user request or input class, expected outcome, release and prompt versions, retrieved evidence, model calls, tool requests and responses, validation, retries, approvals, timing, final state, and user effect. Redact secrets and use protected references for sensitive content.
 
 | Timeline question | Evidence to open |
 | --- | --- |
@@ -78,7 +78,7 @@ Open the parent task as well as the last model response. Preserve the user reque
 | What context was available? | Source IDs, versions, tool results, permissions, prompt/model markers |
 | What did the user receive or experience? | Terminal status, response, fallback, action result, correction |
 
-The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) describes the evidence model. A trace is useful when it shortens the path from user effect to an owned hypothesis; collecting more unstructured logs is not the same as reconstructing a run.
+The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) describes the evidence model behind agent tracing. A trace is useful when it shortens the path from user effect to an owned hypothesis; collecting more unstructured logs is not the same as reconstructing a run.
 
 ![Incident path from the user-visible failure through the run, first divergence, mechanism, and verified correction](/media/debug-ai-agents-in-production-investigation-path.svg)
 
