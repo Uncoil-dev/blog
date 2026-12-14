@@ -60,7 +60,7 @@ Most teams stall at rung 1 or 2. They can see that something happened, but not w
 
 ## What agent observability is, and what it is not
 
-Observability comes from systems engineering. A system is observable when you can explain its internal state from the outputs it produces. For an agent, the internal state is the chain of decisions: what it read, what it chose, what it called and what it did with the result. The outputs you need to keep are therefore traces as well as logs.
+Observability comes from systems engineering. A system is observable when you can explain its internal state from the outputs it produces. For an agent workflow, the internal state is the chain of decisions: what it read, what it chose, what it called and what it did with the result. The outputs you need to keep are therefore traces as well as logs.
 
 That definition draws a few useful boundaries.
 
@@ -136,7 +136,7 @@ If you already use the OpenAI or Anthropic client, or LangGraph, you can wrap th
 
 ### Read a trace like a story
 
-Open a failed run and read it from the first span, not the last. The last span shows the symptom. The first span where reality and expectation diverge shows the cause. Typical first divergences are a retrieval that returned the wrong document, a tool that returned an empty result the model then ignored, and a model call that received a truncated prompt.
+For root cause analysis, open a failed run and read it from the first span, not the last. The last span shows the symptom. The first span where reality and expectation diverge shows the cause. Typical first divergences are a retrieval that returned the wrong document, a tool that returned an empty result the model then ignored, and a model call that received a truncated prompt.
 
 The [guide to debugging AI agents in production](/blog/debug-ai-agents-in-production) turns this into a repeatable incident workflow. The anatomy of an Uncoil trace is also laid out in [trace anatomy](/docs/trace-anatomy).
 
@@ -284,7 +284,7 @@ Keep both layers. A run can show status 200, normal latency and a wrong answer. 
 
 ## What to put on an agent dashboard
 
-A dashboard that shows everything shows nothing. Use three tiers, each with one job.
+A dashboard that shows everything shows nothing. Use three tiers, each with one job, so agent performance is readable at a glance.
 
 | Tier | Question | What belongs here |
 | --- | --- | --- |
@@ -310,7 +310,7 @@ Ask one question: who owns the glue code, and do they have time to keep owning i
 
 ## Choosing tools without buying a platform too early
 
-You can start with open standards and a small amount of code. OpenTelemetry gives you a vendor-neutral way to emit spans, and many frameworks already instrument themselves. Move to a dedicated tool when you need the things a generic backend does not do well: reading model inputs and outputs as a conversation, grouping failures, scoring runs and comparing releases.
+You can start with open standards and a small amount of code. OpenTelemetry gives you a vendor-neutral way to emit spans, and many agentic frameworks already instrument themselves. Move to dedicated observability tools when you need the things a generic backend does not do well: reading model inputs and outputs as a conversation, grouping failures, scoring runs and comparing releases.
 
 If your team already runs Datadog or Arize Phoenix, [Uncoil vs Datadog LLM Observability](/compare/datadog) and [Uncoil vs Arize Phoenix](/compare/arize-phoenix) show where each one fits.
 
