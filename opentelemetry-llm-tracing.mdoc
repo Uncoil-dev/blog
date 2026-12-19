@@ -127,7 +127,7 @@ Use a small fixture with a model decision, retrieval hit, tool error, retry, and
 
 ### What a real exporter sent us
 
-On December 12, 2026 we pointed LiteLLM's `otel` callback at Uncoil and read what arrived. A few things in it are worth checking with any exporter you adopt:
+On December 12, 2026 we pointed LiteLLM's `otel` callback at Uncoil (AI agent tracing for developers) and read what arrived. A few things in it are worth checking with any exporter you adopt:
 
 - LiteLLM adds `/v1/traces` to the endpoint you give it and sends protobuf, not JSON. A receiver that only reads JSON drops everything without an error you will notice.
 - The auth header is set as `Authorization=Bearer <key>`, with a real space after `Bearer`. Copying it from a config that lost the space gives a 401.
