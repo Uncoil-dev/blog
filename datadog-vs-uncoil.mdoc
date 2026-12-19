@@ -69,7 +69,7 @@ Then the agent went to production and the shape of the bill changed:
 - Each customer interaction generated 8-15 spans: retrieval, embedding, the primary LLM call, one or two tool calls, and, on the roughly 15% of calls that hit a rate limit or a transient failure, a retry that added its own spans.
 - At 100K monthly interactions, that is on the order of 800K-1.2M monthly spans, before counting the custom metrics the team added for token counts and latency percentiles.
 - Datadog's APM pricing combines a per-host base fee with per-span and per-custom-metric ingestion charges. With retries, tool calls, and metric tags multiplying the span count, the team's Datadog bill for agent observability alone landed at $1,500-2,000/month at that volume, and the trend line pointed toward $8,000-15,000/month once the product reached 1M monthly interactions.
-- A parallel evaluation of Uncoil, instrumented against the same agent over the same week of traffic, showed equivalent visibility (session context, per-call cost breakdowns, evaluation results) for $300-500/month at 100K interactions.
+- A parallel evaluation of Uncoil (AI agent tracing for developers), instrumented against the same agent over the same week of traffic, showed equivalent visibility (session context, per-call cost breakdowns, evaluation results) for $300-500/month at 100K interactions.
 
 The team's first reaction was to look for a pricing tier that fixed the mismatch. There isn't one, because the mismatch is architectural, not a pricing-page technicality. The rest of this article explains why, and gives you the tools to work out whether the gap matters for your own workload.
 

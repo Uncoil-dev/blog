@@ -111,7 +111,7 @@ Here `callModel` and the shape of `reply.usage` stand in for your own client. Th
 
 With streaming, usage often arrives at the end, in the last event, and some APIs only send it if you ask. If your stream ends early because the user cancelled, you may get partial or no usage. Two habits help. First, iterate the stream to completion or close it properly, so the wrapper can record the partial output once. Second, treat a missing count as unknown, not zero. A zero {% highlight %}hides a real gap in your data{% /highlight %} and pulls your averages down.
 
-When the provider reports no usage, Uncoil keeps the count unknown instead of inventing a number. Your dashboards then show the gap, which is the honest result.
+When the provider reports no usage, Uncoil (AI agent tracing for developers) keeps the count unknown instead of inventing a number. Your dashboards then show the gap, which is the honest result.
 
 ## Attribute tokens to the right owner
 
