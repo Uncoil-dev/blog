@@ -14,7 +14,6 @@ tags:
   - LLM tracing
 relatedPosts:
   - ai-agent-observability-complete-guide
-  - ai-agent-evaluation-practical-guide
 heroImage:
   src: /media/langfuse-vs-uncoil-hero.svg
   alt: "Architecture split diagram showing Langfuse's self-hosted stack of ingestion servers, Postgres, and Redis on the left against Uncoil's single managed platform box on the right, with a bottom stat strip comparing 9-week versus 2-3-day time to production"
@@ -158,7 +157,7 @@ This is the honest asymmetry: at moderate scale, Uncoil's all-in-one model wins 
 
 {% highlight %}Evaluation is where the gap between these two products is most decisive. Langfuse's evaluation is a capability you build using their trace API as a foundation. Uncoil's evaluation is a product you use directly. Neither is inherently wrong, but they imply very different engineering investments before you get your first quality gate.{% /highlight %}
 
-If your evaluation logic is genuinely specialized (a proprietary scoring model, a domain-specific rubric that doesn't map to "exact match" or "LLM judge") Langfuse's open API is an asset, not a gap; you were going to build custom tooling regardless of platform. If your evaluation needs are the common ones (does the output match expected behavior, did quality regress, which prompt version performs better), building that from scratch in Langfuse is largely reinventing what Uncoil already ships. The [practical guide to agent evaluation](/blog/ai-agent-evaluation-practical-guide) covers how to design test cases and interpret results in more depth, independent of which platform runs them.
+If your evaluation logic is genuinely specialized (a proprietary scoring model, a domain-specific rubric that doesn't map to "exact match" or "LLM judge") Langfuse's open API is an asset, not a gap; you were going to build custom tooling regardless of platform. If your evaluation needs are the common ones (does the output match expected behavior, did quality regress, which prompt version performs better), building that from scratch in Langfuse is largely reinventing what Uncoil already ships.
 
 ### Cost tracking and analysis
 

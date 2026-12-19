@@ -12,7 +12,7 @@ tags:
   - debugging
   - AI agents
   - incident response
-relatedPosts: [ai-agent-observability-complete-guide, ai-agent-evaluation-practical-guide]
+relatedPosts: [ai-agent-observability-complete-guide]
 heroImage:
   src: /media/debug-ai-agents-in-production-hero.svg
   alt: "Five connected steps for diagnosing an AI agent incident: stabilize, reconstruct, compare, correct, and verify."
@@ -110,7 +110,7 @@ Find a known-good case from the same workflow, task class, and release whenever 
 | Same path, slower result | Retry, provider, queue, or critical-path latency | Inspect child-span timing and deadlines |
 | Action changed external state | Missing authority or idempotency boundary | Review precondition, approval, and postcondition |
 
-When the difference sits in a tool call, [tool calling reliability](/blog/tool-calling-reliability) lists the checks for arguments and responses. When a model reply breaks its expected shape, [structured outputs for AI agents](/blog/structured-outputs-ai-agents) covers the fixes.
+When the difference sits in a tool call, check the arguments and the response of that call first. When a model reply breaks its expected shape, check the schema the reply was asked to follow.
 
 Avoid the attractive explanation that is easiest to edit. The RAG evaluation guide shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
 
@@ -137,7 +137,7 @@ Replay the original case with the corrected version, then test neighboring cases
 
 After release, watch the signal that exposed the incident for a defined observation window. Preserve the candidate and baseline versions, cohort, sample rule, and rollback condition. If the result improves one dimension while harming another, record the trade-off and decide whether the exposure remains appropriate.
 
-The [AI agent testing guide](/blog/ai-agent-evaluation-practical-guide) explains how to turn the confirmed mechanism into the lowest useful durable test. The best incident review ends with a new test, contract, alert, runbook step, or explicit risk decision.
+Turn the confirmed mechanism into the lowest useful durable test. The best incident review ends with a new test, contract, alert, runbook step, or explicit risk decision.
 
 ## 6. Turn the mechanism into a regression case
 
