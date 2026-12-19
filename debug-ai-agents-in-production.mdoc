@@ -110,7 +110,7 @@ Find a known-good case from the same workflow, task class, and release whenever 
 | Same path, slower result | Retry, provider, queue, or critical-path latency | Inspect child-span timing and deadlines |
 | Action changed external state | Missing authority or idempotency boundary | Review precondition, approval, and postcondition |
 
-When the difference sits in a tool call, check the arguments and the response of that call first. When a model reply breaks its expected shape, check the schema the reply was asked to follow.
+If the run was expensive as well as wrong, [track the token cost per run](/blog/how-to-track-llm-token-usage) and [trace each node](/blog/trace-langgraph-agents) of a LangGraph agent. When the difference sits in a tool call, check the arguments and the response of that call first. When a model reply breaks its expected shape, check the schema the reply was asked to follow.
 
 Avoid the attractive explanation that is easiest to edit. The RAG evaluation guide shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
 

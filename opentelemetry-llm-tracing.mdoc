@@ -56,7 +56,7 @@ const span = tracer.startSpan("agent.run", { attributes: {
 } });
 ```
 
-[AI agent observability](/blog/ai-agent-observability-complete-guide) connects it to cost, quality, and incident response.
+[Tracing a LangGraph agent](/blog/trace-langgraph-agents) shows the same spans in a real graph, and [AI agent observability](/blog/ai-agent-observability-complete-guide) connects it to cost, quality, and incident response.
 
 {% editorial-panel eyebrow="Operating principle" title="The parent span is the work someone cares about, not the first call you can wrap." body="A successful model call inside a failed workflow stays a successful child while the parent ends as failed or incomplete. That keeps dashboards from reporting health because a provider returned 200." tone="yellow" /%}
 

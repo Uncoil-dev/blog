@@ -281,7 +281,7 @@ The fix is to return snippets plus an identifier, and let the model fetch the fu
 
 {% editorial-panel eyebrow="Decision room" title="Capture first, optimize second, and never guess a count." body="Record provider usage on every model call, attribute it to runs and releases, and look at medians and tails. Fix the biggest source of growth, then re-measure. Leave unknown values unknown." tone="dark" /%}
 
-If you are starting from nothing, wrap your provider client or add `step.set` to your model spans, run twenty realistic tasks, and look at the median and the longest run. That alone usually reveals the first fix. If cost is the real concern, record model, prompt version and cost on each span before you cut anything, so that savings do not turn into regressions.
+When a run costs far more than the median, [debug that run in production](/blog/debug-ai-agents-in-production) before you cut anything. The [complete guide to AI agent observability](/blog/ai-agent-observability-complete-guide) covers what else to record on each run. If you are starting from nothing, wrap your provider client or add `step.set` to your model spans, run twenty realistic tasks, and look at the median and the longest run. That alone usually reveals the first fix. If cost is the real concern, record model, prompt version and cost on each span before you cut anything, so that savings do not turn into regressions.
 
 ## Checklist for reliable token tracking
 
