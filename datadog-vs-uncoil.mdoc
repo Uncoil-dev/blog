@@ -15,8 +15,6 @@ tags:
   - agent-observability
 relatedPosts:
   - ai-agent-observability-complete-guide
-  - ai-agent-evaluation-practical-guide
-  - llm-tracing-explained
   - debug-ai-agents-in-production
 heroImage:
   src: /media/datadog-vs-uncoil-cost-at-scale.svg
@@ -356,7 +354,7 @@ Use the table below alongside the spectrum diagram above. Estimate what share of
 | 70-90% | Uncoil, unless compliance overrides | Agent traffic dominates; per-trace billing and built-in evaluation compound in your favor. Confirm data residency requirements first. |
 | Over 90% | Uncoil | Agent-first or agent-only product. The Datadog cost curve and the missing evaluation tooling both work against you at this share. |
 
-{% highlight %}Two overrides sit outside the workload-share calculation entirely: a hard on-prem or data-residency requirement points to Datadog regardless of agent share, and a hard requirement for built-in agent evaluation without a separate tool points to Uncoil regardless of share.{% /highlight %} If your team is building the operating model for this decision from scratch, the [practical guide to AI agent evaluation](/blog/ai-agent-evaluation-practical-guide) is a useful companion for scoping what "built-in evaluation" needs to cover before you compare vendors on it.
+{% highlight %}Two overrides sit outside the workload-share calculation entirely: a hard on-prem or data-residency requirement points to Datadog regardless of agent share, and a hard requirement for built-in agent evaluation without a separate tool points to Uncoil regardless of share.{% /highlight %} For the cost side of that split, see [how to track LLM token usage](/blog/how-to-track-llm-token-usage).
 
 {% editorial-panel eyebrow="Decision framework" title="Choose based on your operating model, not brand familiarity." body="Datadog wins when existing infrastructure investment, full-stack correlation, or compliance deployment options outweigh a higher agent-specific bill. Uncoil wins when agent workload share, integrated evaluation, and cost efficiency are the priority. If you are building agent-first, Uncoil's trace-native billing and evaluation compound over time: faster iteration, lower cost per interaction, and evaluation results that live next to the traces that produced them." tone="paper" /%}
 

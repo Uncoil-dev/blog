@@ -228,7 +228,7 @@ When trace volume exceeds quota, the instinctive response is to sample: capture 
 - When production breaks, the traces you need to diagnose it are, by definition, the tail, and the tail is what sampling cuts first.
 - If a provider's model update degrades quality only for long-context requests, that degradation is invisible in a sample that doesn't preferentially capture long-context traces.
 
-Sophisticated teams build smarter sampling: always capture errors, always capture high-cost requests, sample only the boring middle. That's a legitimate engineering response, but it's also weeks of engineering time spent solving a pricing problem instead of a product problem. For a deeper look at the broader discipline of separating genuine cost control from accidental quality loss, see [AI agent regression testing](/blog/ai-agent-regression-testing), which shows how to prove a cut did not lower quality: the same principle that applies to token spend applies to trace sampling: cuts that are invisible until they cost you an incident are not free.
+Sophisticated teams build smarter sampling: always capture errors, always capture high-cost requests, sample only the boring middle. That's a legitimate engineering response, but it's also weeks of engineering time spent solving a pricing problem instead of a product problem. The same principle that applies to token spend applies to trace sampling: cuts that are invisible until they cost you an incident are not free.
 
 ### Cost predictability and the viral-traffic problem
 
@@ -294,6 +294,7 @@ If the math above points toward switching, the migration itself is more mechanic
 - [ ] Weigh the non-cost factors honestly: LangChain fit, prompt-versioning needs, on-prem or data-residency requirements.
 - [ ] If switching, plan the parallel-run window, alert rebuild, and historical-data decision before touching the cutover date.
 - [ ] Bring finance and procurement into the decision with the actual 12-month number, not the current month's invoice.
+- [ ] Read [how to track LLM token usage](/blog/how-to-track-llm-token-usage) and the [complete guide to agent observability](/blog/ai-agent-observability-complete-guide) before you price any tool.
 
 ## Frequently asked questions
 

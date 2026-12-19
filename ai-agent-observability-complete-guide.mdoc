@@ -12,7 +12,7 @@ tags:
   - AI agents
   - observability
   - production AI
-relatedPosts: [llm-tracing-explained, debug-ai-agents-in-production, ai-agent-trace-schema]
+relatedPosts: [debug-ai-agents-in-production]
 heroImage:
   src: /media/organic-series/ai-agent-observability-complete-guide.jpg
   alt: A rack of servers in a dark server room
@@ -95,7 +95,7 @@ A span is useful when another person can read it without asking you anything. At
 - for model calls, the **model name, input tokens, output tokens and cost**;
 - the **release or version** that produced it, so you can compare before and after.
 
-Deep detail on the schema lives in [the AI agent trace schema](/blog/ai-agent-trace-schema), and the propagation rules in [LLM tracing explained](/blog/llm-tracing-explained). Here is what the minimum looks like with the Uncoil TypeScript SDK. The names come from the [TypeScript SDK reference](/docs/typescript).
+Two worked examples: [tracing a LangGraph agent](/blog/trace-langgraph-agents) and [tracking token cost per run](/blog/how-to-track-llm-token-usage). Here is what the minimum looks like with the Uncoil TypeScript SDK. The names come from the [TypeScript SDK reference](/docs/typescript).
 
 ```ts
 import { observe, span, traceAgent } from "@uncoil.dev/sdk";
@@ -164,7 +164,7 @@ Uncoil lets you attach feedback and scores to a trace, described in [feedback an
 
 Evals answer a question traces cannot: is this change better or worse than the last one? You run the agent against a fixed set of cases, score the results, and compare scores across versions.
 
-The cases should come from real traffic. Every bad run you debug is a candidate: add its input and the behavior you expected, and the same failure cannot return unnoticed. The practical steps are in the [AI agent evaluation guide](/blog/ai-agent-evaluation-practical-guide), and the regression side in [AI agent regression testing](/blog/ai-agent-regression-testing). To turn saved runs into a case set, read [building evaluation datasets](/blog/ai-agent-evaluation-datasets).
+The cases should come from real traffic. Every bad run you debug is a candidate: add its input and the behavior you expected, and the same failure cannot return unnoticed. Save each one as a test case and replay the set before every release.
 
 ### Keep evals honest
 
@@ -246,7 +246,7 @@ Then send the alert where its response belongs:
 | Release note on the chart | The change was expected after a planned release | Compare against the agreed baseline and stop condition |
 | Mute with an end date | Maintenance or a known provider issue explains it | Record why, who owns it and when the mute ends |
 
-Slow changes rarely cross a single threshold, so [AI agent drift detection](/blog/ai-agent-drift-detection) covers how to spot them. When the first action is a roll back, [agent rollback strategies](/blog/agent-deployment-rollback-strategies) shows how to plan one before you need it.
+Slow changes rarely cross a single threshold, so compare weekly medians for cost, steps and error rate instead of waiting for an alert.
 
 Check every few weeks which alerts led to a change and which were ignored. Group alerts that share a cause, so one provider outage sends one page instead of a hundred, and delete the ones nobody acts on.
 

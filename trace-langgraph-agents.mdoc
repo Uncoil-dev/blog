@@ -8,7 +8,7 @@ author: Kristoffer Bon
 draft: false
 categories: [engineering]
 tags: [LangGraph, agent tracing, LLM observability, TypeScript, Python]
-relatedPosts: [llm-tracing-explained, ai-agent-trace-schema, ai-agent-observability-complete-guide]
+relatedPosts: [ai-agent-observability-complete-guide]
 heroImage:
   src: /media/trace-langgraph-agents-hero.svg
   alt: A graph run branching into plan, search and answer nodes with model and tool spans beneath
@@ -258,7 +258,7 @@ Median latency barely changes, because most runs were fine. The 90th percentile 
 
 {% editorial-panel eyebrow="Decision room" title="Start with one handler and one real run." body="Add the handler, run five realistic tasks, and open the longest. You will learn more from that single tree than from any amount of reading about the graph." tone="dark" /%}
 
-If you are starting from zero, the [LangGraph setup page](/integrations/langgraph) and the [quickstart](/docs/quickstart) get a first trace in minutes, and [LLM tracing explained](/blog/llm-tracing-explained) covers the concepts behind spans and runs. If your agent already runs in production, add the handler behind a flag, compare a day of traces with your current logs, and use the loop table above to look for the first long-tail run.
+If you are starting from zero, the [LangGraph setup page](/integrations/langgraph) and the [quickstart](/docs/quickstart) get a first trace in minutes. If your agent already runs in production, add the handler behind a flag, compare a day of traces with your current logs, and use the loop table above to look for the first long-tail run.
 
 ## Checklist for tracing a LangGraph agent
 
