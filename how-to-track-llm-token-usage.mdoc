@@ -13,7 +13,7 @@ heroImage:
   alt: A receipt-style token ledger listing three model calls and one tool call with a yellow run total
 seo:
   metaTitle: "How to Track AI Agent Costs: Per Run, Ticket and Customer"
-  metaDescription: Track AI agent costs and token usage per run, per support ticket and per customer, with retries counted. Where the numbers come from and how to record them.
+  metaDescription: Track AI agent costs and token usage per run, per support ticket and per customer, with retries counted, and how Uncoil records them when usage is missing.
 ---
 
 {% trace-scenario title="The mystery spike" prompt="Token use doubles on Tuesday, but request volume is flat and no prompt changed. Where do you look first?" outcome="Look at tokens per call by run position. Flat volume with doubled tokens usually means history, retrieval or tool results grew inside long runs, or a loop is taking more turns. Compare the longest runs from Monday and Tuesday before touching the prompt." /%}
