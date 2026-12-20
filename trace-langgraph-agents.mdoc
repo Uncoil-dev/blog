@@ -14,7 +14,7 @@ heroImage:
   alt: A graph run branching into plan, search and answer nodes with model and tool spans beneath
 seo:
   metaTitle: How to Trace LangGraph Agents (Nodes, Tools, Model Calls)
-  metaDescription: Trace a LangGraph agent with one callback handler. See each node, tool call and model call in a single timeline, and avoid double counting and hidden loops.
+  metaDescription: Trace a LangGraph agent with one Uncoil callback handler. See each node, tool call and model call in one timeline, without double counting or hidden loops.
 ---
 
 {% trace-scenario title="The agent that will not stop" prompt="A LangGraph agent sometimes takes 14 turns on a task that usually takes 3. The final answer is still correct. What does the trace need to show you to find out why?" outcome="It needs each turn as a repeated agent-to-tools branch, with the tool input and output on every pass. If the tool keeps returning the same result, the loop condition never sees progress. If the tool output differs but the model keeps asking, the stopping rule is the problem. Without per-turn spans you only see a slow run." /%}
