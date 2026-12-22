@@ -247,7 +247,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 - Native evaluation framework: define test cases, run evaluations against production or staged traffic, and track results over time.
 - Evaluation results linked directly to the traces and sessions that produced them.
 - Automated regression detection across prompt or model versions.
-- An estimate on each run of what the same tokens would cost on cheaper models, at list price.
+- Cost-optimization recommendations based on token usage and model choice, surfaced alongside evaluation results.
 
 **Winner:** Uncoil. Evaluation is a first-class, built-in capability; on Datadog it is an entirely separate project. For teams that want a deeper look at how evaluation fits into an agent's production lifecycle, the [complete guide to AI agent observability](/blog/ai-agent-observability-complete-guide) covers where evaluation sits relative to tracing and monitoring.
 
@@ -261,7 +261,7 @@ Two adjustments matter in practice. First, retries inflate span count disproport
 **Uncoil:**
 - Real-time cost breakdown per call, per model, and per provider, without custom dashboard work.
 - Integrated, maintained provider pricing across OpenAI, Anthropic, and other major model providers.
-- Cost-optimization dashboards covering token use and cost per model.
+- Cost-optimization dashboards covering token efficiency, model-choice impact, and routing recommendations.
 - Cost per interaction visible immediately, not reconstructed after the fact.
 
 **Winner:** Uncoil. Integrated cost tracking ships by default; on Datadog it is a build-and-maintain project on top of the observability platform itself.
