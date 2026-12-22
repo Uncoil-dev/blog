@@ -35,7 +35,7 @@ draft: true
 
 Your team is evaluating LLM observability tools and wondering: is an open-source cost-tracking solution like LangWatch enough, or should you adopt a commercial platform with built-in evaluation and experiment tracking?
 
-LangWatch gives you {% highlight %}cost transparency without vendor lock-in{% /highlight %}. It's self-hosted, built for teams that own their infrastructure and want granular cost attribution down to the individual request. Uncoil adds a managed layer on top of cost tracking: {% highlight %}evaluation workflows, A/B experiment runners, and quality scoring{% /highlight %} built into the platform itself, with no separate service to deploy.
+LangWatch gives you {% highlight %}cost transparency without vendor lock-in{% /highlight %}. It's self-hosted, built for teams that own their infrastructure and want granular cost attribution down to the individual request. Uncoil adds a managed layer on top of cost tracking: {% highlight %}evaluation workflows, an experiment runner, and quality scoring{% /highlight %} built into the platform itself, with no separate service to deploy.
 
 The decision hinges on whether your primary need is cost visibility alone, or whether you also need structured evaluation and experimentation to improve model outputs. It also hinges on something teams underweight early: who owns the operational burden of running the observability layer itself, and what that burden costs in engineering hours once volume climbs.
 
@@ -92,7 +92,7 @@ Uncoil bundles cost tracking with a {% highlight %}managed evaluation platform{%
 
 **Built-in evaluation workflows.** Define scorers (LLM-based, rule-based, or custom function scorers) once, then run them across your traces automatically. Track quality metrics over time. Uncoil scores every trace in real time, and lets you backfill scores against historical traces when you add a new scorer, so you don't lose the ability to evaluate last month's traffic just because the scorer didn't exist yet.
 
-**Experiment tracking and routing.** Run A/B tests natively. Split traffic between two prompts or models, measure quality and cost tradeoffs, and route production traffic to the winner. All managed through the platform UI, with statistical significance tracked automatically rather than hand-rolled in a notebook.
+**Experiment tracking.** Run two prompt versions or models on the same dataset and compare quality and cost row by row in the platform UI. Uncoil does not split live traffic or test for statistical significance.
 
 **Quality dashboards.** Track quality scores (accuracy, relevance, hallucination risk) alongside costs. See when a cost optimization accidentally degraded quality. The two numbers live on the same chart, not in two different systems you have to mentally correlate.
 
@@ -104,7 +104,7 @@ Uncoil bundles cost tracking with a {% highlight %}managed evaluation platform{%
 
 Evaluation becomes critical when you move from "track costs" to "improve quality while managing costs." Common scenarios:
 
-**Prompt iteration.** You're A/B testing different prompt versions. LangWatch shows you the cost difference. Uncoil shows you cost *and* quality difference, and automatically routes traffic to the best version once a threshold of statistical confidence is reached.
+**Prompt iteration.** You're A/B testing different prompt versions. LangWatch shows you the cost difference. Uncoil shows you cost *and* quality difference, measured on the same dataset.
 
 **Model selection.** You're deciding between GPT-4 and Claude for a specific task. LangWatch shows cost. Uncoil measures accuracy, latency, and hallucination risk for the same requests, then compares ROI (quality gained per dollar spent) so the decision isn't "which model is cheaper" but "which model is cheaper per unit of quality delivered."
 
@@ -199,7 +199,7 @@ Match your situation against the table below to find the right choice:
 | Quality scoring must be built-in | No | ✓ | Uncoil integrates evaluation; LangWatch doesn't |
 | No dedicated ops/SRE capacity | No | ✓ | Managed SLA removes the on-call burden entirely |
 | Need SQL-level access to raw records | ✓ | No | Self-hosted database gives direct query access |
-| Need statistical A/B routing in production | No | ✓ | Uncoil automates significance testing and traffic routing |
+| Need statistical A/B routing in production | No | No | Neither tool splits live traffic; use feature flags or a gateway |
 
 ## Evaluation at scale: When it becomes critical
 
@@ -209,7 +209,7 @@ As your LLM deployment matures, several scenarios make structured evaluation non
 
 **Prompt versioning.** Your team iterates on system prompts weekly. LangWatch shows cost impact. Uncoil's built-in evaluation framework shows quality impact. You can measure whether a prompt change improved accuracy, reduced hallucinations, or improved latency, all in the same dashboard where you track cost, so a prompt-review meeting doesn't require stitching together two separate exports.
 
-**Feature flag rollouts.** You've built an LLM-powered feature for customer support. Before rolling out to 100%, you want to verify it actually helps (via structured eval) and measure the cost impact. LangWatch alone requires you to wire this up yourself, typically with a homegrown scoring script and a spreadsheet tracking rollout percentages by hand. Uncoil has experiment workflows built in, with the rollout percentage and the quality/cost comparison living in the same view.
+**Feature flag rollouts.** You've built an LLM-powered feature for customer support. Before rolling out to 100%, you want to verify it actually helps (via structured eval) and measure the cost impact. LangWatch alone requires you to wire this up yourself, typically with a homegrown scoring script and a spreadsheet tracking rollout percentages by hand. Uncoil has experiment workflows built in, so you can compare quality and cost on a saved dataset before the rollout. The rollout percentage itself stays in your feature flag tool.
 
 **Compliance and auditing.** Regulated industries (healthcare, finance) need to prove that LLM outputs meet quality thresholds. A dashboard showing "we track costs" isn't enough. You need "we measure quality, and every deployment is scored against defined criteria, with a retained audit trail of when scores changed and why." This moves beyond observability into operational governance, where managed eval platforms excel because the scoring pipeline and the audit trail are the same system.
 
@@ -250,7 +250,7 @@ Three months in, the team notices GPT-4 costs climbing as document volume grows,
 
 On LangWatch alone, the team ships the swap, watches costs drop as predicted, and declares victory, until two weeks later support tickets about missed details in summaries triple. Nothing in the cost dashboard flagged the regression, because cost dashboards only measure cost. The team has to reconstruct what changed and rebuild trust with affected customers.
 
-On Uncoil, the same swap triggers an automatic quality comparison as part of the experiment workflow: the cheaper model shows a 40% cost reduction but also an 18-point drop in the accuracy scorer on the same document set. The team sees this before the swap reaches 100% of traffic, keeps the cheaper model for short documents where quality holds, and reverts it for long documents where it doesn't, capturing most of the savings without the regression. This is the paired cost-and-quality decision covered in [How to Reduce LLM Costs Without Hurting Quality](/blog/reduce-llm-costs-without-hurting-quality): cost cuts that aren't validated against a quality signal are gambles, not optimizations.
+On Uncoil, the team runs both models on the same document set as an experiment before the swap: the cheaper model shows a 40% cost reduction but also an 18-point drop in the accuracy scorer on the same document set. The team sees this before any traffic moves, keeps the cheaper model for short documents where quality holds, and reverts it for long documents where it doesn't, capturing most of the savings without the regression. This is the paired cost-and-quality decision covered in [How to Reduce LLM Costs Without Hurting Quality](/blog/reduce-llm-costs-without-hurting-quality): cost cuts that aren't validated against a quality signal are gambles, not optimizations.
 
 ## SDK integration and developer experience
 
@@ -329,7 +329,7 @@ Both tools fit into broader observability architecture, but they solve different
 - Limitation: no built-in quality signal; external eval tools required, which means a second data model to maintain and reconcile against the first
 
 **Uncoil in an end-to-end stack:**
-- LLM SDK → Uncoil → quality dashboards, experiments, routing decisions, alerting
+- LLM SDK → Uncoil → quality dashboards, experiments, alerting
 - Strengths: integrated eval, experiment platform, cost and quality in one system with one data model
 - Limitation: managed service means less control over data residency and less flexibility for exotic custom storage requirements
 
@@ -464,7 +464,7 @@ The best time to add evaluation infrastructure is before you need it. The worst 
 
 {% faq-item question="If I start with LangWatch, can I migrate to Uncoil later without rewriting my code?" answer="Yes. Both platforms use similar SDK patterns. The migration typically requires swapping one SDK import and reconfiguring endpoints, not touching call sites throughout your codebase. You can run both in parallel for a week to verify data consistency before cutting over, which is the step most teams spend the bulk of their migration time on." /%}
 
-{% faq-item question="Does LangWatch have any evaluation features at all?" answer="LangWatch focuses on observability and cost tracking. It doesn't have built-in eval workflows or experiment routing. You can integrate external evaluation tools or build your own scoring pipeline, but this requires custom code and ongoing maintenance. Uncoil has evaluation built into the platform, including scorer configuration, experiment routing, and annotation queues for human review." /%}
+{% faq-item question="Does LangWatch have any evaluation features at all?" answer="LangWatch focuses on observability and cost tracking. It doesn't have built-in eval workflows or an experiment runner. You can integrate external evaluation tools or build your own scoring pipeline, but this requires custom code and ongoing maintenance. Uncoil has evaluation built into the platform, including scorer configuration, an experiment runner, and annotation queues for human review." /%}
 
 {% faq-item question="Is LangWatch truly free, or are there hidden costs?" answer="LangWatch is open-source and free to deploy. You pay for infrastructure (compute, storage, network) plus the engineering time to operate it. At small scales, this total is cheaper than Uncoil's per-trace pricing. At large scales, the operational overhead, specifically engineering hours for database and cluster management, often exceeds platform costs by a wide margin, as the worked numbers in this guide show." /%}
 

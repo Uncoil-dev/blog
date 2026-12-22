@@ -91,7 +91,7 @@ Uncoil's architecture keeps tracing, evaluation, and cost in one data model:
 - Automatic cost calculation. Every span with a model call is priced automatically using live provider pricing (OpenAI, Anthropic, Mistral, and others), with no separate pricing table to maintain.
 - Native evaluation framework. Test cases live in the dashboard: exact match, substring, semantic similarity, and LLM-as-judge evaluators, run individually or in batch against historical traces. Regression alerts fire when a metric crosses a threshold.
 - Native multi-turn sessions. Conversations spanning multiple LLM calls roll up cost and quality at the session level, not just the individual span level.
-- Experiment framework. Compare prompt versions, model choices, or routing logic with statistical comparison built in, rather than manual trace-by-trace review.
+- Experiment framework. Compare prompt versions or models on the same dataset, row by row, rather than by manual trace-by-trace review.
 - TypeScript-first, broad integrations. LangChain, LlamaIndex, and native OpenAI/Anthropic/Mistral instrumentation, with framework support that spans both TS and Python agent stacks.
 
 The trade-off: you're paying for and setting up an evaluation and cost layer even in the early weeks when you might not need it yet, and the "wrap and forget" simplicity of a pure decorator is traded for a few more lines of deliberate instrumentation.
@@ -214,7 +214,7 @@ You're three engineers, five weeks into building an agentic research assistant o
 - Native test-case library: define expected behavior once, version it, reuse it across evaluation runs.
 - Batch evaluation runner against historical traces, with exact-match, substring, semantic-similarity, and LLM-as-judge scorers built in.
 - Regression alerts when a metric crosses a threshold, which catches a bad prompt change before a human does.
-- Experiment framework for comparing prompt/model/routing variants with statistical comparison, not manual eyeballing.
+- Experiment framework for comparing prompt or model variants on the same dataset, not manual eyeballing.
 
 **Winner:** Uncoil, decisively. {% highlight %}This is the single largest capability gap between the two platforms. If evaluation is a near-term requirement, not a someday one, AgentOps' current surface area does not close that gap without meaningful engineering investment on your side.{% /highlight %}
 
@@ -369,7 +369,7 @@ Assumptions: 15 engineers, 100,000 LLM calls/month, post-product-market-fit, cus
 - Mitigation: the test-case library is exactly this shared artifact; invest the setup time once and stakeholders self-serve after.
 
 **4. You're running multiple models or providers and need to compare them.**
-- The experiment framework gives statistical comparison across prompt/model/routing variants instead of manual trace review.
+- The experiment framework compares prompt or model variants on the same dataset instead of manual trace review.
 - Mitigation: none needed, this is a native capability, not a workaround.
 
 ### Hybrid approach: AgentOps for debugging, Uncoil for production gates
@@ -394,7 +394,7 @@ Some teams genuinely run both, and it's a reasonable pattern rather than a compr
 | Does finance or leadership want per-request cost this quarter? | +4 Uncoil | Automatic cost calculation removes a real build |
 | Do multiple non-engineering stakeholders need to define "good"? | +4 Uncoil | A shared test-case library is the right tool |
 | Is your only current question "what did the agent just do"? | +4 AgentOps | Session replay alone answers this |
-| Do you need statistical comparison across prompt/model variants? | +4 Uncoil | Native experiment framework, not manual review |
+| Do you need to compare prompt or model variants on the same dataset? | +4 Uncoil | Native experiment framework, not manual review |
 
 **Scoring:** If AgentOps score > 10, prioritize fast setup and replay fidelity, so start there. If Uncoil score > 12, evaluation and cost tracking are your real constraint, and the setup-time difference won't matter once you're past week two. If both are high, the hybrid approach above is a reasonable interim step.
 
