@@ -141,7 +141,7 @@ Your team runs a multi-model system: Claude (reasoning-heavy tasks), GPT-4o (acc
 - Create an experiment: "Route reasoning tasks to Claude instead of GPT-4o." Uncoil automatically runs evaluation on both versions using your defined quality criteria.
 - Experiment results (automatic): Claude version costs 65% less on reasoning tasks, quality score 91% vs. 94%. The recommendation: "Switch 80% of reasoning to Claude; reserve GPT-4o for edge cases where quality exceeds 98%."
 - Deploy the change with a single click. Uncoil's quality gates prevent rollout if the quality score drops below 90%.
-- One week later: Uncoil sends an alert. "Quality on disambiguation tasks dropped to 88%. Likely cause: Claude model update. Recommendation: test routing change." You revert or adjust in minutes instead of waiting for the next scheduled analysis.
+- One week later: quality on disambiguation tasks drops to 88%. You open the low-scoring runs in Uncoil, check which model answered them, and test a routing change the same day instead of waiting for the next scheduled analysis.
 - Month-end dashboard: spend reduced to $10,200 (18.4% savings), quality maintained at 91% average.
 - Result: cost optimization is continuous and evidence-led. Experiments are one-click. Deployment is safe. Quality monitoring is automatic instead of scheduled.
 
