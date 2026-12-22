@@ -180,7 +180,7 @@ Uncoil's [evaluation docs](/docs/evaluation) describe how to score runs, and [re
 
 ## Which signal to open first
 
-When something is wrong in production, the fastest teams do not browse. They match the symptom to one signal and open that first. The map below shows the five symptoms we see most often, and the table after it adds the reasoning.
+When something is wrong in production, the fastest teams do not browse. They match the symptom to one signal and open that first. The map below shows five common symptoms, and the table after it adds the reasoning.
 
 ![A map from five common production symptoms to the first signal to open](/media/ai-agent-observability-complete-guide-symptom-map.svg)
 
@@ -211,7 +211,7 @@ Record the model, input tokens and output tokens on every model span. Cost follo
 
 Then watch {% highlight %}cost per successful task{% /highlight %}, not cost per call. A cheap model that fails and retries three times can cost more than a larger model that gets it right once. A rising cost per task with flat traffic usually means more loop iterations or longer prompts.
 
-{% editorial-panel eyebrow="Diagnostic shortcut" title="Cost spike? Count the calls first." body="{% highlight %}Cost is calls times tokens.{% /highlight %} Open a few expensive runs and count their model spans before you touch a prompt. A retry loop or an unbounded planning cycle shows up immediately as a long, repetitive chain." tone="dark" /%}
+{% editorial-panel eyebrow="Diagnostic shortcut" title="Cost spike? Count the calls first." body="Cost is calls times tokens. Open a few expensive runs and count their model spans before you touch a prompt. A retry loop or an unbounded planning cycle shows up immediately as a long, repetitive chain." tone="dark" /%}
 
 ## Control: budgets, approvals and alerts
 
@@ -337,7 +337,7 @@ If you only remember a few things, make them these:
 - Build evals from real bad runs. A small set made from production failures beats a large generic one.
 - Alert with an owner and a first action. An alert nobody owns gets muted.
 
-## Mistakes we see most often
+## Common mistakes
 
 - Logging everything and answering nothing: huge volume with no outcome or owner attached.
 - Averaging away the problem: one flat success rate hiding a failing segment.
@@ -359,7 +359,7 @@ If you only remember a few things, make them these:
 
 ## Next step
 
-Pick the one workflow that would hurt most if it failed quietly. Instrument its boundary with the SDK, open three real runs (one good, one slow, one wrong), and write down what you could not answer. Add only the evidence that closes those gaps. The [Uncoil quickstart](/docs/quickstart) walks through sending your first trace, and the free plan includes 25,000 spans a month, which is enough to try this on one real workflow.
+Pick the one workflow that would hurt most if it failed quietly. Instrument its boundary with the SDK, open three real runs (one good, one slow, one wrong), and write down what you could not answer. Add only the evidence that closes those gaps. The [Uncoil quickstart](/docs/quickstart) walks through sending your first trace, and the free plan includes 50,000 spans a month, which is enough to try this on one real workflow.
 
 ## Frequently asked questions
 
