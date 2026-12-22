@@ -328,9 +328,9 @@ Both platforms encrypt traces in transit and at rest. Key differences:
 | Boundary | Laminar | Uncoil |
 | --- | --- | --- |
 | **Data residency** | US regions (currently) | EU region |
-| **Long-term retention** | 90 days default (compressed) | 1 year default (queryable) |
+| **Long-term retention** | 90 days default (compressed) | 30 days on Free, 90 days on Pro and Team (queryable) |
 | **PII handling** | Compression may obscure PII unintentionally | Explicit PII redaction available |
-| **Audit trail** | Standard logs | Detailed access logs + lineage |
+| **Audit trail** | Standard logs | Audit log of project changes |
 
 If PII in traces is a concern, full-fidelity storage (Uncoil) makes redaction easier. Compressed traces risk leaving PII hidden but unencrypted.
 

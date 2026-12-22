@@ -1,7 +1,7 @@
 ---
 title: "OpenObserve vs Uncoil: Unified Infrastructure Observability vs LLM-Specific Observability"
 slug: openobserve-vs-uncoil
-excerpt: "OpenObserve is a self-hostable, open-source platform for logs, metrics, and traces across your whole stack. Uncoil is a managed platform built only for LLM and agent observability. Here is how to tell which job you actually have."
+excerpt: "OpenObserve is a self-hostable, open-source platform for logs, metrics, and traces across your whole stack. Uncoil is a platform built only for LLM and agent observability. Here is how to tell which job you actually have."
 publishedAt: 2026-08-29T12:00:00.000Z
 author: Uncoil Team
 draft: true
@@ -32,14 +32,14 @@ seo:
 
 | Dimension | OpenObserve | Uncoil |
 | --- | --- | --- |
-| **Model** | Open-source, self-hosted or OpenObserve Cloud | Managed SaaS only |
+| **Model** | Open-source, self-hosted or OpenObserve Cloud | MIT-licensed code, or Uncoil Cloud |
 | **Primary scope** | Logs, metrics, traces, RUM; any workload | LLM/agent traces, cost, evaluation, sessions |
 | **Data model unit** | The span, log line, or metric sample | The agent trace (a complete interaction) |
 | **LLM/agent-specific tracing** | Generic OpenTelemetry spans only | Prompt, completion, tool call, and retry aware |
 | **Evaluation framework** | Not built in | Integrated: test cases, scoring, regression detection |
 | **Cost tracking (LLM/provider)** | Not built in | Native, per call, per model, per provider |
 | **Infrastructure monitoring** | Native, first-class | Not the product; pair with an infra tool |
-| **Self-hosting / data residency** | Yes, full control | No, SaaS only |
+| **Self-hosting / data residency** | Yes, full control | Possible, with a Convex deployment to plan for |
 | **Query surface** | SQL and PromQL over raw telemetry | Agent-aware dashboards and trace search |
 | **Setup for LLM observability** | Custom instrumentation and dashboards | SDK + API key, agent-aware out of the box |
 | **Best for** | Teams that need one platform for everything with a timestamp | Teams whose hardest observability problem is their agents |
@@ -138,7 +138,7 @@ Both platforms speak OpenTelemetry, so a team already emitting OTel spans is not
 
 **OpenObserve** can run entirely inside your infrastructure with no data leaving your network, a meaningful advantage for teams with data-residency requirements, air-gapped environments, or a strong preference against sending telemetry to a third party. The operational cost of that control is real: someone owns upgrades, scaling, backups, and on-call for the observability system itself.
 
-**Uncoil** is managed SaaS only. There is no self-hosted or on-prem option today. Teams accept that trade for less operational surface area to own, at the cost of data leaving their infrastructure and no control over the underlying deployment.
+**Uncoil** is open under the MIT license and can be run on your own machines, where you operate ClickHouse, Inngest and Redis and provide a Convex deployment. Most teams use Uncoil Cloud to avoid that work, and accept that traces then sit on Uncoil's side.
 
 ### Extensibility and query surface
 
