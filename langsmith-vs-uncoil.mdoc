@@ -41,7 +41,7 @@ LangSmith counts whole runs and people. Uncoil counts steps. Almost every price 
 | Paid plan | Plus: $39 per seat, 10k base traces a month in total | Pro: $19 for 200k spans and 3 people. Team: $39 for 1M spans and 10 people |
 | Past the limit | Pay as you go | A 10% buffer on paid plans, then new data stops. No extra bill |
 | History | 14 days for base traces, 180 for extended | 30 days on Free, 90 on Pro and Team |
-| Self-hosting | Enterprise plan | Any plan. The code is MIT licensed |
+| Self-hosting | Enterprise plan | Yes, without a contract. The Free plan's limits apply until you change them |
 | Security reports | SOC 2 Type II, ISO 27001 and ISO 42001 | None. No audit has been done |
 
 Sources: [LangSmith pricing](https://www.langchain.com/pricing), its [security overview](https://docs.langchain.com/langsmith/security-overview) and [Uncoil pricing](https://www.uncoil.dev/pricing).
@@ -130,7 +130,7 @@ LangSmith calculates cost for most OpenAI, Anthropic and Gemini models and lets 
 
 LangSmith Cloud has US, EU and APAC regions. Running it on your own servers needs an Enterprise contract. In return you get a supported deployment, and the vendor has SOC 2 Type II and ISO 27001 behind it.
 
-Uncoil Cloud runs in the EU only, with accounts in Ireland and traces in France. You can [host the code yourself](https://www.uncoil.dev/docs/self-hosting) without a contract, but you set up and run Convex, ClickHouse, Inngest and Redis. {% highlight %}If your company needs an audit report from its vendor, choose LangSmith.{% /highlight %}
+Uncoil Cloud runs in the EU only, with accounts in Ireland and traces in France. You can [host the code yourself](https://www.uncoil.dev/docs/self-hosting) without a contract, but you set up and run Convex, ClickHouse, Inngest and Redis. Each new project starts with the Free plan's 50k spans a month and two people. There is no setting for that, so raising it means changing the code or the plan stored in the database. {% highlight %}If your company needs an audit report from its vendor, choose LangSmith.{% /highlight %}
 
 {% editorial-panel eyebrow="Self-hosting" title="Free code still costs time" body="Uncoil's code costs nothing to host, and nobody but you is on call for it. LangSmith's self-hosted version costs an Enterprise contract and comes with support. Compare the contract with the hours your team would spend." tone="dark" /%}
 
@@ -138,7 +138,7 @@ Uncoil Cloud runs in the EU only, with accounts in Ireland and traces in France.
 
 From two people up, LangSmith Plus starts at $78, so Uncoil costs less wherever it has a list price. For one person it depends on how long the runs are.
 
-![Grid for one person, runs a month against steps per run, showing the cheaper product: LangSmith for runs of 20 steps or more, Uncoil for 20k or more runs of up to ten steps](/media/langsmith-vs-uncoil-cheaper-grid.png)
+![Grid for one person, runs a month against steps per run, showing the cheaper product: LangSmith for runs of 20 steps or more and for 10k runs of ten steps, Uncoil for 10k runs of five steps and for 20k or more runs of up to ten steps, and the same price at 5k runs of up to ten steps](/media/langsmith-vs-uncoil-cheaper-grid.png)
 
 ## Moving from LangSmith
 
@@ -169,4 +169,4 @@ An importer for old LangSmith runs is written but isn't in the published Uncoil 
 
 {% faq-item question="Can I use LangSmith without LangChain?" answer="Yes. LangSmith accepts OpenTelemetry traces and works with code that does not use LangChain. The integration is closest for LangChain and LangGraph." /%}
 
-{% faq-item question="Can I self-host LangSmith or Uncoil?" answer="Both. LangSmith offers self-hosted and hybrid deployments on its Enterprise plan. Uncoil's code is MIT licensed, so you can host it on any plan, but you run its four services yourself." /%}
+{% faq-item question="Can I self-host LangSmith or Uncoil?" answer="Both. LangSmith offers self-hosted and hybrid deployments on its Enterprise plan. Uncoil's code is MIT licensed, so you can host it without a contract. You run its four services yourself, and the Free plan's limits apply until you change them in the code or database." /%}

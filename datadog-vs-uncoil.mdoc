@@ -41,7 +41,7 @@ Datadog monitors servers, services, logs and networks, and it sells a product fo
 | Paid from | $160 a month for 100k LLM spans, billed yearly | $19 a month for 200k spans, billed monthly |
 | History | 15 days, or 30, 60 or 90 days at a higher rate | 90 days on Pro and Team |
 | Evaluation | Built in: judges, datasets, experiments | Built in: judges, code rules, datasets, experiments |
-| Self-hosting | We found no self-hosted option on the product page | Yes, MIT-licensed code |
+| Self-hosting | We found no self-hosted option on the product page | Yes, MIT-licensed code. The Free plan's limits apply until you change them |
 | Security reports | Published in its trust center | None. No audit has been done |
 
 Sources: the [Datadog price list](https://www.datadoghq.com/pricing/list/), its [Agent Observability page](https://www.datadoghq.com/products/ai/agent-observability/) and [Uncoil pricing](https://www.uncoil.dev/pricing).
@@ -138,7 +138,7 @@ Datadog's [Insights](https://docs.datadoghq.com/llm_observability/investigate/in
 | Datadog already watches your services | Datadog | One place for alerts, and agent runs link to the services they call |
 | Up to 40k model calls a month | Datadog | The free allowance covers it |
 | Several people, 100k to 1M steps, agents only | Uncoil | $19 or $39, with 90 days of history |
-| Traces must stay on your own servers | Uncoil | The code can be self-hosted |
+| Traces must stay on your own servers | Uncoil, with work | You can host the code, but it starts with the Free plan's limits |
 | You need a vendor's audit report | Datadog | Uncoil has none |
 
 ### Security and where data lives
@@ -147,7 +147,7 @@ Datadog publishes its certifications and reports in its [trust center](https://t
 
 {% highlight %}Uncoil is not SOC 2 certified, has no ISO 27001 report and does not sign HIPAA agreements.{% /highlight %} Its cloud runs only in the EU, with accounts in Ireland and traces in France. The [security page](https://www.uncoil.dev/security) lists what exists and what doesn't.
 
-> **Note:** Self-hosting Uncoil keeps traces on your servers, but you then run Convex, ClickHouse, Inngest and Redis and produce your own security evidence.
+> **Note:** Self-hosting Uncoil keeps traces on your servers, but you then run Convex, ClickHouse, Inngest and Redis and produce your own security evidence. New projects are held to 10k spans a day, 50k a month and two people until you edit the code or the project's plan in the database.
 
 ## Using both
 
