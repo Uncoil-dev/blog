@@ -206,7 +206,7 @@ const openai = wrapOpenAI(new OpenAI(), {
 });
 ```
 
-If you do not provide a calculation, Uncoil prices well-known models from public list prices when the span arrives and marks that cost as a list price. A model that is not on the list stays at zero instead of getting a guessed price, and a cost you send is never changed. For cached tokens, use the usage object the provider returned, because cached input is priced differently from fresh input. If you want to plan before you have traces, the [free cost estimator](/tools/ai-cost-estimator) turns token assumptions into a monthly range, and the cost per task guide shows how to include retries and failures.
+If you do not provide a calculation, Uncoil prices well-known models from public list prices when the span arrives and marks that cost as a list price. A model that is not on the list stays at zero instead of getting a guessed price, and a cost you send is never changed. For cached tokens, use the usage object the provider returned, because cached input is priced differently from fresh input. If you want to plan before you have traces, the [free price comparison](/tools/llm-price-comparison) shows what your token assumptions would cost per month on each model, and the cost per task guide shows how to include retries and failures.
 
 ## Cost per run, per ticket and per customer
 
