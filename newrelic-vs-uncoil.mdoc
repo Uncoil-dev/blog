@@ -202,7 +202,7 @@ agent_ingest_share = (agent_requests/month × avg_spans_per_agent_request)
 
 - No infrastructure monitoring. Host health, container orchestration, database performance: none of this is Uncoil's job, and it shouldn't be asked to do it.
 - No unified fleet-wide alerting. If your on-call rotation needs one pane of glass across databases, load balancers, and agents, Uncoil only covers the last piece.
-- SaaS-only. Teams with hard on-premises requirements for the observability layer itself need to check this against their compliance posture before committing.
+- Uncoil Cloud is EU only. Hosting the MIT code yourself is possible, so teams with hard on-premises rules should check its dependencies before committing.
 - Narrower ecosystem than a 15-year-old APM platform, with fewer pre-built integrations for things unrelated to agent/LLM traffic.
 
 Neither platform is trying to be the other. The honest framing isn't "which is better" but "which slice of your traffic does each one actually need to cover."

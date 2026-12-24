@@ -50,7 +50,7 @@ This article uses a decision-routing framework, expanded from a simple feature c
 | Deployment | Do you require self-hosted infrastructure? | Possible | Limited |
 | Cadence | Are you running experiments weekly? | Not the primary use case | Core workflow |
 | Ops capacity | Do you have someone who owns database SLAs? | Required | Not required |
-| Data residency | Must LLM traces stay on-premises? | Native fit | SaaS-only |
+| Data residency | Must LLM traces stay on-premises? | Native fit | Self-hostable, check dependencies |
 
 Keep this table in mind as you read, because every worked scenario below maps back to one or more of these rows.
 
@@ -98,7 +98,7 @@ Uncoil bundles cost tracking with a {% highlight %}managed evaluation platform{%
 
 **Annotation queues for human review.** Not every quality question can be answered by an automated scorer. Uncoil includes queues where a human reviewer can sample traces, apply labels, and feed those labels back into scorer calibration, closing the loop between automated and human evaluation without a separate tool.
 
-**Managed infrastructure.** Uncoil runs on Tinybird (for raw spans) and Convex (for app metadata and experiments), with Redis caching between the two layers and the dashboard. No self-hosting required. Data is encrypted in transit and at rest.
+**Managed by default.** Uncoil stores raw spans in ClickHouse and app metadata and experiments in Convex, with Redis caching in front of the dashboard. Uncoil Cloud runs all of that for you. The code is MIT licensed if you would rather host it. Connections use TLS, and account data and backups are encrypted at rest.
 
 ### When does evaluation matter?
 
@@ -120,7 +120,7 @@ These workflows are possible with LangWatch, but they require building evaluatio
 
 The deployment model shapes your operational overhead significantly, arguably more than any feature comparison, because operational overhead is the cost that shows up every month whether or not you notice it.
 
-![Diagram showing LangWatch self-hosted stack on the left (LLM app → SDK → LangWatch server → Database) and Uncoil managed stack on the right (LLM app → Uncoil SDK → Tinybird + Convex)](/media/langwatch-vs-uncoil-architecture.svg)
+![Diagram showing LangWatch self-hosted stack on the left (LLM app → SDK → LangWatch server → Database) and Uncoil managed stack on the right (LLM app → Uncoil SDK → ClickHouse + Convex)](/media/langwatch-vs-uncoil-architecture.svg)
 
 **LangWatch (self-hosted):**
 - You run the LangWatch server, typically behind a load balancer with two or more replicas for availability.
@@ -132,11 +132,11 @@ The deployment model shapes your operational overhead significantly, arguably mo
 
 **Uncoil (managed):**
 - Uncoil runs infrastructure; there is no server for your team to patch or scale.
-- Tinybird handles time-series telemetry (spans, metrics) and is built specifically for high-cardinality, high-throughput analytical queries, the same class of workload LangWatch's database layer has to be tuned for by hand.
+- ClickHouse handles time-series telemetry (spans, metrics) and is built specifically for high-cardinality, high-throughput analytical queries, the same class of workload LangWatch's database layer has to be tuned for by hand.
 - Convex handles app state (experiments, evals, runs, comments, alerts).
-- Redis caches between Tinybird and the dashboard so repeated dashboard queries don't re-scan raw spans.
-- Infrastructure cost: included in subscription; transparent per-trace pricing with no separate line item for compute, storage, or search indexing.
-- Operational overhead: low. Uncoil owns the SLA, the on-call rotation, and the capacity planning.
+- Redis caches between ClickHouse and the dashboard so repeated dashboard queries don't re-scan raw spans.
+- Infrastructure cost: included in subscription; plans are sized by spans per month with no separate line item for compute, storage, or search indexing.
+- Operational overhead: low. Uncoil handles on-call and capacity planning. Free, Pro and Team come with no SLA.
 
 For a small team (1–5 engineers), self-hosting LangWatch is reasonable. The infrastructure is simple enough that one person can own it as a part-time responsibility. For teams over 10 engineers, or those running high-volume production systems where the database layer has outgrown a single instance, managed infrastructure often wins decisively on total cost of ownership, because the operational burden stops scaling linearly with headcount and starts requiring dedicated expertise.
 
@@ -193,11 +193,11 @@ Match your situation against the table below to find the right choice:
 | Cost tracking only; no evaluation | ✓ | No | LangWatch solves the stated need; Uncoil adds unnecessary complexity |
 | Cost tracking + manual evaluation | ✓ | ✓ | Both work; LangWatch requires more custom code for eval workflows |
 | Cost tracking + weekly prompt experiments | No | ✓ | Uncoil's experiment runner saves weeks of engineering |
-| Strict data residency (on-prem required) | ✓ | No | LangWatch is self-hosted; Uncoil is SaaS only |
+| Strict data residency (on-prem required) | ✓ | No | LangWatch is self-hosted; Uncoil can be, with a Convex deployment to plan for |
 | < 5K requests/day; small team | ✓ | No | Infrastructure cost and ops burden favor self-hosting |
 | > 50K requests/day; growth team | No | ✓ | Operational overhead tips toward managed platform in absolute dollars |
 | Quality scoring must be built-in | No | ✓ | Uncoil integrates evaluation; LangWatch doesn't |
-| No dedicated ops/SRE capacity | No | ✓ | Managed SLA removes the on-call burden entirely |
+| No dedicated ops/SRE capacity | No | ✓ | Managed cloud takes the on-call work off your team |
 | Need SQL-level access to raw records | ✓ | No | Self-hosted database gives direct query access |
 | Need statistical A/B routing in production | No | No | Neither tool splits live traffic; use feature flags or a gateway |
 
@@ -356,7 +356,7 @@ Let's be concrete about the ongoing burden of self-hosting versus managed platfo
 
 **Total:** roughly 1–4 hours/month in steady state, regardless of scale, because the infrastructure operations don't fall on your team at all.
 
-At 10+ requests per second (typical for a mid-size production LLM system), LangWatch self-hosting often costs $3,000–$10,500/month when infrastructure and operational time are both included. Uncoil's per-trace pricing typically falls into the $500–$3,500/month range at the same scale. The intersection point where Uncoil becomes cheaper than self-hosting is lower than most teams expect, often well before a team feels "big enough" to justify a managed platform.
+At 10+ requests per second (typical for a mid-size production LLM system), LangWatch self-hosting often costs $3,000–$10,500/month when infrastructure and operational time are both included. Uncoil Cloud is priced by monthly span allowance, so compare your own span count with the plans on the pricing page.
 
 {% highlight %}The hidden cost of self-hosting often exceeds the platform subscription cost at scale.{% /highlight %}
 
@@ -375,10 +375,10 @@ Understanding what breaks is as important as understanding what works, because t
 - Symptom: quality scores stop flowing; cost tracking continues uninterrupted because the two pipelines are decoupled
 - Root cause: eval server error or a misconfigured scorer definition
 - Recovery: Uncoil investigates and fixes; you get notified through the platform's status channel
-- Time to recovery: 5–30 minutes, SLA-backed
-- Lesson: Uncoil owns the SLA, and a failure in one subsystem (evaluation) doesn't take down the other (cost tracking)
+- Recovery is Uncoil's job, with no promised time on Free, Pro or Team
+- Lesson: Uncoil does the repair work, and a failure in one subsystem (evaluation) doesn't take down the other (cost tracking)
 
-For {% highlight %}critical production systems where downtime is expensive{% /highlight %}, SLA ownership matters more than almost any feature comparison. LangWatch asks: "can your team commit to owning observability availability, including the 2 a.m. pages?" Uncoil asks: "can we charge you for managed availability, so that question never lands on your team?"
+For {% highlight %}critical production systems where downtime is expensive{% /highlight %}, who does the repair matters more than almost any feature comparison. LangWatch asks: "can your team commit to owning observability availability, including the 2 a.m. pages?" With Uncoil Cloud that work is ours, though without an SLA on the self-serve plans.
 
 ## Real-world assessment: Questions to ask your team
 
@@ -392,7 +392,7 @@ Before making a decision, have these conversations with your team:
 
 4. Team growth trajectory: "Will our team double in the next year, and will our trace volume grow faster than our team?" High growth makes Uncoil's simplicity increasingly valuable, because operational burden that scales with trace volume rather than headcount is the kind that quietly overwhelms a team. Static teams can handle LangWatch's operational load indefinitely.
 
-5. Data governance: "Can our LLM traces go to a third-party SaaS, or must they stay on-premises?" If on-premises is required by policy or contract, LangWatch is the only option among the two. This question alone can end the debate.
+5. Data governance: "Can our LLM traces go to a third-party SaaS, or must they stay on-premises?" If on-premises is required by policy or contract, LangWatch is the simpler fit. Hosting Uncoil yourself is possible, but confirm that each service it needs may run where your policy says.
 
 Answer these five questions honestly, ideally in a shared document rather than a hallway conversation. Your answers will likely point clearly toward one tool or the other, and having them written down makes the decision easy to revisit in six months.
 
@@ -402,7 +402,7 @@ Not every team should migrate. LangWatch remains the right choice if:
 
 1. Your evaluation is lightweight. You measure quality via user satisfaction surveys, not automated scoring. A monthly report is sufficient, and the overhead of a real-time eval pipeline would outweigh the benefit.
 2. You have DevOps expertise in-house already. Your team runs Kubernetes, PostgreSQL, and monitoring stacks for other services already. Operational overhead for LangWatch is incremental, not a new skill set the team has to acquire.
-3. Compliance requires on-prem. Data residency is non-negotiable, whether by regulation or by contract. You can't use a SaaS platform for this workload, full stop.
+3. Compliance requires on-prem. Data residency is non-negotiable, whether by regulation or by contract. A vendor cloud is out, and the lighter of the two to host yourself is LangWatch.
 4. Cost optimization is extreme and deliberate. You're willing to trade operational effort for absolute minimum platform cost, and self-hosting genuinely saves you real money at your current scale after engineering time is honestly accounted for, not just on paper.
 5. Vendor independence is critical. You need a vendor-agnostic cost-tracking layer that could theoretically be replaced or extended without a vendor relationship in the loop.
 
@@ -431,14 +431,14 @@ Both tools handle sensitive data (LLM inputs and outputs, cost data, user behavi
 - Compliance evidence comes from your security posture, not the tool's certifications, because there aren't any to point to.
 
 **Uncoil (managed):**
-- Data encrypted in transit (TLS) and at rest.
-- Role-based access control (RBAC) for team members, configurable per project.
-- Audit logs are built in, showing who accessed what and when, without additional instrumentation.
-- SOC 2 Type II compliance on the roadmap.
+- TLS for connections. Account data and backups are encrypted at rest.
+- Workspace roles for team members.
+- An audit log shows who changed what and when, without additional instrumentation.
+- No SOC 2 report and no HIPAA agreement today.
 - Data retention policies managed by Uncoil, with configurable retention windows per project.
-- Compliance evidence includes Uncoil's certifications and audits, which can be handed directly to a customer's security review rather than assembled from scratch.
+- There is no third-party audit to hand to a customer's security review yet.
 
-For regulated environments (healthcare, finance), discuss compliance posture with both vendors explicitly rather than assuming. LangWatch's self-hosted model may provide stronger guarantees in one specific sense: all data stays within your compliance boundary by construction. Uncoil's managed model includes compliance tooling and third-party audits but requires trust in the vendor's operational discipline.
+For regulated environments (healthcare, finance), discuss compliance posture with both vendors explicitly rather than assuming. LangWatch's self-hosted model may provide stronger guarantees in one specific sense: all data stays within your compliance boundary by construction. Uncoil Cloud has no third-party audit yet, so it rests on trust in the vendor's operational discipline.
 
 The security trade-off is fundamental: LangWatch gives you control; Uncoil gives you professional management. Neither is inherently more secure. It depends on your team's security expertise, your compliance requirements, and, honestly, how disciplined your team actually is about patching a self-hosted service on schedule versus how disciplined a vendor whose entire business depends on staying secure will be.
 
@@ -466,6 +466,6 @@ The best time to add evaluation infrastructure is before you need it. The worst 
 
 {% faq-item question="Does LangWatch have any evaluation features at all?" answer="LangWatch focuses on observability and cost tracking. It doesn't have built-in eval workflows or an experiment runner. You can integrate external evaluation tools or build your own scoring pipeline, but this requires custom code and ongoing maintenance. Uncoil has evaluation built into the platform, including scorer configuration, an experiment runner, and annotation queues for human review." /%}
 
-{% faq-item question="Is LangWatch truly free, or are there hidden costs?" answer="LangWatch is open-source and free to deploy. You pay for infrastructure (compute, storage, network) plus the engineering time to operate it. At small scales, this total is cheaper than Uncoil's per-trace pricing. At large scales, the operational overhead, specifically engineering hours for database and cluster management, often exceeds platform costs by a wide margin, as the worked numbers in this guide show." /%}
+{% faq-item question="Is LangWatch truly free, or are there hidden costs?" answer="LangWatch is open-source and free to deploy. You pay for infrastructure (compute, storage, network) plus the engineering time to operate it. At small scales, this total is cheaper than a managed subscription. At large scales, the operational overhead, specifically engineering hours for database and cluster management, often exceeds platform costs by a wide margin, as the worked numbers in this guide show." /%}
 
-{% faq-item question="What if I need both self-hosting and evaluation capabilities?" answer="This is a genuinely challenging requirement. LangWatch is open-source but lacks evaluation features. Uncoil is managed-only. Your options are to build evaluation on top of LangWatch yourself, or compromise on one requirement: accept managed infrastructure for the evaluation layer while keeping LangWatch for cost audit, or build evaluation elsewhere. Open-source evaluation frameworks like DeepEval exist but require custom integration work and ongoing maintenance of their own." /%}
+{% faq-item question="What if I need both self-hosting and evaluation capabilities?" answer="This is a genuinely challenging requirement. LangWatch is open-source but lacks evaluation features. Uncoil can be self-hosted, though its setup has more parts to run. Your options are to build evaluation on top of LangWatch yourself, or compromise on one requirement: accept managed infrastructure for the evaluation layer while keeping LangWatch for cost audit, or build evaluation elsewhere. Open-source evaluation frameworks like DeepEval exist but require custom integration work and ongoing maintenance of their own." /%}
