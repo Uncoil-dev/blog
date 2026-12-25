@@ -306,7 +306,7 @@ The canary arm should not hold broader credentials, wider tool access, or looser
 
 ### Do not log what you would not log elsewhere
 
-Both arms should apply the same redaction and retention rules. Uncoil's SDK redacts secrets before data leaves the application and masks common personal data by default, and it exposes a `redact` option for additional clean-up; confirm those settings are the same in both client configurations rather than assuming it. A canary that logs raw inputs because someone turned off redaction for debugging has turned a rollout into a data exposure.
+Both arms should apply the same redaction and retention rules. Uncoil's SDK redacts secrets before data leaves the application and masks common personal data in prompts and answers by default, and it exposes a `redact` option for additional clean-up; confirm those settings are the same in both client configurations rather than assuming it. A canary that logs raw inputs because someone turned off redaction for debugging has turned a rollout into a data exposure.
 
 ### Make the kill switch independent of the new version
 
