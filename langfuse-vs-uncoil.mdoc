@@ -143,7 +143,7 @@ Both products can be self-hosted, so a rule that data must stay on your servers 
 | --- | --- | --- |
 | Services to run | Web and worker containers, Postgres, ClickHouse, Redis or Valkey, S3-compatible storage | Web app, Convex, ClickHouse, Inngest, Redis |
 | Ready-made setup | Docker Compose, a Kubernetes Helm chart, and AWS, Azure and GCP deployments | A setup guide. You connect the services yourself |
-| Limits | A few enterprise features need a licence key | New projects start on the Free plan: 10k spans a day, 50k a month and 2 people. No setting lifts this. You change the code or the project's plan in the database |
+| Limits | A few enterprise features need a licence key | No limit on spans, projects or people once you set `UNCOIL_SELF_HOSTED=true`. Company sign-in (SAML) is not included |
 
 {% highlight %}For self-hosting today, we would pick Langfuse.{% /highlight %} Its [self-hosting guide](https://langfuse.com/self-hosting) covers production setups that its own team maintains and tests. [Ours](https://www.uncoil.dev/docs/self-hosting) lists the services and settings and leaves the assembly to you.
 
@@ -157,7 +157,7 @@ This uses the same prices as the table above, for more combinations of people an
 
 ## When Langfuse is the better choice
 
-- You need to self-host and want a packaged setup without our Free plan's limits built in.
+- You need to self-host and want a packaged setup.
 - More than ten people need access, or more than three on a small budget.
 - You need data kept for longer than 90 days. Langfuse Pro keeps it for three years.
 - You need a US, Japan or HIPAA region, or an audit report.
@@ -183,7 +183,7 @@ This uses the same prices as the table above, for more combinations of people an
 
 ## Frequently asked questions
 
-{% faq-item question="Is Uncoil open source like Langfuse?" answer="Yes. Uncoil's code is MIT licensed and you can host it yourself. Langfuse is MIT licensed too, apart from its enterprise folders, which need a licence key. Langfuse's self-hosted setup is better packaged, and ours applies the Free plan's limits until you change them yourself." /%}
+{% faq-item question="Is Uncoil open source like Langfuse?" answer="Yes. Uncoil's code is MIT licensed and you can host it yourself. Langfuse is MIT licensed too, apart from its enterprise folders, which need a licence key. Langfuse's self-hosted setup is better packaged. Ours has no span or member limits once you turn on its self-hosted setting." /%}
 
 {% faq-item question="Which is cheaper, Langfuse or Uncoil?" answer="It depends on people and volume. For three people and 200k spans a month, Langfuse Core comes to about $39 and Uncoil Pro is $19. For five people and 100k spans, Langfuse is about $30 and Uncoil Team is $39. Prices were checked on 22 December 2026." /%}
 
