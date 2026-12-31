@@ -252,7 +252,7 @@ Check every few weeks which alerts led to a change and which were ignored. Group
 
 ### Fail open
 
-{% highlight %}Observability code must never break the agent it watches.{% /highlight %} Send telemetry in the background, treat a failed send as a warning, and never block the user's request on it. The Uncoil SDK logs a warning on a failed send rather than throwing into your agent, and cost ceilings are designed to fail open so that monitoring cannot quietly stop production traffic.
+{% highlight %}Observability code must never break the agent it watches.{% /highlight %} Send telemetry in the background, treat a failed send as a warning, and never block the user's request on it. The Uncoil SDK logs a warning on a failed send rather than throwing into your agent. The one thing that does stop a run when Uncoil cannot be reached is the remote kill switch, and it is off unless you turn it on.
 
 ## Special cases worth knowing
 
