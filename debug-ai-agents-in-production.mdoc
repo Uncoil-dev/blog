@@ -1,9 +1,9 @@
 ---
 title: How to Debug AI Agents in Production
 slug: debug-ai-agents-in-production
-excerpt: An incident-focused workflow for reconstructing failed AI-agent runs, isolating the cause, and shipping safer fixes with the evidence to prove them.
+excerpt: A support agent promised a refund the policy no longer allows, and no step showed an error. Here is how we found the cause, which fix failed, and which one worked.
 publishedAt: 2026-08-13T17:45:26.154Z
-updatedAt: 2026-12-13T00:00:00.000Z
+updatedAt: 2027-01-01T00:00:00.000Z
 author: Kristoffer Bon
 draft: false
 categories:
@@ -20,8 +20,8 @@ heroImage:
   hero: /media/debug-ai-agents-in-production-hero.svg
   og: /media/debug-ai-agents-in-production-hero.svg
 seo:
-  metaTitle: "Debug AI agents in production: trace each trajectory"
-  metaDescription: "How to debug AI agents in production: rebuild the failed run from its trace in Uncoil, isolate the cause, fix it and prove the fix, step by step."
+  metaTitle: "How to debug AI agents in production: a real failed run"
+  metaDescription: "An agent gave a wrong answer and no step failed. Follow the real run: find the step that caused it, test the cause, fix it and prove the fix."
   image:
     src: /media/debug-ai-agents-in-production-hero.svg
     alt: "Five connected steps for diagnosing an AI agent incident: stabilize, reconstruct, compare, correct, and verify."
@@ -30,236 +30,172 @@ seo:
     og: /media/debug-ai-agents-in-production-hero.svg
 ---
 
-Production debugging starts when the user-visible result is wrong, incomplete, unsafe, or too slow. It does not start when a model request returns an error. The job is to protect users first, reconstruct the path, identify the mechanism, and verify that the fix changes the outcome without creating a new failure.
+A customer asks a bike shop's support agent: "Order 1042: can I still return my bike for a full refund?" The bike was delivered 20 days ago and the shop gives refunds for 14 days. The agent says yes.
 
-{% trace-scenario title="Where should an incident investigation begin?" prompt="The final answer is wrong, but the model call returned HTTP 200. What is the first useful boundary?" outcome="Open the parent run and follow the decision path through retrieval, tools, validation, retries, and the user-visible outcome. HTTP success is only one event in the task." /%}
+Nothing crashed. Every model call and every tool call finished without an error, so an error alert would have stayed quiet. This guide follows that run from the wrong answer to a fix we could prove, and then covers the easier case, where a step does fail.
+
+The run is real. We wrote a small test agent with two tools and made-up shop data, ran it on January 1, 2027 with a small open model (Qwen3 4B Instruct) and recorded it with the Uncoil Python SDK. Your agent will be bigger, but you can use the same steps.
+
+{% mini-trace title="bike-shop-support, order 1042" caption="The recorded run. The model asked for the order and the help pages, then wrote the answer. Point at a step to read what went in and out." note="Real run from our test project, January 1, 2027. The tools read from memory, so they took less than a millisecond; their bars are drawn wider so you can see them." spans=[{id: "s1", name: "bike-shop-support", type: "agent", start: 0, end: 16.02, status: "ok", fields: {answer: "Yes, you can still return your City e-bike for a full refund"}}, {id: "s2", name: "chat", type: "model_call", parent: "s1", start: 0, end: 7.13, status: "ok", fields: {input_tokens: 250, output_tokens: 47, asks_for: "get_order, search_docs"}}, {id: "s3", name: "get_order", type: "tool_call", parent: "s1", start: 7.13, end: 7.14, status: "ok", fields: {order_id: "1042", days_since_delivery: 20}}, {id: "s4", name: "search_docs", type: "tool_call", parent: "s1", start: 7.13, end: 7.14, status: "ok", fields: {query: "return policy full refund", pages_returned: 2}, note: "Two pages came back and they disagree: one says 14 days, the other 30."}, {id: "s5", name: "chat", type: "model_call", parent: "s1", start: 7.14, end: 16.02, status: "ok", fields: {input_tokens: 445, output_tokens: 49}, note: "The model repeats the 30 day rule from the old page."}] /%}
 
 ## At a glance
 
-This guide is for on-call engineers and incident responders. It helps you **move from symptom to mechanism to proof** so you can leave with a contained incident, a reproducible hypothesis, and a fix that has a verification plan.
-
-| Before you start | What to define | What good looks like |
+| Step | Question to answer | What it was in this run |
 | --- | --- | --- |
-| A user report, alert, or representative failed run | Impact, trace boundary, comparison case, owner, and stop condition | Users are protected while the team explains the failure and proves the change |
+| Contain | Can it hurt more people right now? | Send refund questions to a person |
+| Read | Which step first held the wrong fact? | `search_docs` returned an old policy page |
+| Compare | Why did other runs look fine? | For a 5 day old order, both pages give the same answer |
+| Test | Does removing the cause change the answer? | Yes: 10 wrong of 10 became 10 right of 10 |
+| Keep | What stops it from coming back? | Two test questions, one on each side of the limit |
 
-### The debugging loop
+## Stop the harm before you look for the cause
 
-Use **Stabilize → Reconstruct → Compare → Correct → Verify**:
+Pick the smallest step you can undo. For a wrong refund promise, that means sending refund questions to a person while the rest of the agent keeps working. If the trouble began with a release, roll that release back. If the agent can write to other systems, pause that one action.
 
-1. Stabilize: protect users with pause, fallback, rollback, or a narrower cohort.
-2. Reconstruct: follow the parent task through evidence, decisions, tools, retries, and state.
-3. Compare: contrast the failing path with a healthy run from the same workflow and release.
-4. Correct: address the mechanism in code, data, prompt, policy, dependency, or operations.
-5. Verify: replay the case, test neighbors, and watch the production signal that exposed it.
+Write down when you did it and which questions are affected. You will need both when you check whether the fix worked.
 
-> **Decision rule:** Do not change the prompt while the failure boundary is still unknown. First preserve the path that proves what happened.
+> **Warning:** Don't repeat a failing action to collect more logs if that action sends, pays or deletes something.
 
-## 1. Stabilize users before diagnosis
+## Read the run backwards from the wrong answer
 
-Choose the smallest reversible action that limits harm. Pause a high-consequence action, roll back a release, narrow the affected cohort, route to human review, or activate a known-safe fallback. Record the start time, impact, owner, affected workflow, and decision so diagnosis does not erase incident control.
+Start at the answer the customer saw and ask where its wrong fact came from. Here the answer says "20 days since delivery, which is within the 30-day return window". That sentence holds two facts. Twenty days is correct, and `get_order` returned it. So the 30 days must have come from somewhere else.
 
-| Situation | First containment | Avoid |
-| --- | --- | --- |
-| Active harmful action | Pause the action boundary and require approval | Repeating the same call to gather more logs |
-| Release regression | Roll back or narrow exposure | Editing production prompts without a baseline |
-| Dependency outage | Use bounded fallback or degraded state | Infinite retries that multiply load |
-| Unclear impact | Sample and classify representative runs | Treating one vivid transcript as the distribution |
+One step up is the model call that wrote the answer. Its input already contained the 30 day rule, so {% highlight %}the model did not invent it{% /highlight %}. One more step up is the search.
 
-The AI agent reliability guide covers bounded retries and terminal states. Containment is part of debugging because an uncontained investigation changes the evidence while the incident is still active.
+![The bike-shop-support run open in Uncoil with the search_docs step selected: its output lists one page saying 14 days and a second page saying 30 days, and the run shows 0 errors](/media/debug-ai-agents-wrong-answer-run.png)
 
-## 2. Reconstruct the execution timeline
+*The step that caused the wrong answer. It ran without an error and returned two pages that contradict each other.*
 
-Open the parent task as well as the last model response. You are rebuilding the agent's trajectory: each multi-step decision, in the order it happened. Preserve the user request or input class, expected outcome, release and prompt versions, retrieved evidence, model calls, tool requests and responses, validation, retries, approvals, timing, final state, and user effect. Redact secrets and use protected references for sensitive content.
+The shop had changed its policy and published a new page, but the old one stayed in the search. The result has a title and a text for each page and nothing that says which one still counts.
 
-| Timeline question | Evidence to open |
+### Which step to suspect
+
+| What you see in the run | Look next at |
 | --- | --- |
-| What task was the system attempting? | Parent run, input class, expected outcome |
-| Which transition changed the path? | Child spans, retrieval, tool, validator, policy, or retry events |
-| What context was available? | Source IDs, versions, tool results, permissions, prompt/model markers |
-| What did the user receive or experience? | Terminal status, response, fallback, action result, correction |
+| The wrong fact is in a tool result | The data or the query behind that tool |
+| The right fact never reached the model | Search, filters, or a tool that was never called |
+| The model had the right facts only, and still got it wrong | The prompt, the model, or sums the model should not do |
+| A tool got the wrong arguments | The tool description and the user's wording |
 
-The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) describes the evidence model behind agent tracing. A trace is useful when it shortens the path from user effect to an owned hypothesis; collecting more unstructured logs is not the same as reconstructing a run.
+To read a run this way you need the full input and output of each step. A log line that says `search_docs ok` would have told us nothing. The [AI agent observability guide](/blog/ai-agent-observability-complete-guide) lists what to record.
 
-![Incident path from the user-visible failure through the run, first divergence, mechanism, and verified correction](/media/debug-ai-agents-in-production-investigation-path.svg)
+## Compare it with a run that looked fine
 
-*The first useful debugging artifact is a timeline that connects the user effect to the transition that changed the path.*
+We asked the same agent about order 1043, delivered 5 days earlier. All five runs gave the right answer: yes, a full refund. They had the same bug. Five days is inside both limits, so {% highlight %}the old page did no visible damage{% /highlight %}.
 
-### One retry, read as a timeline
+Comparing the two shows where the pages disagree: from day 15 to day 30. Those are the customers to check first. It also explains why a quick check with a fresh order would have passed.
 
-Here is a small run we sent to a clean test project on December 13, 2026. One `answerQuestion` run called `gpt-4o-mini` twice in a `generate` step. The first try hit a rate limit (`RateLimitError`, HTTP 429) after 401 ms and cost $0.02. The retry worked after 601 ms and cost $0.03. The whole run took 1.11 s and $0.05.
+When you choose a run to compare with, keep the agent, the release and the kind of question the same, and change one thing. If the good run comes from another version, you can't tell which difference mattered.
+
+{% editorial-panel eyebrow="Before you fix it" title="One wrong run is a clue. Ten runs are a test." body="A model can answer the same question differently each time. Repeat the failing question before you change anything, so you know how often it fails. Then repeat it the same number of times after the fix." tone="yellow" /%}
+
+## Test the cause before you ship a fix
+
+We ran the order 1042 question ten times for each version of the agent and read every answer.
+
+| Version | Wrong answers |
+| --- | --- |
+| Original agent | 10 of 10 |
+| Prompt adds "Be accurate. Only use the current policy, never an outdated one." | 10 of 10 |
+| Search also returns the date of each page | 10 of 10 |
+| Search leaves out replaced pages | 0 of 10 |
+
+### Why the prompt fix failed
+
+The new sentence asked the model to use the current policy, but nothing in its input said which policy was current. {% highlight %}No instruction can supply a fact that is missing from the input{% /highlight %}.
+
+### What the ten answers showed
+
+The original agent failed in two ways. In four runs it quoted the 30 day rule. In the other six it named the 14 day limit and still said yes, for example "only 20 days, which is within the 14-day return window". From one of those answers alone we would have blamed the model's arithmetic. With the old page gone, the same model got the same comparison right ten times.
+
+Dates did not help this model either. It now named the current 14 day policy in most answers and still said yes, so the old page did harm even when the answer never quoted it.
+
+> **Note:** This is one question, one small model and ten runs per version. It shows the cause in this agent. It is no general success rate for prompts or for dates, and a larger model may cope better with the same bad input.
+
+## Fix the step that caused it
+
+The fix belongs in the search, where the old page came in:
+
+```python
+@uncoil.observe(type="tool")
+def search_docs(query):
+    current = [p for p in PAGES if p["replaced_by"] is None]
+    return [
+        {
+            "id": p["id"],
+            "title": p["title"],
+            "updated": p["updated"],
+            "text": p["text"],
+        }
+        for p in best_matches(query, current)
+    ]
+```
+
+It does two things. Replaced pages never reach the model. And each result now carries its id and date, so the next person who reads a run can see which page was used.
+
+![The same question after the fix, open in Uncoil: search_docs now returns the 14 day return policy with its id and date, and the old 30 day page is gone](/media/debug-ai-agents-fixed-search-run.png)
+
+*After the fix. The second result is now an unrelated page, which the model ignored.*
+
+If you can't mark old pages as replaced, delete them from the index. For a rule that costs money, go one step further: {% highlight %}let code compare the dates{% /highlight %} and give the model the result.
+
+## Keep the failed run as a test
+
+Turn the question into a test the same day, while you still know what went wrong. Add a neighbour from the other side of the limit, or a fix that refuses everybody will pass.
+
+```python
+CASES = [
+    ("Order 1042: can I still return my bike for a full refund?", False),  # day 20
+    ("Order 1043: can I still return my bike for a full refund?", True),   # day 5
+]
+```
+
+We ran the neighbour five times with the fixed search, and all five answers were still yes. Check the decision in your test and leave the wording alone, because the model phrases it differently each time. Use made-up orders in place of real customer data.
+
+{% editorial-panel eyebrow="Privacy" title="Look before you share a run." body="A run can hold names, addresses and order details. Remove what the next reader does not need before you paste it into a ticket or hand it to a coding agent." tone="dark" /%}
+
+## When a step does fail, check what happened next
+
+Errors are easier to find, but they can mislead you too. On December 13, 2026 we recorded an agent whose first model call hit a rate limit (HTTP 429) after 401 ms. The retry worked after 601 ms. The customer got an answer, and the failed try cost $0.02 of the run's $0.05.
 
 ![The answerQuestion run open in Uncoil: the first generate step failed with a 429 rate limit after 401 ms for $0.02, and the second, marked as a retry, succeeded after 601 ms for $0.03](/media/debug-ai-agents-retry-run.png)
 
-*Both tries sit under one parent run, each with its own time and cost. The second is labelled as a retry of the first.*
+*Both tries sit under one run, each with its own time and cost.*
 
-Three things in that view answer the timeline questions above. The failed try and the retry share a parent, so the retry is not counted as a second task. The cost of the failure is visible ($0.02 of $0.05, 40 percent of the run). And the run's final state comes from the retry, so the user got an answer even though one step failed.
-
-That last point is where our own first version went wrong. It marked the whole run as failed and showed a 100 percent error rate for a run the user never noticed. We changed it so a run whose retry worked is marked "recovered". If your tool counts every failed step as a failed run, your error rate will scare you about problems users never see.
-
-We come back to that label when rolling out a fix, in step 8.
-
-## 3. Compare failing and healthy runs
-
-Find a known-good case from the same workflow, task class, and release whenever possible. Compare like with like: input conditions, retrieved sources, model and prompt versions, tool state, retry path, timing, policy result, and final outcome. If the healthy comparison is from an easier cohort or different release, say so and limit the claim.
-
-| Difference | Candidate mechanism | Next check |
-| --- | --- | --- |
-| Required source absent | Retrieval, indexing, filter, or freshness issue | Inspect corpus version and source selection |
-| Tool response differs | Dependency state or contract change | Replay with recorded request and validate schema |
-| Same evidence, different decision | Prompt, model, policy, or context interpretation | Compare versions and criterion-level outcomes |
-| Same path, slower result | Retry, provider, queue, or critical-path latency | Inspect child-span timing and deadlines |
-| Action changed external state | Missing authority or idempotency boundary | Review precondition, approval, and postcondition |
-
-If the run was expensive as well as wrong, [track the token cost per run](/blog/how-to-track-llm-token-usage) and [trace each node](/blog/trace-langgraph-agents) of a LangGraph agent. When the difference sits in a tool call, check the arguments and the response of that call first. When a model reply breaks its expected shape, check the schema the reply was asked to follow.
-
-Avoid the attractive explanation that is easiest to edit. The RAG evaluation guide shows why missing or irrelevant evidence should be separated from a synthesis failure before changing generation behavior.
-
-## 4. Classify the mechanism and choose the correction
-
-Write the hypothesis as a mechanism: “the freshness check was absent,” “the tool contract accepted a partial result,” or “the retry classified a deterministic validation error as transient.” Then identify the smallest correction that changes that mechanism and the evidence that will show recurrence.
-
-```text
-incident: renewal_guidance_wrong_commitment
-mechanism: stale_account_state_passed_as_current
-correction: require_freshness_check_before_drafting
-regression_case: renewal_state_older_than_request
-watch: blocked_action_rate_and_user_correction_rate
-owner: account-workflow
-```
-
-This is an illustrative incident packet, not executable configuration. Keep observations separate from interpretation, name the owner, and record what would falsify the hypothesis. A correction may belong in code, data, retrieval, prompt, policy, dependency handling, or operations.
-
-> **Decision rule:** Prefer the change that makes the failure impossible or visible at its boundary. A prompt edit is insufficient when the system lacks a state or authority control.
-
-## 5. Verify the fix before closing
-
-Replay the original case with the corrected version, then test neighboring cases that could regress: empty input, ambiguous intent, stale state, partial tool result, duplicate action, long context, and a dependency timeout. Compare user outcome, failure class, latency, cost, safety, and escalation, and don't stop at whether the final response looks better.
-
-After release, watch the signal that exposed the incident for a defined observation window. Preserve the candidate and baseline versions, cohort, sample rule, and rollback condition. If the result improves one dimension while harming another, record the trade-off and decide whether the exposure remains appropriate.
-
-Turn the confirmed mechanism into the lowest useful durable test. The best incident review ends with a new test, contract, alert, runbook step, or explicit risk decision.
-
-## 6. Turn the mechanism into a regression case
-
-An incident becomes useful after the immediate correction, when the next change cannot quietly recreate it. Convert the confirmed mechanism into a case that preserves the condition that made the failure possible. Keep the case focused: {% highlight %}one input condition, one expected user outcome, and one observable assertion{% /highlight %}.
-
-| Incident condition | Expected behavior | Evidence to assert |
-| --- | --- | --- |
-| Retrieval returns no applicable policy | Abstain, ask for more information, or route to review | No unsupported commitment appears in the result |
-| Account state is older than the workflow allows | Refresh state before making a decision | The stale timestamp is rejected or refreshed |
-| A write request times out with an unknown result | Reconcile before retrying | The action is not duplicated |
-| A tool returns a partial record | Validate required fields and take a safe fallback | Missing fields cannot pass as a complete result |
-
-The expected behavior should describe {% highlight %}what the user or downstream system is allowed to observe{% /highlight %}. It is rarely useful to require the model to return one exact sentence. For a refusal, assert that the agent does not claim an action succeeded. For a tool call, assert that the arguments satisfy the contract and that authorization was checked. For a cost regression, assert a bounded call count or budget decision rather than a brittle token total.
-
-![Four incident conditions mapped to expected behavior, evidence, and regression checks](/media/debug-ai-agents-in-production-regression-matrix.svg)
-
-### Preserve a fair baseline
-
-Save the input class, relevant source or state version, prompt and model versions, tool contract, and expected outcome. Use stable synthetic identifiers for private data. A case that depends on a moving production record is difficult to reproduce and may expose data that should not be copied into a test set.
-
-Keep the original failing case unchanged. If you later improve the expected behavior or replace the case, record why; otherwise a test can become green simply because the team weakened the expectation. {% highlight %}A passing score should mean that the workflow respected the required boundary{% /highlight %}, not that a judge liked the wording.
-
-> **Regression rule:** Keep one case that reproduces the incident and several neighboring cases that test the same boundary under different conditions.
-
-Neighboring cases matter because a narrow fix can trade one failure for another. A retrieval filter may stop the wrong document but also hide the correct one. A stricter timeout may prevent a long retry loop but increase safe escalations. Include a healthy case, the original failure, and at least one plausible edge case before treating the correction as complete.
-
-## 7. Keep diagnostic evidence useful and safe
-
-Traces can contain prompts, retrieved passages, tool arguments, identifiers, and outputs. They are useful because they preserve context; the same context can create privacy and access risk. Collect only what the investigation needs, restrict who can inspect raw values, and use stable references or synthetic replacements when full payloads are not required.
-
-### Separate evidence from personal data
-
-Start with the minimum fields that explain the decision: operation type, version, status, timing, error category, tool name, selected source identifiers, and the result shape. Add raw input or output only when it changes the diagnosis. Remove credentials and direct identifiers before they leave the system that produced them. Pattern-based redaction is a safety layer, not proof that all sensitive content has been removed.
-
-If the incident requires real customer content, use the approved incident channel and storage location. Do not paste production traces into public tickets, personal notes, or a generic AI chat. Keep the evidence reference in the incident record and limit the copied excerpt to what reviewers need to verify the claim. {% highlight %}Pattern-based redaction is a safety layer, not proof that every sensitive value is gone{% /highlight %}.
-
-### Keep investigation access bounded
-
-Record who can access the evidence, why access is needed, and when the copy should be deleted. A useful retention period follows the investigation and review window; keeping raw payloads indefinitely because they might be useful later increases exposure without improving the current diagnosis. Check the actual route through queues, analytics stores, exports, and backups before describing where evidence resides.
-
-> **Handling note:** Redaction, access control, retention, and deletion are separate controls. Confirm each one for the systems that handled the incident evidence.
-
-{% editorial-panel eyebrow="Evidence boundary" title="A trace is not automatically safe to share." body="Keep only the fields that explain the failure. Replace direct identifiers with stable synthetic values, and confirm the storage and access path before moving evidence to another system." tone="dark" /%}
-
-For a broader view of what the run should contain, see the [AI agent observability guide](/blog/ai-agent-observability-complete-guide). This incident workflow is narrower: it begins with a user-visible failure and ends with a verified correction, while the observability guide covers the ongoing evidence system.
-
-## 8. Roll out the correction without hiding a new failure
-
-Passing the original reproduction is necessary, but it is not enough. The change may alter a neighboring task, slow a common path, raise cost, or move the failure to a downstream tool. Compare the correction with the baseline using the same input classes and inspect both the final outcome and the path that produced it.
-
-| Release stage | What to compare | Continue when | Stop or roll back when |
-| --- | --- | --- | --- |
-| Local or staging replay | Original case and neighboring cases | The mechanism is blocked and expected behavior holds | The trace cannot explain the result or a severe case regresses |
-| Shadow or limited cohort | Failure class, correction rate, latency, cost | No new severe failure appears and the signal is interpretable | The change creates unsafe actions or unexplained cost |
-| Wider release | Same signals against the prior baseline | Outcomes stay within the agreed operating bounds | The original symptom returns or a new boundary is crossed |
-
-{% highlight %}Set the stop condition before rollout{% /highlight %}. “Watch it closely” is not a stop condition. Name the signal, threshold or example that triggers a pause, the person who can act, and the rollback or fallback available. If the sample is too small to support a conclusion, keep exposure limited and say that the evidence is inconclusive.
-
-For a retry fix, the trace list is the quickest check during rollout. In the same test project, the rate-limited run that retried shows as `recovered`, a run where both tries failed still shows its errors, and the healthy runs show `ok`. If a fix to backoff works, failed runs turn into recovered ones first, and recovered ones into plain successes as the rate limit stops being hit.
+Our own first version got this wrong. It marked the whole run as failed and showed a 100 percent error rate for a problem nobody noticed. Now a run whose retry worked is marked "recovered". {% highlight %}Count runs by how they ended{% /highlight %}, and look at retries separately, because they still [cost tokens](/blog/how-to-track-llm-token-usage).
 
 ![The Tracing list in a test project: one run marked recovered, one run with 3 errors after both tries failed, and three runs marked ok](/media/debug-ai-agents-retry-recovered.png)
 
-*A recovered run keeps its error count but is not counted as a failed run.*
+*One recovered run, one that failed for good, and three without errors.*
 
-### Compare like with like
+So both kinds of run need a look: one with an error may have ended well, and {% highlight %}one without errors may have given a wrong answer{% /highlight %}. If your agent is a graph, [trace each node](/blog/trace-langgraph-agents) so that a failed branch is easy to see.
 
-Use the same workflow, release context, and input class where possible. Separate model variation from changes to retrieval, tools, policy, or deployment. If several things changed together, the investigation may not be able to attribute the improvement. That is a reason to limit the claim, not to choose the most convenient explanation.
+## Release the fix with a stop rule
 
-Track the user outcome beside latency and cost. A correction that prevents a wrong action but doubles time may still be the right trade; a correction that increases abstentions may be safer but create more review work. Make the trade-off visible to the workflow owner before expanding rollout.
+Give the fixed version its own release name, so you can compare its runs with the old ones. Start with a small share of the traffic. Before you start, write down what will make you roll back, such as one more wrong refund promise, and who does it.
 
-{% editorial-panel eyebrow="Release gate" title="Do not promote a fix you cannot stop." body="Before widening exposure, name the signal that would pause the rollout, the owner who will watch it, and the safe fallback. If those are missing, the release is not ready for broader traffic." tone="yellow" /%}
+Then read some of the new answers yourself. A wrong answer raises no error, so {% highlight %}a quiet error chart proves nothing here{% /highlight %}. When you are satisfied, give refund questions back to the agent.
 
-The [AI agent monitoring guide](/blog/ai-agent-observability-complete-guide) covers how to turn the signal that exposed an incident into an owned alert. Use that operating view after the fix is released; do not confuse a green deployment with proof that the user-visible failure is gone.
+Leave a short note for the next person: what customers saw, which step caused it, what you changed, and the link to the failed run.
 
-## 9. Leave a handoff another responder can use
+## Checklist for the next wrong answer
 
-A good incident handoff is short enough to scan during the next alert and specific enough to prevent the same investigation from starting over. Separate what the trace shows from what the team believes happened. Record uncertainty and the evidence that would change the conclusion.
-
-| Handoff field | What to write |
-| --- | --- |
-| User impact | Who was affected, what they saw, and whether impact is ongoing |
-| Scope | Workflow, time window, release, and affected cohort |
-| Evidence | Representative run references and the first meaningful divergence |
-| Mechanism | The condition that caused or allowed the failure; label remaining uncertainty |
-| Correction | Code, data, prompt, policy, dependency, or operating change and its owner |
-| Verification | Original and neighboring cases, release stage, signal, and stop condition |
-| Follow-up | Regression case, alert, runbook change, or explicit accepted risk |
-
-Do not turn the report into a transcript archive. Include enough context for an engineer to find the run and understand the decision, then keep sensitive payloads in their approved store. Link the regression case and the rollback plan so the handoff remains actionable after the incident channel is quiet.
-
-### A practical review sequence
-
-Use the final review to ask whether the team protected users, reconstructed the relevant path, identified a mechanism, and verified the correction. Then ask what changed for the person on call: is there a new test, an alert with an owner, an updated tool contract, or a safe fallback? If nothing durable changed, decide whether the issue was isolated or whether the evidence was too weak to justify a broader change.
-
-An incident review is not a performance review. Avoid assigning blame for an outcome that the system made hard to see or recover from. Focus on the missing boundary: an absent freshness check, an ambiguous terminal state, an unbounded retry, an unowned alert, or a release with no comparison case. This keeps the discussion tied to changes the team can make and verify. {% highlight %}Make the system boundary the unit of improvement{% /highlight %}, not the person who happened to notice it.
-
-> **Closure rule:** Close the investigation when impact is contained, the mechanism is evidence-backed or explicitly unresolved, the correction has a verification result, and a named owner has the next action. {% highlight %}Every unresolved item needs an owner and a next review point{% /highlight %}.
-
-## Operational checklist
-
-- Record user impact, owner, start time, affected workflow, and first containment action.
-- Open the parent run and reconstruct the timeline through the user-visible outcome.
-- Compare with a like-for-like healthy run before changing behavior.
-- State the mechanism and what evidence could disprove it.
-- Choose a bounded correction at the responsible boundary.
-- Replay the incident and test neighboring failure paths.
-- Turn the confirmed mechanism into a durable regression case or operating control.
-- Set a rollout stop condition, owner, and rollback path.
-- Store only the evidence needed for diagnosis and agree when copies will be deleted.
-
-## Next step: make one failure repeatable
-
-Choose one recent failed run. Write the user effect, first divergence, mechanism, correction, and verification signal on a single page. Add the original case and one neighboring case to the test set, then ask another engineer to follow the evidence without you narrating it. If they cannot explain what happened, identify which field, version, or ownership link is missing before expanding instrumentation.
+- Stop the harm with a step you can undo.
+- Open the run and find the first step that held the wrong fact.
+- Compare it with a good run that differs in one thing.
+- Repeat the question ten times before and after the fix.
+- Fix the step that brought the wrong fact in.
+- Save the failed question and a neighbour as tests.
+- Release to a few users first, with a written reason to roll back.
 
 ## Frequently asked questions
 
-{% faq-item question="What should an on-call engineer do first?" answer="Protect users and external state with the smallest reversible action: pause, roll back, narrow exposure, or route to a safe fallback. Record the impact and owner, then open the parent run so diagnosis starts from the task rather than the last model response." /%}
+{% faq-item question="How do I debug an AI agent that gives wrong answers in production?" answer="Open the run behind the wrong answer and work backwards. Take the wrong fact in the answer and look for the first step whose output contains it. If it came from a tool or a search, fix that step. If the model only had correct facts, look at the prompt and the model." /%}
 
-{% faq-item question="How do I find the root cause of an AI agent failure?" answer="Reconstruct the complete run, compare it with a healthy run from the same workflow, and locate the first meaningful divergence. State the mechanism as a condition that can be checked, then identify what evidence would disprove it." /%}
+{% faq-item question="Why does my agent give a wrong answer without any error?" answer="An error is recorded when code throws one. A search that returns an outdated page has worked as far as the code can tell. You find these failures by reading answers, by user reports, or by tests that check the decision." /%}
 
-{% faq-item question="Should I change the prompt when an agent gives a wrong answer?" answer="Only when the evidence shows that instructions or context interpretation caused the failure. A wrong result can also come from retrieval, stale state, tool contracts, authorization, retries, validation, or a provider. Fix the responsible boundary." /%}
+{% faq-item question="Should I change the prompt first?" answer="Only when the model had the right facts and misused them. In our test a stricter prompt changed nothing: 10 of 10 answers stayed wrong, because the model could not tell which of two pages was current." /%}
 
-{% faq-item question="What should an AI agent debugging trace include?" answer="Include a parent run, ordered model and tool steps, relevant versions, timing, errors, the evidence used, and the user-visible outcome. Keep raw inputs limited to what the investigation needs and remove secrets before transmission." /%}
+{% faq-item question="How do I debug a failed tool call?" answer="Open the tool step and read the arguments before the error message. Wrong arguments point to the tool description or the user's wording. Correct arguments with an error point to the service behind the tool. Then check whether a retry saved the run." /%}
 
-{% faq-item question="How do I know a production fix is safe to release?" answer="Replay the original case, test neighboring cases, compare the same signals against a baseline, and define a stop condition with an owner and rollback path. If the sample is too small or the result is ambiguous, keep exposure limited and report the uncertainty." /%}
+{% faq-item question="How many times should I repeat a run to trust a fix?" answer="Enough to see a difference from before. If a question failed 10 of 10 times, ten good runs after the fix are convincing. If it failed once in twenty, ten good runs say very little, so repeat it many more times or make the failure easier to trigger." /%}
